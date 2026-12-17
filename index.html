@@ -52,7 +52,9 @@
 
         pesanError.classList.add("hidden");
         btn.disabled = true;
-        btn.textContent = "Tunggu bentar....";
+        btn.textContent = "";
+        btn.classList.add("spinner-enabled");
+        btn.innerHTML = '<span class="spinner"></span> Sedang login...';
 
         const { error } = await supabase.auth.signInWithPassword({ email, password });
 
@@ -61,6 +63,8 @@
           pesanError.classList.remove("hidden");
           btn.disabled = false;
           btn.textContent = "Masuk Sekarang";
+          btn.classList.remove("spinner-enabled");
+          btn.innerHTML = "Masuk Sekarang";
           return;
         }
 

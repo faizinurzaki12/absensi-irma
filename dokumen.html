@@ -47,7 +47,9 @@
             <input type="file" id="file-dokumen" class="w-full" required />
             <p class="text-xs text-gray-500 mt-1">Nama dokumen diambil dari nama berkas.</p>
           </div>
-          <button type="submit" id="tombol-unggah" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2 rounded-lg transisi">Unggah Dokumen</button>
+          <button type="submit" id="tombol-unggah" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2 rounded-lg transisi spinner-enabled">
+            <span class="spinner"></span> Unggah Dokumen
+          </button>
         </form>
       </div>
 
@@ -141,15 +143,29 @@
 
       async function unggahDokumen(e) {
         e.preventDefault();
+        const btn = document.getElementById("tombol-unggah");
+        btn.disabled = true;
+        btn.textContent = "";
+        btn.classList.add("spinner-enabled");
+        btn.innerHTML = '<span class="spinner"></span> Sedang unggah...';
+
         const berkas = document.getElementById("file-dokumen").files[0];
         const hasil = DokumenLogic.validasiDokumen({ file: berkas });
 
         if (!hasil.valid) {
           tampilPesan(Object.values(hasil.errors)[0], false);
+          btn.disabled = false;
+          btn.textContent = "Unggah Dokumen";
+          btn.classList.remove("spinner-enabled");
+          btn.innerHTML = "Unggah Dokumen";
           return;
         }
         if (!navigator.onLine) {
           tampilPesan("Unggah dokumen memerlukan koneksi internet.", false);
+          btn.disabled = false;
+          btn.textContent = "Unggah Dokumen";
+          btn.classList.remove("spinner-enabled");
+          btn.innerHTML = "Unggah Dokumen";
           return;
         }
 
@@ -175,11 +191,19 @@
           });
 
           document.getElementById("form-dokumen").reset();
+          btn.disabled = false;
+          btn.textContent = "Unggah Dokumen";
+          btn.classList.remove("spinner-enabled");
+          btn.innerHTML = "Unggah Dokumen";
           tampilPesan("Dokumen berhasil diunggah.", true);
           perbaruiInfoAntrean();
           await muatDaftarDokumen();
         } catch (err) {
           tampilPesan("Gagal mengunggah dokumen: " + (err.message || err), false);
+          btn.disabled = false;
+          btn.textContent = "Unggah Dokumen";
+          btn.classList.remove("spinner-enabled");
+          btn.innerHTML = "Unggah Dokumen";
         }
       }
 

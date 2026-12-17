@@ -2,6 +2,11 @@
 
 > Versi terbaru ditampilkan di atas; rilis awal 1.0.0 berada di bagian paling bawah.
 
+## Versi 1.18.0 - 17 Desember 2026
+- Perbaikan: tombol **Unggah Dokumen** di halaman **Dokumen** sekarang non-aktif (disabled) dan menampilkan spinner setelah diklik sekali, sehingga pengguna tidak boleh klik ganda selama proses unggah berlangsung.
+- Perbaikan: tombol **Masuk Sekarang** di halaman **Login** menampilkan spinner animasi dan teks "Sedang login..." selama proses autentikasi berlangsung; setelah selesai spinner hilang dan tombol kembali normal.
+- Perbaikan: both tombol memastikan UI tetap konsisten dan mencegah pengiriman form berulang (double submission).
+
 ## Versi 1.17.0 - 17 Desember 2026
 - Fitur: halaman **Export** kini menghasilkan file Excel dengan **dua sheet**: "Kehadiran Bulanan" (bersama data kehadiran per bulan) dan "Data Siswa" (daftar lengkap semua siswa beserta kelasnya, termasuk siswa tanpa catatan absensi).
 - Perbaikan: data siswa di sheet Kehadiran Bulanan tetap muncul sebagai kolom pertama (nama_siswa, kelas) sebelum kolom kehadiran per bulan.
