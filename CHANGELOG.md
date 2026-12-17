@@ -98,5 +98,5 @@
 - Fitur: halaman **Akun** kini menampilkan total akun petugas yang terdaftar.
 - Perbaikan: data siswa, absensi, kegiatan, dan struktur dapat diakses bersama oleh semua akun yang login, sehingga akun baru tidak melihat data kosong.
 - Perbaikan: SQL di `sql/update2_struktur_organisasi.sql` menyesuaikan Row Level Security agar data bersama tetap aman untuk peran `authenticated`; profil akun tetap hanya bisa diubah oleh pemiliknya.
-- Dokumentasi: README mencantumkan fitur struktur organisasi, akses bersama, total akun, dan contoh SQL yang dipakai.
+- Dokumentasi: README menjelaskan fitur struktur organisasi, akses bersama, total akun, dan tabel yang dipakai; contoh SQL, struktur proyek, dan bagian pengujian sengaja tidak dicantumkan.
 - Perbaikan: menambahkan 7 pengujian otomatis sehingga total menjadi 62 pengujian.

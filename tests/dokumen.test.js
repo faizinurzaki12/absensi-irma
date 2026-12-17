@@ -587,14 +587,13 @@ test("halaman akun menampilkan total akun petugas", () => {
   assert.equal(html.includes('document.getElementById("total-akun").textContent = semuaProfil.length'), true);
 });
 
-test("dokumentasi SQL update 2 mengatur akses bersama dan tabel struktur", () => {
+test("README menjelaskan akses bersama dan tabel yang dipakai", () => {
   const readme = bacaFile("README.md");
 
-  assert.equal(readme.includes("create table if not exists public.tabel_struktur"), true);
-  ["tabel_siswa", "tabel_absensi", "tabel_kegiatan"].forEach((tabel) => {
-    assert.equal(readme.includes("on public." + tabel), true);
+  assert.equal(readme.includes("Data struktur, siswa, absensi, dan kegiatan bersifat bersama"), true);
+  ["tabel_siswa", "tabel_absensi", "tabel_kegiatan", "tabel_users"].forEach((tabel) => {
+    assert.equal(readme.includes(tabel), true, "README tidak menyebut " + tabel);
   });
-  assert.equal(readme.includes("using (true) with check (true)"), true);
 });
 
 test("README menjelaskan proyek beserta bagian yang diminta", () => {
@@ -602,7 +601,7 @@ test("README menjelaskan proyek beserta bagian yang diminta", () => {
 
   assert.equal(readme.startsWith("# Absensi IRMA"), true);
 
-  ["## Deskripsi", "## Tujuan", "## Fitur", "## Teknologi yang dipakai", "## Struktur proyek", "## Pengujian"].forEach((bagian) => {
+  ["## Deskripsi", "## Tujuan", "## Fitur", "## Teknologi yang dipakai", "## Daftar halaman"].forEach((bagian) => {
     assert.equal(readme.includes(bagian), true, "README tidak punya bagian " + bagian);
   });
 

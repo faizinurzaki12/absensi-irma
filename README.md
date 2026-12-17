@@ -60,36 +60,6 @@ Tampilannya dioptimalkan untuk handphone. Pada layar sempit, navigasi berubah me
 - Halaman **Struktur** berisi input jabatan wajib: Ketua IRMA, Wakil Ketua IRMA, Sekretaris, Bendahara, dan empat Sekbid / kepengurusan bidang.
 - Data struktur, siswa, absensi, dan kegiatan bersifat bersama: akun petugas mana pun yang login melihat data yang sama, bukan mulai dari nol.
 - Halaman **Akun** menampilkan total akun petugas yang terdaftar.
-- Contoh perintah SQL untuk diterapkan di Supabase:
-
-```sql
-create table if not exists public.tabel_struktur (
-  id bigint generated always as identity primary key,
-  jabatan text not null,
-  nama_pengurus text not null,
-  kelas text,
-  periode text,
-  urutan integer not null default 99,
-  created_at timestamptz default now()
-);
-
-alter table public.tabel_struktur enable row level security;
-create policy "struktur_all_auth" on public.tabel_struktur
-  for all to authenticated using (true) with check (true);
-
-alter table public.tabel_siswa enable row level security;
-create policy "siswa_all_auth" on public.tabel_siswa
-  for all to authenticated using (true) with check (true);
-
-alter table public.tabel_absensi enable row level security;
-create policy "absensi_all_auth" on public.tabel_absensi
-  for all to authenticated using (true) with check (true);
-
-alter table public.tabel_kegiatan enable row level security;
-create policy "kegiatan_all_auth" on public.tabel_kegiatan
-  for all to authenticated using (true) with check (true);
-```
-
 ### Tampilan
 - Semua tanggal memakai urutan tanggal-bulan-tahun dalam bahasa Indonesia, misalnya `17 November 2026`; tanggal mentah `2026-11-17` dan cap waktu ISO tidak ditampilkan.
 - Responsif di layar handphone; teks panjang dibungkus dan lebar elemen dibatasi agar tidak keluar layar.
@@ -104,37 +74,6 @@ create policy "kegiatan_all_auth" on public.tabel_kegiatan
 - SheetJS (XLSX) untuk mengekspor laporan ke Excel.
 - Node.js test runner bawaan untuk pengujian otomatis.
 
-## Struktur proyek
-
-```
-absensi-irma/
-├── index.html                  Halaman login
-├── dashboard.html              Ringkasan keseluruhan sistem
-├── siswa.html                  Manajemen data siswa
-├── tambah.html                 Input absensi harian
-├── rekap.html                  Rekap absensi
-├── struktur.html               Input dan tampilan struktur organisasi IRMA
-├── kegiatan.html               Input dan rekap kegiatan kumpulan
-├── export.html                 Laporan dan export Excel
-├── users.html                  Profil dan manajemen akun petugas
-├── assets/
-│   ├── css/style.css           Gaya tema, modal, dashboard, dan tab bar
-│   └── js/
-│       ├── supabase-client.js  Klien Supabase, proteksi halaman, logout
-│       ├── offline-store.js    Cache localStorage dan antrean sinkronisasi
-│       ├── app.js              Status jaringan, pencarian rekap, dan export Excel
-│       ├── navbar.js           Penyusun tab bar dan dropdown "Lainnya"
-│       ├── kegiatan-logic.js   Validasi dan render data kegiatan
-│       ├── kegiatan-page.js    Penghubung form kegiatan dengan penyimpanan
-│       ├── laporan-logic.js    Rekap dokumen, Excel, dan ringkasan dashboard
-│       └── dashboard-page.js   Pengisi data halaman dashboard
-├── tests/
-│   ├── kegiatan.test.js        Pengujian logika kegiatan
-│   └── dokumen.test.js         Pengujian laporan, dashboard, dan tampilan
-├── CHANGELOG.md                Catatan perubahan versi
-└── README.md                   Dokumentasi proyek ini
-```
-
 ## Daftar halaman
 
 | Halaman | File | Fungsi utama |
@@ -147,16 +86,6 @@ absensi-irma/
 | Kegiatan | `kegiatan.html` | Input, kelola, dan export kegiatan |
 | Export | `export.html` | Laporan dan unduh Excel bulanan |
 | Akun | `users.html` | Profil dan akun petugas |
-
-## Pengujian
-
-Pengujian otomatis dijalankan dengan test runner bawaan Node.js:
-
-```
-node --test tests/kegiatan.test.js tests/dokumen.test.js
-```
-
-Cakupannya meliputi validasi form kegiatan, keamanan teks HTML, format tanggal, urutan data, pencarian kegiatan dan rekap, rekap kehadiran, dokumen Proker, ringkasan dashboard, struktur halaman, dan tata letak tab bar responsif.
 
 ## Jenjang yang dipakai
 
