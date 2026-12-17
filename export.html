@@ -469,37 +469,43 @@
           return;
         }
 
-        if (daftarAbsensiMentah.length === 0) {
-          alert("Belum ada data absensi untuk diekspor.");
+        if (daftarAbsensiMentah.length === 0 && daftarSiswaMentah.length === 0) {
+          alert("Belum ada data absensi atau siswa untuk diekspor.");
           return;
         }
 
         const filterBulan = document.getElementById("filter-bulan").value;
+
+        // Sheet 1: Rekap kehadiran per bulan (bersama data siswa)
         const barisExcel = Laporan.bangunBarisExcelKehadiran(
           daftarAbsensiMentah,
           daftarSiswaMentah,
           filterBulan
         );
 
-        if (barisExcel.length === 0) {
-          alert("Tidak ada data kehadiran pada periode yang dipilih.");
-          return;
-        }
+        // Sheet 2: Daftar lengkap semua siswa (termasuk yang belum punya absensi)
+        const sheetSiswa = Laporan.bangunSheetSiswa(daftarSiswaMentah);
 
         const tanggalSekarang = new Date().toISOString().slice(0, 10);
         const namaFile = `laporan_absensi_irma_${filterBulan || tanggalSekarang}.xlsx`;
 
-        // Kolom pertama nama_siswa dan kelas, sisanya kehadiran per bulan.
-        const ws = XLSX.utils.json_to_sheet(barisExcel);
-        ws["!cols"] = [{ wch: 25 }, { wch: 14 }].concat(
+        // Sheet 1: Kolom pertama nama_siswa dan kelas, sisanya kehadiran per bulan.
+        const ws1 = XLSX.utils.json_to_sheet(barisExcel);
+        ws1["!cols"] = [{ wch: 25 }, { wch: 14 }].concat(
           Object.keys(barisExcel[0] || {}).slice(2).map(() => ({ wch: 16 }))
         );
+
+        // Sheet 2: Kolom nama_siswa, kelas, id.
+        const ws2 = XLSX.utils.json_to_sheet(sheetSiswa);
+        ws2["!cols"] = [{ wch: 30 }, { wch: 12 }, { wch: 10 }];
+
         const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, "Kehadiran Bulanan");
+        XLSX.utils.book_append_sheet(wb, ws1, "Kehadiran Bulanan");
+        XLSX.utils.book_append_sheet(wb, ws2, "Data Siswa");
         XLSX.writeFile(wb, namaFile);
 
         const pesan = document.getElementById("pesan-export");
-        pesan.textContent = `File "${namaFile}" berhasil diunduh dengan kolom nama_siswa, kelas, dan kehadiran per bulan.`;
+        pesan.textContent = `File "${namaFile}" berhasil diunduh dengan 2 sheet: Kehadiran Bulanan + Data Siswa.`;
         pesan.classList.remove("hidden");
       });
 

@@ -149,6 +149,21 @@
   }
 
   /**
+   * Bangun satu sheet Excel berisi daftar lengkap semua siswa beserta kelasnya.
+   * Digunakan bersama bangunBarisExcelKehadiran untuk dua sheet dalam satu file.
+   */
+  function bangunSheetSiswa(siswaList) {
+    var data = Array.isArray(siswaList) ? siswaList : [];
+    return data.map(function (s) {
+      return {
+        nama_siswa: teks(s.nama_siswa) || "Tanpa Nama",
+        kelas: teks(s.kelas) || "-",
+        id: teks(s.id)
+      };
+    });
+  }
+
+  /**
    * Cari siswa paling rajin (status Hadir terbanyak) untuk satu jenjang.
    * filterBulan boleh kosong untuk seluruh periode.
    */

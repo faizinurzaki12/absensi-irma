@@ -2,6 +2,12 @@
 
 > Versi terbaru ditampilkan di atas; rilis awal 1.0.0 berada di bagian paling bawah.
 
+## Versi 1.17.0 - 17 Desember 2026
+- Fitur: halaman **Export** kini menghasilkan file Excel dengan **dua sheet**: "Kehadiran Bulanan" (bersama data kehadiran per bulan) dan "Data Siswa" (daftar lengkap semua siswa beserta kelasnya, termasuk siswa tanpa catatan absensi).
+- Perbaikan: data siswa di sheet Kehadiran Bulanan tetap muncul sebagai kolom pertama (nama_siswa, kelas) sebelum kolom kehadiran per bulan.
+- Perbaikan: sheet Data Siswa mencakup seluruh record dari `tabel_siswa`, memungkinkan pengguna melihat daftar lengkap walau belum absen di bulan tersebut.
+- Perbaikan: menambahkan 1 pengujian otomatis sehingga total menjadi 79 pengujian.
+
 ## Versi 1.16.0 - 17 Desember 2026
 - Perbaikan: session login tidak langsung hilang saat logout; halaman login sekarang memeriksa penanda logout baru saja dilakukan dan langsung menuju "/" bukan "/dashboard".
 - Perbaikan: fungsi logout baru menandai sessionStorage, menghapus seluruh kunci sesi Supabase lokal, lalu arahkan ke root.

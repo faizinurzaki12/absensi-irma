@@ -48,7 +48,8 @@ Tampilannya dioptimalkan untuk handphone. Pada layar sempit, navigasi berubah me
 ### Laporan dan ekspor
 - Filter bulan dan tahun statistik.
 - Kartu statistik dan siswa paling rajin untuk kelas **XI** dan **X** sesuai periode yang dipilih.
-- Ekspor Excel dengan kolom `nama_siswa`, `kelas`, dan `kehadiran_<YYYY-MM>` mengikuti bulan pada filter.
+- Ekspor Excel sekarang menghasilkan **dua sheet**: "Kehadiran Bulanan" berisi kolom `nama_siswa`, `kelas`, dan `kehadiran_<YYYY-MM>` per bulan yang difilter; serta sheet "Data Siswa" berisi daftar lengkap semua siswa beserta ID dan kelasnya (termasuk siswa tanpa catatan absensi pada bulan tersebut).
+- Filter bulan dan tahun statistik menentukan kolom kehadiran di sheet Kehadiran Bulanan.
 
 ### Offline dan sinkronisasi
 - Setiap perubahan langsung tersimpan di `localStorage` dan tampil seketika di layar.
