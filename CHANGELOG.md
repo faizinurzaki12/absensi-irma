@@ -90,3 +90,13 @@
 - Perbaikan: lebar kolom Tanggal pada export Excel disesuaikan dengan teks tanggal Indonesia.
 - Dokumentasi: README diperbarui untuk mencantumkan format tanggal yang seragam.
 - Perbaikan: menambahkan 3 pengujian otomatis sehingga total menjadi 55 pengujian.
+
+## Versi 1.10.0 - 17 Desember 2026
+- Fitur: menambahkan halaman **Struktur Organisasi IRMA** dengan input wajib Ketua IRMA, Wakil Ketua IRMA, Sekretaris, Bendahara, dan empat Sekbid/kepengurusan bidang.
+- Fitur: struktur organisasi menampilkan tabel di laptop dan kartu di handphone, dengan jumlah jabatan terisi.
+- Fitur: menambahkan menu **Struktur** pada navbar seluruh halaman petugas, termasuk tab bar bawah di handphone.
+- Fitur: halaman **Akun** kini menampilkan total akun petugas yang terdaftar.
+- Perbaikan: data siswa, absensi, kegiatan, dan struktur dapat diakses bersama oleh semua akun yang login, sehingga akun baru tidak melihat data kosong.
+- Perbaikan: SQL di `sql/update2_struktur_organisasi.sql` menyesuaikan Row Level Security agar data bersama tetap aman untuk peran `authenticated`; profil akun tetap hanya bisa diubah oleh pemiliknya.
+- Dokumentasi: README mencantumkan fitur struktur organisasi, akses bersama, total akun, dan contoh SQL yang dipakai.
+- Perbaikan: menambahkan 7 pengujian otomatis sehingga total menjadi 62 pengujian.

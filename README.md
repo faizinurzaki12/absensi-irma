@@ -56,6 +56,40 @@ Tampilannya dioptimalkan untuk handphone. Pada layar sempit, navigasi berubah me
 - ID sementara pada data yang dibuat offline diganti otomatis dengan ID dari server, termasuk perbaikan referensi antartdata.
 - Indikator status jaringan dan jumlah perubahan yang masih menunggu disinkronkan.
 
+### Struktur organisasi dan akses bersama
+- Halaman **Struktur** berisi input jabatan wajib: Ketua IRMA, Wakil Ketua IRMA, Sekretaris, Bendahara, dan empat Sekbid / kepengurusan bidang.
+- Data struktur, siswa, absensi, dan kegiatan bersifat bersama: akun petugas mana pun yang login melihat data yang sama, bukan mulai dari nol.
+- Halaman **Akun** menampilkan total akun petugas yang terdaftar.
+- Contoh perintah SQL untuk diterapkan di Supabase:
+
+```sql
+create table if not exists public.tabel_struktur (
+  id bigint generated always as identity primary key,
+  jabatan text not null,
+  nama_pengurus text not null,
+  kelas text,
+  periode text,
+  urutan integer not null default 99,
+  created_at timestamptz default now()
+);
+
+alter table public.tabel_struktur enable row level security;
+create policy "struktur_all_auth" on public.tabel_struktur
+  for all to authenticated using (true) with check (true);
+
+alter table public.tabel_siswa enable row level security;
+create policy "siswa_all_auth" on public.tabel_siswa
+  for all to authenticated using (true) with check (true);
+
+alter table public.tabel_absensi enable row level security;
+create policy "absensi_all_auth" on public.tabel_absensi
+  for all to authenticated using (true) with check (true);
+
+alter table public.tabel_kegiatan enable row level security;
+create policy "kegiatan_all_auth" on public.tabel_kegiatan
+  for all to authenticated using (true) with check (true);
+```
+
 ### Tampilan
 - Semua tanggal memakai urutan tanggal-bulan-tahun dalam bahasa Indonesia, misalnya `17 November 2026`; tanggal mentah `2026-11-17` dan cap waktu ISO tidak ditampilkan.
 - Responsif di layar handphone; teks panjang dibungkus dan lebar elemen dibatasi agar tidak keluar layar.
@@ -79,6 +113,7 @@ absensi-irma/
 ├── siswa.html                  Manajemen data siswa
 ├── tambah.html                 Input absensi harian
 ├── rekap.html                  Rekap absensi
+├── struktur.html               Input dan tampilan struktur organisasi IRMA
 ├── kegiatan.html               Input dan rekap kegiatan kumpulan
 ├── export.html                 Laporan dan export Excel
 ├── users.html                  Profil dan manajemen akun petugas

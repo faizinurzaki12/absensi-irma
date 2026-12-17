@@ -10,6 +10,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const Logic = require("../assets/js/kegiatan-logic.js");
+const Struktur = require("../assets/js/struktur-logic.js");
 const akarProject = path.join(__dirname, "..");
 
 function bacaFile(relativePath) {
@@ -198,6 +199,56 @@ test("halaman kegiatan menghubungkan kolom pencarian ke logika dan export penuh"
 
   assert.equal(css.includes(".kegiatan-cari,\n.rekap-cari {"), true);
   assert.equal(css.includes(".kegiatan-input-cari,\n.rekap-cari input {"), true);
+});
+
+// ---------- STRUKTUR ORGANISASI & AKSES BERSAMA ----------
+
+test("jabatan struktur organisasi lengkap dan terurut", () => {
+  const daftar = Struktur.daftarJabatan();
+
+  assert.deepEqual(daftar.map((j) => j.label), [
+    "Ketua IRMA",
+    "Wakil Ketua IRMA",
+    "Sekretaris",
+    "Bendahara",
+    "Sekbid / Kepengurusan Bidang 1",
+    "Sekbid / Kepengurusan Bidang 2",
+    "Sekbid / Kepengurusan Bidang 3",
+    "Sekbid / Kepengurusan Bidang 4",
+  ]);
+});
+
+test("validasi struktur meminta jabatan dan nama pengurus", () => {
+  const kosong = Struktur.validasiStruktur({});
+  assert.equal(kosong.valid, false);
+  assert.ok(kosong.errors.jabatan);
+  assert.ok(kosong.errors.nama_pengurus);
+
+  const lengkap = Struktur.validasiStruktur({
+    jabatan: "Ketua IRMA",
+    nama_pengurus: "  Budi  ",
+    kelas: " XI RPL 1 ",
+    periode: " 2026/2027 ",
+  });
+  assert.equal(lengkap.valid, true);
+  assert.equal(lengkap.data.nama_pengurus, "Budi");
+  assert.equal(lengkap.data.kelas, "XI RPL 1");
+});
+
+test("data bersama tidak dibatasi akun yang login", () => {
+  const data = [{ id: 1, nama: "Budi" }, { id: 2, nama: "Siti" }];
+  assert.deepEqual(Struktur.dataBersama(data), data);
+  assert.equal(Struktur.dataBersama(data) === data, false);
+  assert.deepEqual(Struktur.dataBersama(null), []);
+});
+
+test("urutanStruktur menampilkan ketua lebih dulu", () => {
+  const hasil = Struktur.urutanStruktur([
+    { jabatan: "Bendahara", nama_pengurus: "D" },
+    { jabatan: "Ketua IRMA", nama_pengurus: "A" },
+    { jabatan: "Sekretaris", nama_pengurus: "C" },
+  ]);
+  assert.deepEqual(hasil.map((s) => s.nama_pengurus), ["A", "C", "D"]);
 });
 
 // ---------- STRUKTUR FILE & ANTARMUKA ----------

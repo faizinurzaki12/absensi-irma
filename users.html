@@ -20,6 +20,7 @@
           <a href="/rekap" class="px-3 py-1.5 rounded-lg hover:bg-emerald-700 transisi">Rekap</a>
           <a href="/kegiatan" class="px-3 py-1.5 rounded-lg hover:bg-emerald-700 transisi">Kegiatan</a>
           <a href="/export" class="px-3 py-1.5 rounded-lg hover:bg-emerald-700 transisi">Export</a>
+          <a href="/struktur" class="px-3 py-1.5 rounded-lg hover:bg-emerald-700 transisi">Struktur</a>
           <button onclick="logout()" class="px-3 py-1.5 rounded-lg bg-red-500 hover:bg-red-600 font-semibold transisi">Logout</button>
         </nav>
       </div>
@@ -35,6 +36,11 @@
         <span class="font-semibold">Authentication</span> di Supabase Dashboard — ini demi keamanan, karena membuat akun butuh kunci rahasia (service role) yang tidak boleh berada di kode frontend. Di halaman ini, kamu cukup mengatur nama
         tampilan profilmu sendiri.
       </p>
+
+      <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3 mb-4 flex items-center justify-between flex-wrap gap-2">
+        <span class="text-sm font-semibold text-emerald-800">Total Akun Petugas</span>
+        <span id="total-akun" class="text-2xl font-bold text-emerald-700">0</span>
+      </div>
 
       <div id="antrean-info" class="hidden mb-4 bg-amber-50 text-amber-700 text-sm px-4 py-2 rounded-lg border border-amber-200"></div>
 
@@ -70,6 +76,7 @@
         document.getElementById("info-email").textContent = sesiUser.email;
 
         const semuaProfil = await dbSelect("tabel_users");
+        document.getElementById("total-akun").textContent = semuaProfil.length;
         const profilSaya = semuaProfil.find((u) => String(u.id) === String(sesiUser.id));
         if (profilSaya) {
           document.getElementById("nama_petugas").value = profilSaya.nama_petugas || "";

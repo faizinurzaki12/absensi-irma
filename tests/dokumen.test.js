@@ -555,6 +555,48 @@ test("halaman rekap memakai satu tabel responsif di semua layar", () => {
   assert.equal(css.includes("padding: 6px 4px;"), true);
 });
 
+test("halaman struktur organisasi tersedia dan semua halaman punya menunya", () => {
+  const halaman = [
+    "dashboard.html",
+    "siswa.html",
+    "tambah.html",
+    "rekap.html",
+    "kegiatan.html",
+    "export.html",
+    "users.html",
+    "struktur.html",
+  ];
+
+  halaman.forEach((nama) => {
+    assert.equal(bacaFile(nama).includes('href="/struktur"'), true, nama + " belum punya menu Struktur");
+  });
+
+  const struktur = bacaFile("struktur.html");
+  ["id=\"jabatan\"", "id=\"nama_pengurus\"", "id=\"tabel-struktur\"", "id=\"kartu-struktur\"", "id=\"jumlah-struktur\""].forEach((bagian) => {
+    assert.equal(struktur.includes(bagian), true, "Struktur tidak punya " + bagian);
+  });
+  const logika = bacaFile("assets/js/struktur-logic.js");
+  ["Ketua IRMA", "Wakil Ketua IRMA", "Sekretaris", "Bendahara"].forEach((jabatan) => {
+    assert.equal(logika.includes(jabatan), true, "Logika struktur tidak menyebut " + jabatan);
+  });
+});
+
+test("halaman akun menampilkan total akun petugas", () => {
+  const html = bacaFile("users.html");
+  assert.equal(html.includes('id="total-akun"'), true);
+  assert.equal(html.includes('document.getElementById("total-akun").textContent = semuaProfil.length'), true);
+});
+
+test("dokumentasi SQL update 2 mengatur akses bersama dan tabel struktur", () => {
+  const readme = bacaFile("README.md");
+
+  assert.equal(readme.includes("create table if not exists public.tabel_struktur"), true);
+  ["tabel_siswa", "tabel_absensi", "tabel_kegiatan"].forEach((tabel) => {
+    assert.equal(readme.includes("on public." + tabel), true);
+  });
+  assert.equal(readme.includes("using (true) with check (true)"), true);
+});
+
 test("README menjelaskan proyek beserta bagian yang diminta", () => {
   const readme = bacaFile("README.md");
 

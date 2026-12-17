@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Struktur Organisasi - Absensi IRMA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.8"></script>
+    <link rel="stylesheet" href="assets/css/style.css" />
+  </head>
+  <body class="bg-gray-50 min-h-screen halaman-tabbar">
+    <header class="bg-emerald-600 text-white shadow-md">
+      <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center gap-2 font-bold text-lg">🕌 Absensi IRMA</div>
+        <nav class="flex items-center gap-1 text-sm nav-scroll min-w-0 whitespace-nowrap pb-1">
+          <a href="/dashboard" class="px-3 py-1.5 rounded-lg hover:bg-emerald-700 transisi">Dashboard</a>
+          <a href="/users" class="px-3 py-1.5 rounded-lg hover:bg-emerald-700 transisi">Akun</a>
+          <a href="/siswa" class="px-3 py-1.5 rounded-lg hover:bg-emerald-700 transisi">Siswa</a>
+          <a href="/tambah" class="px-3 py-1.5 rounded-lg hover:bg-emerald-700 transisi">Input Absensi</a>
+          <a href="/rekap" class="px-3 py-1.5 rounded-lg hover:bg-emerald-700 transisi">Rekap</a>
+          <a href="/kegiatan" class="px-3 py-1.5 rounded-lg hover:bg-emerald-700 transisi">Kegiatan</a>
+          <a href="/export" class="px-3 py-1.5 rounded-lg hover:bg-emerald-700 transisi">Export</a>
+          <a href="/struktur" class="px-3 py-1.5 rounded-lg bg-emerald-700 font-semibold">Struktur</a>
+          <button onclick="logout()" class="px-3 py-1.5 rounded-lg bg-red-500 hover:bg-red-600 font-semibold transisi">Logout</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 py-8">
+      <div class="flex items-center justify-between mb-1 flex-wrap gap-2">
+        <h1 class="text-2xl font-bold text-gray-800">Struktur Organisasi IRMA</h1>
+        <span id="status-jaringan" class="text-sm font-semibold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">🌐 Online</span>
+      </div>
+      <p class="text-sm text-gray-500 mb-4">
+        Data struktur berlaku bersama untuk seluruh akun petugas. Jabatan ketua, wakil ketua, sekretaris, bendahara, dan empat sekbid wajib diisi.
+      </p>
+
+      <div id="antrean-info" class="hidden mb-4 bg-amber-50 text-amber-700 text-sm px-4 py-2 rounded-lg border border-amber-200"></div>
+      <p id="pesan-status" class="mb-4 text-sm hidden"></p>
+
+      <!-- FORM INPUT STRUKTUR -->
+      <div class="bg-white rounded-2xl shadow p-6 border border-gray-100 mb-6">
+        <form id="form-struktur" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+          <div class="sm:col-span-1">
+            <label for="jabatan" class="block text-sm font-medium text-gray-700 mb-1">Jabatan</label>
+            <select id="jabatan" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600" required>
+              <option value="">Pilih jabatan...</option>
+            </select>
+          </div>
+          <div class="sm:col-span-1">
+            <label for="nama_pengurus" class="block text-sm font-medium text-gray-700 mb-1">Nama Pengurus</label>
+            <input type="text" id="nama_pengurus" maxlength="150" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600" placeholder="Nama lengkap" required />
+          </div>
+          <div class="sm:col-span-1">
+            <label for="kelas" class="block text-sm font-medium text-gray-700 mb-1">Kelas</label>
+            <input type="text" id="kelas" maxlength="50" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600" placeholder="Contoh: XI RPL 1" />
+          </div>
+          <div class="sm:col-span-1">
+            <label for="periode" class="block text-sm font-medium text-gray-700 mb-1">Periode</label>
+            <input type="text" id="periode" maxlength="50" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600" placeholder="Contoh: 2026/2027" />
+          </div>
+          <button type="submit" id="tombol-simpan-struktur" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2 rounded-lg transisi sm:col-span-4 sm:w-full">Simpan Struktur</button>
+        </form>
+      </div>
+
+      <!-- REKAP STRUKTUR -->
+      <div class="bg-white rounded-2xl shadow border border-gray-100 overflow-hidden">
+        <div class="p-4 border-b border-gray-100 flex items-center justify-between flex-wrap gap-2">
+          <h2 class="font-semibold text-gray-800">Daftar Pengurus</h2>
+          <span class="text-xs text-gray-500">Total jabatan terisi: <strong id="jumlah-struktur">0</strong> dari 8</span>
+        </div>
+
+        <div class="hidden sm:block overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-emerald-50 text-emerald-800">
+              <tr>
+                <th class="text-left px-4 py-3 font-semibold">Jabatan</th>
+                <th class="text-left px-4 py-3 font-semibold">Nama Pengurus</th>
+                <th class="text-left px-4 py-3 font-semibold">Kelas</th>
+                <th class="text-left px-4 py-3 font-semibold">Periode</th>
+              </tr>
+            </thead>
+            <tbody id="tabel-struktur" class="divide-y divide-gray-100">
+              <tr><td colspan="4" class="text-center py-6 text-gray-400">Memuat struktur...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="kartu-struktur" class="block sm:hidden space-y-3 p-4">
+          <p class="text-center py-6 text-gray-400">Memuat struktur...</p>
+        </div>
+      </div>
+    </main>
+
+    <script src="assets/js/navbar.js"></script>
+    <script src="assets/js/supabase-client.js"></script>
+    <script src="assets/js/offline-store.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script src="assets/js/struktur-logic.js"></script>
+    <script>
+      async function init() {
+        const session = await requireAuth();
+        if (!session) return;
+
+        initNetworkStatus("status-jaringan");
+        perbaruiInfoAntrean();
+        isiPilihanJabatan();
+        document.getElementById("form-struktur").addEventListener("submit", simpanStruktur);
+        await muatStruktur();
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+      }
+
+      function isiPilihanJabatan() {
+        const pilihan = document.getElementById("jabatan");
+        pilihan.innerHTML =
+          '<option value="">Pilih jabatan...</option>' +
+          StrukturLogic.daftarJabatan()
+            .map((j) => `<option value="${j.label}">${j.label}</option>`)
+            .join("");
+      }
+
+      async function muatStruktur() {
+        const data = StrukturLogic.urutanStruktur(StrukturLogic.dataBersama(await dbSelect("tabel_struktur")));
+        const tbody = document.getElementById("tabel-struktur");
+        const kartu = document.getElementById("kartu-struktur");
+        const jumlah = document.getElementById("jumlah-struktur");
+
+        if (jumlah) jumlah.textContent = data.length;
+
+        if (data.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" class="text-center py-6 text-gray-400">Belum ada struktur tersimpan.</td></tr>';
+          kartu.innerHTML = '<p class="text-center py-6 text-gray-400">Belum ada struktur tersimpan.</p>';
+          return;
+        }
+
+        tbody.innerHTML = data
+          .map(
+            (s) => `
+        <tr>
+          <td class="px-4 py-3 font-semibold text-gray-800">${escapeHtml(s.jabatan)}</td>
+          <td class="px-4 py-3">${escapeHtml(s.nama_pengurus)}</td>
+          <td class="px-4 py-3">${escapeHtml(s.kelas || "-")}</td>
+          <td class="px-4 py-3">${escapeHtml(s.periode || "-")}</td>
+        </tr>`
+          )
+          .join("");
+
+        kartu.innerHTML = data
+          .map(
+            (s) => `
+        <div class="bg-gray-50 border border-gray-200 p-3 rounded-xl space-y-1">
+          <p class="font-bold text-emerald-800 text-sm">${escapeHtml(s.jabatan)}</p>
+          <p class="text-sm text-gray-800">${escapeHtml(s.nama_pengurus)}</p>
+          <p class="text-xs text-gray-500">Kelas: ${escapeHtml(s.kelas || "-")} | Periode: ${escapeHtml(s.periode || "-")}</p>
+        </div>`
+          )
+          .join("");
+      }
+
+      async function simpanStruktur(e) {
+        e.preventDefault();
+        const hasil = StrukturLogic.validasiStruktur({
+          jabatan: document.getElementById("jabatan").value,
+          nama_pengurus: document.getElementById("nama_pengurus").value,
+          kelas: document.getElementById("kelas").value,
+          periode: document.getElementById("periode").value,
+        });
+        const pesan = document.getElementById("pesan-status");
+        pesan.classList.remove("hidden");
+
+        if (!hasil.valid) {
+          pesan.textContent = Object.values(hasil.errors)[0];
+          pesan.className = "mb-4 text-sm text-red-600";
+          return;
+        }
+
+        const sudahAda = StrukturLogic.dataBersama(await dbSelect("tabel_struktur")).find(
+          (s) => s.jabatan === hasil.data.jabatan
+        );
+        const urutan = StrukturLogic.daftarJabatan().find((j) => j.label === hasil.data.jabatan);
+        const payload = { ...hasil.data, urutan: urutan ? urutan.urutan : 99 };
+
+        if (sudahAda) await dbUpdate("tabel_struktur", sudahAda.id, payload);
+        else await dbInsert("tabel_struktur", payload);
+
+        document.getElementById("form-struktur").reset();
+        pesan.textContent = navigator.onLine ? "Struktur berhasil disimpan." : "📴 Offline: struktur disimpan di perangkat dan akan tersinkron.";
+        pesan.className = "mb-4 text-sm text-emerald-700";
+        perbaruiInfoAntrean();
+        await muatStruktur();
+      }
+
+      function perbaruiInfoAntrean() {
+        const info = document.getElementById("antrean-info");
+        const jumlah = jumlahAntreanOffline();
+        if (jumlah > 0) {
+          info.textContent = `⚠️ ${jumlah} perubahan menunggu disinkronkan saat online.`;
+          info.classList.remove("hidden");
+        } else {
+          info.classList.add("hidden");
+        }
+      }
+
+      init();
+    </script>
+  </body>
+</html>
