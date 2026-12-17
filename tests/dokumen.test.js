@@ -639,6 +639,28 @@ test("halaman dokumen mendukung unggah, edit berkas, pencarian, dan unduh", () =
   assert.equal(css.includes(".dokumen-cari {"), true);
 });
 
+test("form unggah dokumen menumpuk input file di atas tombol", () => {
+  const html = bacaFile("dokumen.html");
+  const form = html.match(/<form id="form-dokumen"[^>]*>/);
+
+  assert.equal(form && form[0].includes("flex flex-col gap-3"), true);
+  assert.equal(form && form[0].includes("sm:grid-cols-2"), false);
+  assert.equal(html.indexOf('id="file-dokumen"') < html.indexOf('id="tombol-unggah"'), true);
+  assert.equal(html.includes('id="tombol-unggah" class="w-full'), true);
+  assert.equal(html.includes('id="file-edit" class="w-full'), true);
+});
+
+test("input file memiliki gaya khusus yang responsif", () => {
+  const css = bacaFile("assets/css/style.css");
+
+  ['input[type="file"] {', 'input[type="file"]::file-selector-button {', 'input[type="file"]:focus {'].forEach((bagian) => {
+    assert.equal(css.includes(bagian), true, "CSS belum menata " + bagian);
+  });
+  assert.equal(css.includes('input[type="file"] {\n  display: block;\n  width: 100%;'), true);
+  assert.equal(css.includes('input[type="file"]::file-selector-button:hover {'), true);
+  assert.equal(css.includes('  input[type="file"] {\n    padding: 9px 10px;'), true);
+});
+
 test("halaman siswa memiliki kolom pencarian yang responsif", () => {
   const html = bacaFile("siswa.html");
 

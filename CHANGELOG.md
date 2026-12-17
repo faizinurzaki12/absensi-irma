@@ -2,6 +2,12 @@
 
 > Versi terbaru ditampilkan di atas; rilis awal 1.0.0 berada di bagian paling bawah.
 
+## Versi 1.13.0 - 17 Desember 2026
+- Perbaikan: form unggah dokumen kini menumpuk input berkas di atas tombol **Unggah Dokumen** pada semua ukuran layar.
+- Perbaikan: input file diberi gaya khusus—border putus-putus hijau, latar lembut, tombol pemilih berkas yang seragam, serta ukuran lebih ringkas di handphone.
+- Perbaikan: input file pada modal **Edit** memakai gaya yang sama agar konsisten.
+- Perbaikan: menambahkan 2 pengujian otomatis sehingga total menjadi 75 pengujian.
+
 ## Versi 1.12.0 - 17 Desember 2026
 - Perbaikan: halaman **Dokumen** disederhanakan menjadi cukup mengunggah berkas; kolom nama dihapus dan nama dokumen diambil dari nama berkas.
 - Fitur: aksi **Edit** pada dokumen kini mengganti isi berkasnya langsung, termasuk membersihkan berkas lama dari Storage.
