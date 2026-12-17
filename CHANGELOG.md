@@ -1,61 +1,41 @@
 # CHANGELOG
 
-## Versi 1.0.0 - 17 November 2026
-- Feat: menambahkan halaman input kegiatan kumpulan IRMA dengan field judul kumpulan, tanggal kegiatan, isi kegiatan, dan tombol kirim.
-- Feat: menambahkan penyimpanan data kegiatan melalui Supabase dengan dukungan offline memakai antrean sinkronisasi yang sudah ada.
-- Feat: menambahkan tampilan rekap kegiatan berupa tabel untuk laptop dan kartu untuk HP.
-- Feat: menambahkan menu Kegiatan pada navigasi seluruh halaman petugas.
-- Feat: menambahkan migrasi SQL tabel_kegiatan beserta kebijakan Row Level Security.
-- Feat: menambahkan 14 pengujian otomatis untuk validasi form, keamanan HTML, format tanggal, urutan data, dan struktur halaman.
+> Versi terbaru ditampilkan di atas; rilis awal 1.0.0 berada di bagian paling bawah.
 
+## Versi 1.10.0 - 17 Desember 2026
+- Fitur: menambahkan halaman **Struktur Organisasi IRMA** dengan input wajib Ketua IRMA, Wakil Ketua IRMA, Sekretaris, Bendahara, dan empat Sekbid/kepengurusan bidang.
+- Fitur: struktur organisasi menampilkan tabel di laptop dan kartu di handphone, dengan jumlah jabatan terisi.
+- Fitur: menambahkan menu **Struktur** pada navbar seluruh halaman petugas, termasuk tab bar bawah di handphone.
+- Fitur: halaman **Akun** kini menampilkan total akun petugas yang terdaftar.
+- Perbaikan: data siswa, absensi, kegiatan, dan struktur dapat diakses bersama oleh semua akun yang login, sehingga akun baru tidak melihat data kosong.
+- Perbaikan: SQL di `sql/update2_struktur_organisasi.sql` menyesuaikan Row Level Security agar data bersama tetap aman untuk peran `authenticated`; profil akun tetap hanya bisa diubah oleh pemiliknya.
+- Dokumentasi: README menjelaskan fitur struktur organisasi, akses bersama, total akun, dan tabel yang dipakai; contoh SQL, struktur proyek, dan bagian pengujian sengaja tidak dicantumkan.
+- Perbaikan: menambahkan 7 pengujian otomatis sehingga total menjadi 62 pengujian.
+- Perbaikan: CHANGELOG kini diurutkan dari versi terbaru ke tertua dan spasi antar entri diseragamkan.
 
-## Versi 1.1.0 - 17 November 2026
-- Feat: menambahkan tombol Export Dokumen pada halaman kegiatan untuk mengunduh rekap Proker IRMA dalam format .doc.
-- Feat: menambahkan aksi Lihat, Edit, dan Hapus pada tabel serta kartu kegiatan, lengkap dengan modal detail dan modal edit.
-- Feat: menambahkan tombol Export ke Google Dokumen pada modal detail dengan format awal mengikuti PROKER IRMA 2024.docx.
-- Feat: menata rekap kehadiran di halaman export menjadi dua kolom kiri dan kanan pada layar besar.
-- Feat: mencatat siswa paling rajin kelas XII dan X, baik untuk periode yang difilter maupun seluruh periode.
-- Feat: menambahkan halaman Dashboard Overview berisi ringkasan sistem, siswa paling rajin, dan aktivitas terbaru.
-- Feat: mengubah export Excel menjadi kolom nama_siswa, kelas, dan kehadiran tiap bulan sesuai filter yang dipilih.
-- Feat: menambahkan 12 pengujian otomatis untuk logika dokumen, Excel, dashboard, dan struktur halaman.
+## Versi 1.9.0 - 18 November 2026
+- Perbaikan: semua tanggal yang tampil di aplikasi kini memakai urutan tanggal-bulan-tahun bahasa Indonesia, misalnya `17 November 2026`, termasuk tabel Rekap Absensi, dokumen Proker, dan export Excel.
+- Perbaikan: tanggal mentah `2026-11-17` dan cap waktu ISO sudah tidak ditampilkan lagi pada rekap, kegiatan, dashboard, maupun hasil unduhan.
+- Perbaikan: format tanggal kini menerima baik tanggal mentah maupun cap waktu ISO dan dikonversi ke timezone lokal Indonesia agar tidak bergeser sehari.
+- Perbaikan: lebar kolom Tanggal pada export Excel disesuaikan dengan teks tanggal Indonesia.
+- Dokumentasi: README diperbarui untuk mencantumkan format tanggal yang seragam.
+- Perbaikan: menambahkan 3 pengujian otomatis sehingga total menjadi 55 pengujian.
 
-## Versi 1.1.1 - 17 November 2026
-- Perbaikan: mengganti jenjang siswa paling rajin dari kelas XII menjadi kelas XI di halaman export dan dashboard.
-- Perbaikan: aktivitas terbaru pada dashboard kini menampilkan nama siswa dan kelasnya saja.
-- Perbaikan: tombol Kirim Kegiatan langsung dinonaktifkan dan menampilkan spinner serta teks "Tunggu bentar...." saat pengiriman.
-- Perbaikan: redirect setelah login diarahkan ke halaman dashboard.
-- Perbaikan: menambahkan 3 pengujian otomatis sehingga total menjadi 29 pengujian.
+## Versi 1.8.0 - 18 November 2026
+- Fitur: menambahkan kolom pencarian pada halaman Rekap Absensi untuk mencocokkan tanggal, nama siswa, kelas, dan status kehadiran.
+- Fitur: menambahkan kolom pencarian pada halaman Kegiatan untuk mencocokkan judul kumpulan, tanggal (mentah maupun format Indonesia), dan isi kegiatan.
+- Fitur: beberapa kata kunci harus semuanya cocok, pencarian tidak membedakan huruf besar/kecil, dan keterangan jumlah hasil ditampilkan di samping kolom pencarian.
+- Perbaikan: data lengkap disimpan terpisah dari hasil filter sehingga Export Dokumen tetap berisi seluruh rekap kegiatan dan menghapus kata kunci mengembalikan semua data.
+- Perbaikan: kolom pencarian ditata fleksibel berdampingan dengan label dan keterangan di laptop, serta bertumpuk penuh lebar di handphone tanpa membuat elemen offset.
+- Dokumentasi: README diperbarui untuk mencantumkan fitur pencarian rekap dan kegiatan.
+- Perbaikan: menambahkan 8 pengujian otomatis sehingga total menjadi 52 pengujian.
 
-## Versi 1.2.0 - 18 November 2026
-- Perbaikan: navigasi pada seluruh halaman petugas kini tampil dalam satu baris yang bisa digeser di layar handphone.
-- Perbaikan: modal detail kegiatan tampil sebagai panel bawah di handphone agar lebih mudah dijangkau.
-- Perbaikan: kartu ringkasan dashboard tetap dua kolom dan akses cepat ditata dua kolom pada layar sempit.
-- Perbaikan: status koneksi dan tombol export pada halaman kegiatan memakai lebar penuh di handphone.
-- Perbaikan: teks nama siswa pada kartu export tidak keluar dari kartu saat namanya panjang.
-- Perbaikan: tidak memasukkan Agent.md, TASKS.md, folder doks, dan folder sql ke dalam commit fitur ini.
-- Perbaikan: menambahkan 3 pengujian otomatis sehingga total menjadi 32 pengujian.
-
-## Versi 1.3.0 - 18 November 2026
-- Perbaikan: navbar di layar handphone kini tampil sebagai tab bar tetap di bagian bawah halaman.
-- Perbaikan: menambahkan berkas .gitignore untuk mengabaikan Agent.md, TASKS.md, folder sql, dan folder doks.
-- Perbaikan: menghapus pengujian migrasi SQL lama karena folder sql tidak lagi disertakan dalam repository.
-- Perbaikan: memastikan Agent.md dan TASKS.md tidak terlacak serta tidak ikut dikirim.
-- Perbaikan: menyesuaikan jumlah pengujian otomatis menjadi 33 pengujian.
-
-## Versi 1.4.0 - 18 November 2026
-- Perbaikan: tab bar handphone tidak lagi bisa digeser kiri-kanan dan tetap berada di bawah halaman (fixed).
-- Perbaikan: menu navigasi yang tidak muat dipindahkan ke tombol hamburger "Lainnya" dengan dropdown yang muncul ke atas.
-- Perbaikan: rekomendasi tab bar memakai 4 menu utama (Dashboard, Siswa, Kegiatan, Export) dan menu tambahan (Akun, Input Absensi, Rekap, Logout).
-- Perbaikan: tinggi tab bar ditambah agar lebih nyaman disentuh.
-- Perbaikan: dropdown bisa ditutup dengan klik di luar atau tombol Escape, serta menandai status buka/tutup lewat aria-expanded.
-- Perbaikan: menambahkan modul bersama assets/js/navbar.js agar susunan tab bar tidak duplikat di tujuh halaman.
-- Perbaikan: seluruh elemen dibuat lebih responsif di handphone dengan membatasi lebar maksimal dan mencegah teks keluar layar.
-- Perbaikan: menambahkan 3 pengujian otomatis sehingga total menjadi 36 pengujian.
-
-## Versi 1.5.0 - 18 November 2026
-- Dokumentasi: menambahkan README proyek yang berisi judul, deskripsi, tujuan, fitur, teknologi yang dipakai, struktur proyek, daftar halaman, pengujian, dan catatan penting.
-- Dokumentasi: README menjelaskan alur kerja offline, fitur kegiatan, ekspor dokumen Proker, dan tab bar responsif sesuai kondisi aplikasi saat ini.
-- Perbaikan: menambahkan 1 pengujian otomatis sehingga total menjadi 37 pengujian.
+## Versi 1.7.0 - 18 November 2026
+- Perbaikan: tombol "Unduh Dokumen .doc" pada modal kegiatan diganti menjadi "Export Dokumen" untuk seluruh rekapan kegiatan.
+- Perbaikan: aksi Hapus kegiatan kini memakai modal konfirmasi, lengkap dengan tombol Export Dokumen untuk seluruh rekap sebelum penghapusan.
+- Perbaikan: halaman Rekap Absensi sekarang memakai satu tabel di semua layar; tampilan mobile diperkecil agar seluruh kolom tetap terlihat tanpa kartu terpisah.
+- Dokumentasi: README diperbarui untuk mencantumkan modal hapus dan tabel rekap responsif.
+- Perbaikan: menambahkan 2 pengujian otomatis sehingga total menjadi 44 pengujian.
 
 ## Versi 1.6.0 - 18 November 2026
 - Perbaikan: kartu Akses Cepat di dashboard tidak lagi melewati batas karena semua elemen memakai `box-sizing: border-box`.
@@ -67,36 +47,58 @@
 - Dokumentasi: README diperbarui untuk mencantumkan status kehadiran pada aktivitas dashboard.
 - Perbaikan: menambahkan 5 pengujian otomatis sehingga total menjadi 42 pengujian.
 
-## Versi 1.7.0 - 18 November 2026
-- Perbaikan: tombol "Unduh Dokumen .doc" pada modal kegiatan diganti menjadi "Export Dokumen" untuk seluruh rekapan kegiatan.
-- Perbaikan: aksi Hapus kegiatan kini memakai modal konfirmasi, lengkap dengan tombol Export Dokumen untuk seluruh rekap sebelum penghapusan.
-- Perbaikan: halaman Rekap Absensi sekarang memakai satu tabel di semua layar; tampilan mobile diperkecil agar seluruh kolom tetap terlihat tanpa kartu terpisah.
-- Dokumentasi: README diperbarui untuk mencantumkan modal hapus dan tabel rekap responsif.
-- Perbaikan: menambahkan 2 pengujian otomatis sehingga total menjadi 44 pengujian.
+## Versi 1.5.0 - 18 November 2026
+- Dokumentasi: menambahkan README proyek yang berisi judul, deskripsi, tujuan, fitur, teknologi yang dipakai, struktur proyek, daftar halaman, pengujian, dan catatan penting.
+- Dokumentasi: README menjelaskan alur kerja offline, fitur kegiatan, ekspor dokumen Proker, dan tab bar responsif sesuai kondisi aplikasi saat ini.
+- Perbaikan: menambahkan 1 pengujian otomatis sehingga total menjadi 37 pengujian.
 
-## Versi 1.8.0 - 18 November 2026
-- Fitur: menambahkan kolom pencarian pada halaman Rekap Absensi untuk mencocokkan tanggal, nama siswa, kelas, dan status kehadiran.
-- Fitur: menambahkan kolom pencarian pada halaman Kegiatan untuk mencocokkan judul kumpulan, tanggal (mentah maupun format Indonesia), dan isi kegiatan.
-- Fitur: beberapa kata kunci harus semuanya cocok, pencarian tidak membedakan huruf besar/kecil, dan keterangan jumlah hasil ditampilkan di samping kolom pencarian.
-- Perbaikan: data lengkap disimpan terpisah dari hasil filter sehingga Export Dokumen tetap berisi seluruh rekap kegiatan dan menghapus kata kunci mengembalikan semua data.
-- Perbaikan: kolom pencarian ditata fleksibel berdampingan dengan label dan keterangan di laptop, serta bertumpuk penuh lebar di handphone tanpa membuat elemen offset.
-- Dokumentasi: README diperbarui untuk mencantumkan fitur pencarian rekap dan kegiatan.
-- Perbaikan: menambahkan 8 pengujian otomatis sehingga total menjadi 52 pengujian.
+## Versi 1.4.0 - 18 November 2026
+- Perbaikan: tab bar handphone tidak lagi bisa digeser kiri-kanan dan tetap berada di bawah halaman (fixed).
+- Perbaikan: menu navigasi yang tidak muat dipindahkan ke tombol hamburger "Lainnya" dengan dropdown yang muncul ke atas.
+- Perbaikan: rekomendasi tab bar memakai 4 menu utama (Dashboard, Siswa, Kegiatan, Export) dan menu tambahan (Akun, Input Absensi, Rekap, Logout).
+- Perbaikan: tinggi tab bar ditambah agar lebih nyaman disentuh.
+- Perbaikan: dropdown bisa ditutup dengan klik di luar atau tombol Escape, serta menandai status buka/tutup lewat aria-expanded.
+- Perbaikan: menambahkan modul bersama assets/js/navbar.js agar susunan tab bar tidak duplikat di tujuh halaman.
+- Perbaikan: seluruh elemen dibuat lebih responsif di handphone dengan membatasi lebar maksimal dan mencegah teks keluar layar.
+- Perbaikan: menambahkan 3 pengujian otomatis sehingga total menjadi 36 pengujian.
 
-## Versi 1.9.0 - 18 November 2026
-- Perbaikan: semua tanggal yang tampil di aplikasi kini memakai urutan tanggal-bulan-tahun bahasa Indonesia, misalnya `17 November 2026`, termasuk tabel Rekap Absensi, dokumen Proker, dan export Excel.
-- Perbaikan: tanggal mentah `2026-11-17` dan cap waktu ISO sudah tidak ditampilkan lagi pada rekap, kegiatan, dashboard, maupun hasil unduhan.
-- Perbaikan: format tanggal kini menerima baik tanggal mentah maupun cap waktu ISO dan dikonversi ke timezone lokal Indonesia agar tidak bergeser sehari.
-- Perbaikan: lebar kolom Tanggal pada export Excel disesuaikan dengan teks tanggal Indonesia.
-- Dokumentasi: README diperbarui untuk mencantumkan format tanggal yang seragam.
-- Perbaikan: menambahkan 3 pengujian otomatis sehingga total menjadi 55 pengujian.
+## Versi 1.3.0 - 18 November 2026
+- Perbaikan: navbar di layar handphone kini tampil sebagai tab bar tetap di bagian bawah halaman.
+- Perbaikan: menambahkan berkas .gitignore untuk mengabaikan Agent.md, TASKS.md, folder sql, dan folder doks.
+- Perbaikan: menghapus pengujian migrasi SQL lama karena folder sql tidak lagi disertakan dalam repository.
+- Perbaikan: memastikan Agent.md dan TASKS.md tidak terlacak serta tidak ikut dikirim.
+- Perbaikan: menyesuaikan jumlah pengujian otomatis menjadi 33 pengujian.
 
-## Versi 1.10.0 - 17 Desember 2026
-- Fitur: menambahkan halaman **Struktur Organisasi IRMA** dengan input wajib Ketua IRMA, Wakil Ketua IRMA, Sekretaris, Bendahara, dan empat Sekbid/kepengurusan bidang.
-- Fitur: struktur organisasi menampilkan tabel di laptop dan kartu di handphone, dengan jumlah jabatan terisi.
-- Fitur: menambahkan menu **Struktur** pada navbar seluruh halaman petugas, termasuk tab bar bawah di handphone.
-- Fitur: halaman **Akun** kini menampilkan total akun petugas yang terdaftar.
-- Perbaikan: data siswa, absensi, kegiatan, dan struktur dapat diakses bersama oleh semua akun yang login, sehingga akun baru tidak melihat data kosong.
-- Perbaikan: SQL di `sql/update2_struktur_organisasi.sql` menyesuaikan Row Level Security agar data bersama tetap aman untuk peran `authenticated`; profil akun tetap hanya bisa diubah oleh pemiliknya.
-- Dokumentasi: README menjelaskan fitur struktur organisasi, akses bersama, total akun, dan tabel yang dipakai; contoh SQL, struktur proyek, dan bagian pengujian sengaja tidak dicantumkan.
-- Perbaikan: menambahkan 7 pengujian otomatis sehingga total menjadi 62 pengujian.
+## Versi 1.2.0 - 18 November 2026
+- Perbaikan: navigasi pada seluruh halaman petugas kini tampil dalam satu baris yang bisa digeser di layar handphone.
+- Perbaikan: modal detail kegiatan tampil sebagai panel bawah di handphone agar lebih mudah dijangkau.
+- Perbaikan: kartu ringkasan dashboard tetap dua kolom dan akses cepat ditata dua kolom pada layar sempit.
+- Perbaikan: status koneksi dan tombol export pada halaman kegiatan memakai lebar penuh di handphone.
+- Perbaikan: teks nama siswa pada kartu export tidak keluar dari kartu saat namanya panjang.
+- Perbaikan: tidak memasukkan Agent.md, TASKS.md, folder doks, dan folder sql ke dalam commit fitur ini.
+- Perbaikan: menambahkan 3 pengujian otomatis sehingga total menjadi 32 pengujian.
+
+## Versi 1.1.1 - 17 November 2026
+- Perbaikan: mengganti jenjang siswa paling rajin dari kelas XII menjadi kelas XI di halaman export dan dashboard.
+- Perbaikan: aktivitas terbaru pada dashboard kini menampilkan nama siswa dan kelasnya saja.
+- Perbaikan: tombol Kirim Kegiatan langsung dinonaktifkan dan menampilkan spinner serta teks "Tunggu bentar...." saat pengiriman.
+- Perbaikan: redirect setelah login diarahkan ke halaman dashboard.
+- Perbaikan: menambahkan 3 pengujian otomatis sehingga total menjadi 29 pengujian.
+
+## Versi 1.1.0 - 17 November 2026
+- Feat: menambahkan tombol Export Dokumen pada halaman kegiatan untuk mengunduh rekap Proker IRMA dalam format .doc.
+- Feat: menambahkan aksi Lihat, Edit, dan Hapus pada tabel serta kartu kegiatan, lengkap dengan modal detail dan modal edit.
+- Feat: menambahkan tombol Export ke Google Dokumen pada modal detail dengan format awal mengikuti PROKER IRMA 2024.docx.
+- Feat: menata rekap kehadiran di halaman export menjadi dua kolom kiri dan kanan pada layar besar.
+- Feat: mencatat siswa paling rajin kelas XII dan X, baik untuk periode yang difilter maupun seluruh periode.
+- Feat: menambahkan halaman Dashboard Overview berisi ringkasan sistem, siswa paling rajin, dan aktivitas terbaru.
+- Feat: mengubah export Excel menjadi kolom nama_siswa, kelas, dan kehadiran tiap bulan sesuai filter yang dipilih.
+- Feat: menambahkan 12 pengujian otomatis untuk logika dokumen, Excel, dashboard, dan struktur halaman.
+
+## Versi 1.0.0 - 17 November 2026
+- Feat: menambahkan halaman input kegiatan kumpulan IRMA dengan field judul kumpulan, tanggal kegiatan, isi kegiatan, dan tombol kirim.
+- Feat: menambahkan penyimpanan data kegiatan melalui Supabase dengan dukungan offline memakai antrean sinkronisasi yang sudah ada.
+- Feat: menambahkan tampilan rekap kegiatan berupa tabel untuk laptop dan kartu untuk HP.
+- Feat: menambahkan menu Kegiatan pada navigasi seluruh halaman petugas.
+- Feat: menambahkan migrasi SQL tabel_kegiatan beserta kebijakan Row Level Security.
+- Feat: menambahkan 14 pengujian otomatis untuk validasi form, keamanan HTML, format tanggal, urutan data, dan struktur halaman.
