@@ -2,6 +2,11 @@
 
 > Versi terbaru ditampilkan di atas; rilis awal 1.0.0 berada di bagian paling bawah.
 
+## Versi 1.16.0 - 17 Desember 2026
+- Perbaikan: session login tidak langsung hilang saat logout; halaman login sekarang memeriksa penanda logout baru saja dilakukan dan langsung menuju "/" bukan "/dashboard".
+- Perbaikan: fungsi logout baru menandai sessionStorage, menghapus seluruh kunci sesi Supabase lokal, lalu arahkan ke root.
+- Perbaikan: flow redirect jika sudah login di halaman index tetap bekerja untuk kasus normal; logout ekstra memaksa ke root agar tidak "membengkok" ke dashboard.
+
 ## Versi 1.15.0 - 17 Desember 2026
 - Fitur: akun kini punya role **Admin** (1) dan **Pengurus** (2); akun pertama menjadi admin dan admin bisa mengubah role akun lain lewat modal **Edit**.
 - Fitur: hanya admin yang melihat tombol **Tambah Akun** dan **Hapus**; pengurus tetap bisa mengedit pengurus lain, tetapi tidak bisa mengedit atau menghapus admin.
