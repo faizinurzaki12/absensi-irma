@@ -60,9 +60,11 @@ Tampilannya dioptimalkan untuk handphone. Pada layar sempit, navigasi berubah me
 - Halaman **Struktur** berisi input jabatan wajib: Ketua IRMA, Wakil Ketua IRMA, Sekretaris, Bendahara, Dakwah dan Pendidikan, Media, Seni, dan Koordinator. Pengurus bisa diedit atau dihapus.
 - Data struktur, siswa, absensi, dan kegiatan bersifat bersama: akun petugas mana pun yang login melihat data yang sama, bukan mulai dari nol.
 - Halaman **Akun** menampilkan akun yang sedang dipakai lengkap dengan nama, email login, dan keterangan sesi yang tersimpan di perangkat.
-- Daftar akun petugas tersaji sebagai tabel di laptop dan kartu di handphone; setiap baris/kartu punya tombol **Edit** dan **Hapus**.
-- Tombol **Tambah Akun** menambah login baru lewat Supabase Auth dan menyimpan nama serta emailnya sebagai profil.
-- Menghapus akun menghapus profil dari daftar aplikasi; akun login di Supabase Auth tetap ada dan harus dinonaktifkan dari Dashboard bila memang tidak dipakai.
+- Setiap akun punya role: **Admin** (1) atau **Pengurus** (2). Akun pertama yang memakai aplikasi menjadi admin; admin bisa mengubah role akun lain.
+- Daftar akun petugas tersaji sebagai tabel di laptop dan kartu di handphone, lengkap dengan kolom role serta tombol **Edit** dan **Hapus**.
+- Pengurus boleh mengedit pengurus lain, tetapi tidak bisa menghapus akun; tombol **Tambah Akun** dan **Hapus** hanya aktif untuk admin.
+- Tombol **Tambah Akun** menambah login baru lewat Supabase Auth dan menyimpan nama, email, serta role-nya sebagai profil.
+- Akun yang dihapus admin benar-benar hilang: profil di `tabel_users`, login di Supabase Auth, dan salinan lokalnya ikut dihapus permanen.
 
 ### Dokumen
 - Halaman **Dokumen** cukup mengunggah berkas; nama dokumen diambil dari nama berkas tersebut.

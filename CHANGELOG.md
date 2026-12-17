@@ -2,6 +2,13 @@
 
 > Versi terbaru ditampilkan di atas; rilis awal 1.0.0 berada di bagian paling bawah.
 
+## Versi 1.15.0 - 17 Desember 2026
+- Fitur: akun kini punya role **Admin** (1) dan **Pengurus** (2); akun pertama menjadi admin dan admin bisa mengubah role akun lain lewat modal **Edit**.
+- Fitur: hanya admin yang melihat tombol **Tambah Akun** dan **Hapus**; pengurus tetap bisa mengedit pengurus lain, tetapi tidak bisa mengedit atau menghapus admin.
+- Fitur: penghapusan akun kini benar-benar permanen—profil, akun login di Supabase Auth, dan salinan lokal ikut dihapus lewat fungsi RPC `hapus_akun`.
+- Perbaikan: cache lokal memakai `dbDeleteHard` sehingga baris yang dihapus tidak lagi disimpan dengan penanda `_deleted`.
+- Perbaikan: menambahkan 1 pengujian otomatis sehingga total menjadi 78 pengujian.
+
 ## Versi 1.14.0 - 17 Desember 2026
 - Fitur: halaman **Akun** kini menampilkan daftar akun petugas sebagai tabel di laptop dan kartu di handphone, lengkap dengan tombol **Edit** dan **Hapus**.
 - Fitur: ditambahkan tombol **Tambah Akun** untuk membuat login baru lewat Supabase Auth sekaligus menyimpan nama dan email petugas.

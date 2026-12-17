@@ -8,6 +8,9 @@
 (function (global) {
   "use strict";
 
+  var ADMIN = 1;
+  var PENGURUS = 2;
+
   /** Bersihkan teks form. */
   function teks(nilai) {
     return nilai === null || nilai === undefined ? "" : String(nilai).trim();
@@ -18,9 +21,20 @@
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   }
 
+  /** Normalisasi role: 1 = admin, 2 = pengurus ( bawaan ). */
+  function roleValue(nilai) {
+    var angka = Number(nilai);
+    return angka === ADMIN ? ADMIN : PENGURUS;
+  }
+
+  /** Label role yang ditampilkan di tabel/kartu. */
+  function peranTampil(role) {
+    return roleValue(role) === ADMIN ? "Admin" : "Pengurus";
+  }
+
   /**
    * Validasi form akun. Mode "tambah" meminta email dan password;
-   * mode "edit" hanya mengubah nama petugas.
+   * mode "edit" hanya mengubah nama petugas dan (untuk admin) role.
    */
   function validasiAkun(input, mode) {
     var tambah = mode !== "edit";
@@ -29,6 +43,7 @@
       email: teks(input && input.email).toLowerCase(),
       password: input && input.password ? String(input.password) : "",
       nama_petugas: teks(input && input.nama_petugas),
+      role: roleValue(input && input.role),
     };
     var errors = {};
 
@@ -46,6 +61,23 @@
       errors: errors,
       data: data,
     };
+  }
+
+  /** Admin boleh menghapus akun lain; akun sendiri tidak boleh dihapus. */
+  function bolehHapus(roleSaya, idSaya, akun) {
+    if (roleValue(roleSaya) !== ADMIN) return false;
+    if (!akun) return false;
+    return String(akun.id) !== String(idSaya);
+  }
+
+  /**
+   * Admin boleh mengubah siapa saja. Pengurus hanya boleh mengubah
+   * pengurus lain (termasuk profilnya sendiri), bukan admin.
+   */
+  function bolehEdit(roleSaya, akun) {
+    if (!akun) return false;
+    if (roleValue(roleSaya) === ADMIN) return true;
+    return roleValue(akun.role) !== ADMIN;
   }
 
   /** Salin daftar akun supaya pemanggil tidak mengubah data aslinya. */
@@ -109,6 +141,12 @@
   }
 
   var api = {
+    ADMIN: ADMIN,
+    PENGURUS: PENGURUS,
+    roleValue: roleValue,
+    peranTampil: peranTampil,
+    bolehHapus: bolehHapus,
+    bolehEdit: bolehEdit,
     validasiAkun: validasiAkun,
     dataBersama: dataBersama,
     cariAkun: cariAkun,

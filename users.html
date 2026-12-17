@@ -45,7 +45,7 @@
             <p id="info-akun-aktif" class="font-bold text-gray-800 break-words">memuat...</p>
             <p class="text-sm text-gray-600">Email login: <span id="info-email" class="font-semibold break-all">memuat...</span></p>
           </div>
-          <span class="text-xs text-emerald-800 bg-white border border-emerald-200 rounded-full px-2.5 py-1">Akun saya</span>
+          <span id="info-peran" class="text-xs text-emerald-800 bg-white border border-emerald-200 rounded-full px-2.5 py-1">Pengurus</span>
         </div>
         <p class="text-xs text-emerald-800 mt-2">
           Sesi login disimpan di perangkat ini oleh Supabase Auth. Pilih <strong>Logout</strong> untuk keluar atau berpindah akun.
@@ -89,12 +89,13 @@
               <tr>
                 <th class="text-left px-4 py-3 font-semibold">Nama Petugas</th>
                 <th class="text-left px-4 py-3 font-semibold">Email Login</th>
+                <th class="text-left px-4 py-3 font-semibold">Role</th>
                 <th class="text-left px-4 py-3 font-semibold">Status</th>
                 <th class="text-right px-4 py-3 font-semibold">Aksi</th>
               </tr>
             </thead>
             <tbody id="tabel-akun-body" class="divide-y divide-gray-100">
-              <tr><td colspan="4" class="text-center py-6 text-gray-400">Memuat akun...</td></tr>
+              <tr><td colspan="5" class="text-center py-6 text-gray-400">Memuat akun...</td></tr>
             </tbody>
           </table>
         </div>
@@ -120,6 +121,13 @@
             <input type="password" id="akun_password" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600" placeholder="Minimal 6 karakter" required />
             <p id="petunjuk-password" class="text-xs text-gray-500 mt-1">Password minimal 6 karakter.</p>
           </div>
+          <div id="grup-role">
+            <label for="akun_role" class="block text-sm font-medium text-gray-700 mb-1">Role</label>
+            <select id="akun_role" class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+              <option value="1">Admin</option>
+              <option value="2" selected>Pengurus</option>
+            </select>
+          </div>
           <div>
             <label for="akun_nama" class="block text-sm font-medium text-gray-700 mb-1">Nama Petugas</label>
             <input type="text" id="akun_nama" maxlength="100" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600" placeholder="Nama lengkap petugas" required />
@@ -141,6 +149,7 @@
     <script>
       let sesiUser = null;
       let semuaAkunCache = [];
+      let peranSaya = UsersLogic.PENGURUS;
 
       async function init() {
         const session = await requireAuth();
@@ -167,14 +176,31 @@
 
       async function muatDaftarAkun() {
         semuaAkunCache = UsersLogic.dataBersama(await dbSelect("tabel_users"));
+        let profilSaya = UsersLogic.cariAkun(semuaAkunCache, sesiUser.id);
+
+        // Akun pertama yang memakai aplikasi menjadi admin; sisanya pengurus.
+        if (!profilSaya) {
+          const pertama = semuaAkunCache.length === 0;
+          const namaAwal = (sesiUser.user_metadata && sesiUser.user_metadata.nama_petugas) || sesiUser.email || "Petugas";
+          await dbUpsert("tabel_users", sesiUser.id, {
+            nama_petugas: namaAwal,
+            email: sesiUser.email,
+            role: pertama ? UsersLogic.ADMIN : UsersLogic.PENGURUS,
+          });
+          semuaAkunCache = UsersLogic.dataBersama(await dbSelect("tabel_users"));
+          profilSaya = UsersLogic.cariAkun(semuaAkunCache, sesiUser.id);
+        }
+
+        peranSaya = UsersLogic.roleValue(profilSaya && profilSaya.role);
         const info = UsersLogic.infoAkunSaya(semuaAkunCache, sesiUser);
 
         document.getElementById("info-akun-aktif").textContent = info.nama;
         document.getElementById("info-email").textContent = info.email;
+        document.getElementById("info-peran").textContent = UsersLogic.peranTampil(peranSaya);
         document.getElementById("avatar-akun").textContent = UsersLogic.inisial(info.nama);
         document.getElementById("total-akun").textContent = semuaAkunCache.length;
+        document.getElementById("tombol-tambah-akun").classList.toggle("hidden", peranSaya !== UsersLogic.ADMIN);
 
-        const profilSaya = UsersLogic.cariAkun(semuaAkunCache, sesiUser.id);
         if (profilSaya) document.getElementById("nama_petugas").value = profilSaya.nama_petugas || "";
 
         renderDaftarAkun();
@@ -186,7 +212,7 @@
         const kartu = document.getElementById("kartu-akun");
 
         if (data.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="4" class="text-center py-6 text-gray-400">Belum ada akun petugas.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="5" class="text-center py-6 text-gray-400">Belum ada akun petugas.</td></tr>';
           kartu.innerHTML = '<p class="text-center py-6 text-gray-400">Belum ada akun petugas.</p>';
           return;
         }
@@ -195,15 +221,23 @@
           .map((akun) => {
             const nama = UsersLogic.namaTampil(akun);
             const email = UsersLogic.emailTampil(akun, sesiUser);
+            const peran = UsersLogic.peranTampil(akun.role);
             const saya = String(akun.id) === String(sesiUser.id);
+            const edit = UsersLogic.bolehEdit(peranSaya, akun)
+              ? `<button type="button" onclick="bukaModalAkun('${escapeHtml(akun.id)}')" class="text-emerald-700 font-semibold hover:underline">Edit</button>`
+              : '<span class="text-gray-400" title="Hanya admin yang bisa mengedit admin">Edit</span>';
+            const hapus = UsersLogic.bolehHapus(peranSaya, sesiUser.id, akun)
+              ? `<button type="button" onclick="hapusAkun('${escapeHtml(akun.id)}')" class="text-red-600 font-semibold hover:underline">Hapus</button>`
+              : '<span class="text-gray-400" title="Hanya admin yang bisa menghapus akun">Hapus</span>';
             return `
         <tr>
           <td class="px-4 py-3 akun-nama font-semibold text-gray-800">${escapeHtml(nama)}${saya ? ' <span class="text-xs text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Akun saya</span>' : ""}</td>
           <td class="px-4 py-3 break-all">${escapeHtml(email)}</td>
+          <td class="px-4 py-3">${peran}</td>
           <td class="px-4 py-3">${saya ? "Sedang login" : "Petugas"}</td>
           <td class="px-4 py-3 text-right whitespace-nowrap space-x-2 akun-aksi">
-            <button type="button" onclick="bukaModalAkun('${escapeHtml(akun.id)}')" class="text-emerald-700 font-semibold hover:underline">Edit</button>
-            <button type="button" onclick="hapusAkun('${escapeHtml(akun.id)}')" class="text-red-600 font-semibold hover:underline">Hapus</button>
+            ${edit}
+            ${hapus}
           </td>
         </tr>`;
           })
@@ -213,17 +247,24 @@
           .map((akun) => {
             const nama = UsersLogic.namaTampil(akun);
             const email = UsersLogic.emailTampil(akun, sesiUser);
+            const peran = UsersLogic.peranTampil(akun.role);
             const saya = String(akun.id) === String(sesiUser.id);
+            const edit = UsersLogic.bolehEdit(peranSaya, akun)
+              ? `<button type="button" onclick="bukaModalAkun('${escapeHtml(akun.id)}')" class="flex-1 text-emerald-700 bg-emerald-50 px-2.5 py-1.5 rounded-md border border-emerald-200">Edit</button>`
+              : '<span class="flex-1 text-center text-gray-400 bg-gray-100 px-2.5 py-1.5 rounded-md border border-gray-200">Edit</span>';
+            const hapus = UsersLogic.bolehHapus(peranSaya, sesiUser.id, akun)
+              ? `<button type="button" onclick="hapusAkun('${escapeHtml(akun.id)}')" class="flex-1 text-red-600 bg-red-50 px-2.5 py-1.5 rounded-md border border-red-200">Hapus</button>`
+              : '<span class="flex-1 text-center text-gray-400 bg-gray-100 px-2.5 py-1.5 rounded-md border border-gray-200">Hapus</span>';
             return `
         <div class="bg-gray-50 border border-gray-200 p-3 rounded-xl space-y-2">
           <div>
             <p class="font-bold text-gray-800 text-sm break-words">${escapeHtml(nama)}${saya ? ' <span class="text-xs text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Akun saya</span>' : ""}</p>
             <p class="text-xs text-gray-500 break-all">${escapeHtml(email)}</p>
-            <p class="text-xs text-gray-500">${saya ? "Sedang login" : "Petugas"}</p>
+            <p class="text-xs text-gray-500">${peran} ${saya ? "- Sedang login" : ""}</p>
           </div>
           <div class="flex gap-2 text-xs font-semibold">
-            <button type="button" onclick="bukaModalAkun('${escapeHtml(akun.id)}')" class="flex-1 text-emerald-700 bg-emerald-50 px-2.5 py-1.5 rounded-md border border-emerald-200">Edit</button>
-            <button type="button" onclick="hapusAkun('${escapeHtml(akun.id)}')" class="flex-1 text-red-600 bg-red-50 px-2.5 py-1.5 rounded-md border border-red-200">Hapus</button>
+            ${edit}
+            ${hapus}
           </div>
         </div>`;
           })
@@ -235,7 +276,7 @@
         const nama = document.getElementById("nama_petugas").value.trim();
         const pesan = document.getElementById("pesan-status");
 
-        await dbUpsert("tabel_users", sesiUser.id, { nama_petugas: nama, email: sesiUser.email });
+        await dbUpsert("tabel_users", sesiUser.id, { nama_petugas: nama, email: sesiUser.email, role: peranSaya });
 
         pesan.classList.remove("hidden");
         if (navigator.onLine) {
@@ -256,10 +297,16 @@
         document.getElementById("akun_email").required = true;
         document.getElementById("grup-password").classList.remove("hidden");
         document.getElementById("akun_password").required = true;
+        document.getElementById("grup-role").classList.toggle("hidden", peranSaya !== UsersLogic.ADMIN);
+        document.getElementById("akun_role").value = String(UsersLogic.PENGURUS);
         document.getElementById("pesan-modal-akun").classList.add("hidden");
       }
 
       function bukaTambahAkun() {
+        if (peranSaya !== UsersLogic.ADMIN) {
+          tampilPesan("pesan-akun", "Hanya admin yang bisa menambah akun.", false);
+          return;
+        }
         kosongkanModalAkun();
         document.getElementById("judul-modal-akun").textContent = "Tambah Akun";
         document.getElementById("tombol-simpan-akun").textContent = "Tambah Akun";
@@ -270,6 +317,10 @@
       async function bukaModalAkun(id) {
         const akun = UsersLogic.cariAkun(semuaAkunCache, id);
         if (!akun) return;
+        if (!UsersLogic.bolehEdit(peranSaya, akun)) {
+          tampilPesan("pesan-akun", "Pengurus hanya bisa mengedit pengurus lain.", false);
+          return;
+        }
 
         kosongkanModalAkun();
         document.getElementById("akun_id").value = akun.id;
@@ -280,6 +331,7 @@
         document.getElementById("grup-password").classList.add("hidden");
         document.getElementById("akun_password").required = false;
         document.getElementById("akun_nama").value = UsersLogic.namaTampil(akun);
+        document.getElementById("akun_role").value = String(UsersLogic.roleValue(akun.role));
         document.getElementById("judul-modal-akun").textContent = "Edit Akun";
         document.getElementById("tombol-simpan-akun").textContent = "Simpan Perubahan";
         document.getElementById("modal-akun").classList.remove("hidden");
@@ -299,6 +351,7 @@
           email: document.getElementById("akun_email").value,
           password: document.getElementById("akun_password").value,
           nama_petugas: document.getElementById("akun_nama").value,
+          role: document.getElementById("akun_role").value,
         }, mode);
 
         if (!hasil.valid) {
@@ -307,14 +360,25 @@
         }
 
         if (mode === "edit") {
-          await dbUpdate("tabel_users", id, { nama_petugas: hasil.data.nama_petugas });
+          const akun = UsersLogic.cariAkun(semuaAkunCache, id);
+          if (!UsersLogic.bolehEdit(peranSaya, akun)) {
+            tampilPesan("pesan-modal-akun", "Pengurus hanya bisa mengedit pengurus lain.", false);
+            return;
+          }
+          const perubahan = { nama_petugas: hasil.data.nama_petugas };
+          if (peranSaya === UsersLogic.ADMIN) perubahan.role = hasil.data.role;
+          await dbUpdate("tabel_users", id, perubahan);
           tutupModalAkun();
-          tampilPesan("pesan-akun", "Nama petugas berhasil diperbarui.", true);
+          tampilPesan("pesan-akun", "Data akun berhasil diperbarui.", true);
           perbaruiInfoAntrean();
           await muatDaftarAkun();
           return;
         }
 
+        if (peranSaya !== UsersLogic.ADMIN) {
+          tampilPesan("pesan-modal-akun", "Hanya admin yang bisa menambah akun.", false);
+          return;
+        }
         if (!navigator.onLine) {
           tampilPesan("pesan-modal-akun", "Menambah akun memerlukan koneksi internet.", false);
           return;
@@ -341,6 +405,7 @@
           await dbUpsert("tabel_users", data.user.id, {
             nama_petugas: hasil.data.nama_petugas,
             email: hasil.data.email,
+            role: hasil.data.role,
           });
 
           tutupModalAkun();
@@ -356,16 +421,29 @@
         const akun = UsersLogic.cariAkun(semuaAkunCache, id);
         if (!akun) return;
 
-        if (String(id) === String(sesiUser.id)) {
-          tampilPesan("pesan-akun", "Akun yang sedang login tidak bisa dihapus.", false);
+        if (!UsersLogic.bolehHapus(peranSaya, sesiUser.id, akun)) {
+          tampilPesan("pesan-akun", "Hanya admin yang bisa menghapus akun lain.", false);
           return;
         }
-        if (!confirm('Hapus akun "' + UsersLogic.namaTampil(akun) + '" dari daftar petugas?')) return;
+        if (!navigator.onLine) {
+          tampilPesan("pesan-akun", "Hapus akun permanen memerlukan koneksi internet.", false);
+          return;
+        }
+        if (!confirm('Hapus permanen akun "' + UsersLogic.namaTampil(akun) + '"? Profil dan login akun ini akan dihapus.')) return;
 
-        await dbDelete("tabel_users", id);
-        tampilPesan("pesan-akun", "Akun dihapus dari daftar petugas. Akun login di Supabase Auth tetap ada dan bisa dinonaktifkan dari Dashboard.", true);
-        perbaruiInfoAntrean();
-        await muatDaftarAkun();
+        try {
+          // Fungsi RPC di Supabase menghapus baris profil DAN akun auth.sebenarnya.
+          const { error } = await supabase.rpc("hapus_akun", { target: akun.id });
+          if (error) throw error;
+
+          // Bersihkan cache lokal sampai habis (bukan sekadar ditandai _deleted).
+          await dbDeleteHard("tabel_users", akun.id);
+          tampilPesan("pesan-akun", "Akun dan profilnya berhasil dihapus permanen.", true);
+          perbaruiInfoAntrean();
+          await muatDaftarAkun();
+        } catch (err) {
+          tampilPesan("pesan-akun", "Gagal menghapus akun: " + (err.message || err), false);
+        }
       }
 
       function perbaruiInfoAntrean() {

@@ -697,6 +697,9 @@ test("halaman akun menampilkan daftar akun, sesi login, dan tombol tambah", () =
     'id="akun_email"',
     'id="akun_password"',
     'id="akun_nama"',
+    'id="akun_role"',
+    'id="grup-role"',
+    'id="info-peran"',
     'src="assets/js/users-logic.js"',
   ].forEach((bagian) => {
     assert.equal(html.includes(bagian), true, "Akun tidak punya " + bagian);
@@ -712,7 +715,11 @@ test("halaman akun menampilkan daftar akun, sesi login, dan tombol tambah", () =
     "supabase.auth.setSession(",
     'dbUpsert("tabel_users"',
     'dbUpdate("tabel_users"',
-    'dbDelete("tabel_users"',
+    'dbDeleteHard("tabel_users"',
+    'supabase.rpc("hapus_akun"',
+    "UsersLogic.bolehHapus(",
+    "UsersLogic.bolehEdit(",
+    "UsersLogic.roleValue(",
   ].forEach((bagian) => {
     assert.equal(html.includes(bagian), true, "Akun belum menyambung " + bagian);
   });
@@ -721,6 +728,24 @@ test("halaman akun menampilkan daftar akun, sesi login, dan tombol tambah", () =
   assert.equal(css.includes(".akun-tabel {"), true);
   assert.equal(css.includes(".akun-aksi {"), true);
   assert.equal(css.includes(".akun-avatar {"), true);
+
+  const store = bacaFile("assets/js/offline-store.js");
+  assert.equal(store.includes("async function dbDeleteHard("), true);
+  assert.equal(
+    /async function dbDeleteHard\([\s\S]*?_deleted/.test(store),
+    false,
+    "dbDeleteHard tidak boleh memakai penanda _deleted"
+  );
+});
+
+test("hapus akun permanen memakai RPC dan membersihkan cache lokal", () => {
+  const html = bacaFile("users.html");
+  const store = bacaFile("assets/js/offline-store.js");
+
+  assert.equal(html.includes('supabase.rpc("hapus_akun", { target: akun.id })'), true);
+  assert.equal(html.includes('await dbDeleteHard("tabel_users", akun.id)'), true);
+  assert.equal(html.includes("Akun dan profilnya berhasil dihapus permanen."), true);
+  assert.equal(store.includes("const tersisa = cache.filter((r) => String(r.id) !== String(id));"), true);
 });
 
 test("logika akun memvalidasi tambah dan edit serta menyiapkan tampilan", () => {
@@ -767,6 +792,25 @@ test("logika akun memvalidasi tambah dan edit serta menyiapkan tampilan", () => 
   assert.equal(info.email, "ahmad@irma.id");
   assert.equal(Users.inisial("Umar Bin"), "UB");
   assert.equal(Users.inisial(""), "P");
+
+  assert.equal(Users.ADMIN, 1);
+  assert.equal(Users.PENGURUS, 2);
+  assert.equal(Users.roleValue("1"), 1);
+  assert.equal(Users.roleValue("tidak ada"), 2);
+  assert.equal(Users.peranTampil(1), "Admin");
+  assert.equal(Users.peranTampil(2), "Pengurus");
+  assert.equal(Users.validasiAkun({ email: "a@b.id", password: "rahasia123", nama_petugas: "A", role: "1" }, "tambah").data.role, 1);
+
+  const admin = { id: "admin", role: 1 };
+  const pengurus = { id: "p1", role: 2 };
+  const pengurusLain = { id: "p2", role: 2 };
+  assert.equal(Users.bolehHapus(1, "admin", pengurus), true);
+  assert.equal(Users.bolehHapus(1, "admin", admin), false);
+  assert.equal(Users.bolehHapus(2, "p1", pengurusLain), false);
+  assert.equal(Users.bolehEdit(1, admin), true);
+  assert.equal(Users.bolehEdit(2, pengurusLain), true);
+  assert.equal(Users.bolehEdit(2, admin), false);
+  assert.equal(Users.bolehEdit(2, null), false);
 });
 
 test("README menjelaskan akses bersama dan tabel yang dipakai", () => {
@@ -789,7 +833,7 @@ test("README menjelaskan proyek beserta bagian yang diminta", () => {
     assert.equal(readme.includes(bagian), true, "README tidak punya bagian " + bagian);
   });
 
-  ["tabel_siswa", "tabel_absensi", "tabel_kegiatan", "tabel_users", "Tambah Akun", "Tab bar", "Google Dokumen", "Excel"].forEach((kata) => {
+  ["tabel_siswa", "tabel_absensi", "tabel_kegiatan", "tabel_users", "Admin", "Pengurus", "Tambah Akun", "Tab bar", "Google Dokumen", "Excel"].forEach((kata) => {
     assert.equal(readme.includes(kata), true, "README tidak menyebut " + kata);
   });
 });

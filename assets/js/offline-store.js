@@ -127,6 +127,24 @@ async function dbDelete(table, id) {
 }
 
 /**
+ * Hapus permanen: baris langsung dibuang dari cache (tidak ditandai
+ * _deleted) dan perintah hapus tetap masuk antrean sinkronisasi.
+ * Dipakai untuk akun yang memang harus hilang, bukan sekadar disembunyikan.
+ */
+async function dbDeleteHard(table, id) {
+  const cache = _getCache(table);
+  const queue = _getQueue();
+  const tersisa = cache.filter((r) => String(r.id) !== String(id));
+  _setCache(table, tersisa);
+
+  const insertTertunda = queue.some((q) => q.op === "insert" && String(q.tempId) === String(id));
+  if (!insertTertunda) queue.push({ table, op: "delete", targetId: id });
+  _setQueue(queue);
+
+  if (navigator.onLine) await prosesAntreanSinkronisasi();
+}
+
+/**
  * Upsert dipakai untuk baris yang id-nya sudah pasti sejak awal
  * (mis. tabel_users, id = uid akun yang login), jadi tidak perlu
  * id sementara.
