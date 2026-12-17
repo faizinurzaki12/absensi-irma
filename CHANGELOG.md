@@ -2,6 +2,13 @@
 
 > Versi terbaru ditampilkan di atas; rilis awal 1.0.0 berada di bagian paling bawah.
 
+## Versi 1.12.0 - 17 Desember 2026
+- Perbaikan: halaman **Dokumen** disederhanakan menjadi cukup mengunggah berkas; kolom nama dihapus dan nama dokumen diambil dari nama berkas.
+- Fitur: aksi **Edit** pada dokumen kini mengganti isi berkasnya langsung, termasuk membersihkan berkas lama dari Storage.
+- Fitur: menambahkan pencarian dokumen berdasarkan nama, nama berkas, jenis, atau ekstensi; beberapa kata kunci harus semuanya cocok.
+- Perbaikan: kolom pencarian dokumen mengikuti pola pencarian siswa dan rekap agar rapi serta tidak offset di handphone.
+- Perbaikan: menambahkan 2 pengujian otomatis sehingga total menjadi 73 pengujian.
+
 ## Versi 1.11.0 - 17 Desember 2026
 - Fitur: halaman Struktur kini menyediakan aksi **Edit** dan **Hapus** pengurus, lengkap dengan tombol **Batal Edit**.
 - Fitur: empat jabatan Sekbid diganti menjadi Dakwah dan Pendidikan, Media, Seni, dan Koordinator.

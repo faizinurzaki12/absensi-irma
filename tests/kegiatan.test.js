@@ -199,8 +199,8 @@ test("halaman kegiatan menghubungkan kolom pencarian ke logika dan export penuh"
   assert.equal(js.includes('elemen("cari-kegiatan").addEventListener("input", renderDaftarKegiatan)'), true);
   assert.equal(js.includes("Laporan.bangunDokumenProker(semuaKegiatanCache"), true);
 
-  assert.equal(css.includes(".kegiatan-cari,\n.rekap-cari,\n.siswa-cari {"), true);
-  assert.equal(css.includes(".kegiatan-input-cari,\n.rekap-cari input,\n.siswa-cari input {"), true);
+  assert.equal(css.includes(".kegiatan-cari,\n.rekap-cari,\n.siswa-cari,\n.dokumen-cari {"), true);
+  assert.equal(css.includes(".kegiatan-input-cari,\n.rekap-cari input,\n.siswa-cari input,\n.dokumen-cari input {"), true);
 });
 
 // ---------- STRUKTUR ORGANISASI & AKSES BERSAMA ----------
@@ -295,6 +295,24 @@ test("validasi dokumen meminta nama dan berkas", () => {
   });
   assert.equal(lengkap.valid, true);
   assert.equal(lengkap.data.nama_dokumen, "Proker IRMA");
+
+  const dariBerkas = Dokumen.validasiDokumen({ file: { name: "proker.docx", size: 2048 } });
+  assert.equal(dariBerkas.valid, true);
+  assert.equal(dariBerkas.data.nama_dokumen, "proker.docx");
+});
+
+test("validasi edit dokumen meminta id dan berkas pengganti", () => {
+  const kosong = Dokumen.validasiEditDokumen({});
+  assert.equal(kosong.valid, false);
+  assert.ok(kosong.errors.id);
+  assert.ok(kosong.errors.file);
+
+  const lengkap = Dokumen.validasiEditDokumen({
+    id: 7,
+    file: { name: "proker-baru.pdf", size: 4096 },
+  });
+  assert.equal(lengkap.valid, true);
+  assert.equal(lengkap.data.id, "7");
 });
 
 test("formatUkuran dan ekstensi dokumen mudah dibaca", () => {
@@ -313,17 +331,32 @@ test("susunPath dokumen aman dan unik", () => {
   assert.equal(path2, "user-1/1700000000001_foto_.._data.pdf");
 });
 
-test("cariDokumen dan namaTampil memakai data bersama", () => {
+test("namaTampil dan cariDokumenById memakai data bersama", () => {
   const data = [
     { id: 1, nama_dokumen: "Proker", nama_file: "proker.docx" },
     { id: 2, nama_file: "absensi.pdf" },
   ];
   assert.equal(Dokumen.namaTampil(data[0]), "Proker");
   assert.equal(Dokumen.namaTampil(data[1]), "absensi.pdf");
-  assert.equal(Dokumen.cariDokumen(data, "2").nama_file, "absensi.pdf");
-  assert.equal(Dokumen.cariDokumen(data, "9"), null);
+  assert.equal(Dokumen.cariDokumenById(data, "2").nama_file, "absensi.pdf");
+  assert.equal(Dokumen.cariDokumenById(data, "9"), null);
   assert.deepEqual(Dokumen.dataBersama(data), data);
   assert.equal(Dokumen.dataBersama(data) === data, false);
+});
+
+test("cariDokumen mencari nama, berkas, dan jenis dengan beberapa kata kunci", () => {
+  const data = [
+    { id: 1, nama_dokumen: "Proker IRMA", nama_file: "proker.docx", tipe_mime: "application/msword", created_at: "2026-12-01" },
+    { id: 2, nama_dokumen: "Absensi", nama_file: "absensi.pdf", tipe_mime: "application/pdf", created_at: "2026-12-02" },
+  ];
+
+  assert.deepEqual(Dokumen.cariDokumen(data, "proker").map((d) => d.id), [1]);
+  assert.deepEqual(Dokumen.cariDokumen(data, "pdf").map((d) => d.id), [2]);
+  assert.deepEqual(Dokumen.cariDokumen(data, "absensi pdf").map((d) => d.id), [2]);
+  assert.deepEqual(Dokumen.cariDokumen(data, "docx msword").map((d) => d.id), [1]);
+  assert.deepEqual(Dokumen.cariDokumen(data, "tidak ada"), []);
+  assert.deepEqual(Dokumen.cariDokumen(data, "").map((d) => d.id), [2, 1]);
+  assert.equal(Dokumen.cariDokumen(data, "") === data, false);
 });
 
 // ---------- STRUKTUR FILE & ANTARMUKA ----------

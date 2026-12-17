@@ -61,8 +61,8 @@ Tampilannya dioptimalkan untuk handphone. Pada layar sempit, navigasi berubah me
 - Data struktur, siswa, absensi, dan kegiatan bersifat bersama: akun petugas mana pun yang login melihat data yang sama, bukan mulai dari nol.
 - Halaman **Akun** menampilkan total akun petugas yang terdaftar.
 ### Dokumen
-- Halaman **Dokumen** dipakai untuk mengunggah arsip kegiatan, proposal, atau berkas lainnya.
-- Daftar dokumen bersifat bersama untuk seluruh akun petugas, dapat diganti namanya, diunduh kembali, dan dihapus.
+- Halaman **Dokumen** cukup mengunggah berkas; nama dokumen diambil dari nama berkas tersebut.
+- Daftar dokumen bersifat bersama untuk seluruh akun petugas, bisa dicari, berkasnya bisa diedit langsung lewat aksi **Edit**, diunduh kembali, dan dihapus.
 - Berkas disimpan di Supabase Storage; SQL untuk menyiapkan tabel dan bucket ada di folder `sql/` dan sengaja tidak dicantumkan di sini.
 
 ### Tampilan

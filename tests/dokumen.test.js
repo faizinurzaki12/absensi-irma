@@ -321,8 +321,8 @@ test("halaman rekap menghubungkan kolom pencarian ke logika filter", () => {
   assert.equal(html.includes('addEventListener("input", renderRekap)'), true);
   assert.equal(html.includes("cariRekapAbsensi(semuaRekapCache, kata)"), true);
   assert.equal(html.includes("semuaRekapCache = absensi.map"), true);
-  assert.equal(css.includes(".kegiatan-cari,\n.rekap-cari,\n.siswa-cari {"), true);
-  assert.equal(css.includes(".kegiatan-input-cari,\n.rekap-cari input,\n.siswa-cari input {"), true);
+  assert.equal(css.includes(".kegiatan-cari,\n.rekap-cari,\n.siswa-cari,\n.dokumen-cari {"), true);
+  assert.equal(css.includes(".kegiatan-input-cari,\n.rekap-cari input,\n.siswa-cari input,\n.dokumen-cari input {"), true);
 });
 
 // ---------- STRUKTUR ANTARMUKA ----------
@@ -605,17 +605,19 @@ test("semua halaman petugas memiliki menu Dokumen", () => {
   });
 });
 
-test("halaman dokumen mendukung unggah, ganti nama, dan unduh", () => {
+test("halaman dokumen mendukung unggah, edit berkas, pencarian, dan unduh", () => {
   const html = bacaFile("dokumen.html");
 
   [
     'id="form-dokumen"',
-    'id="nama-dokumen"',
     'id="file-dokumen"',
+    'id="cari-dokumen"',
+    'id="info-pencarian-dokumen"',
     'id="tabel-dokumen"',
     'id="kartu-dokumen"',
-    'id="modal-rename"',
-    'id="nama-baru"',
+    'id="modal-edit-dokumen"',
+    'id="file-edit"',
+    'id="edit_id_dokumen"',
     'id="jumlah-dokumen"',
     'src="assets/js/dokumen-logic.js"',
     'src="assets/js/navbar.js"',
@@ -623,13 +625,18 @@ test("halaman dokumen mendukung unggah, ganti nama, dan unduh", () => {
     assert.equal(html.includes(bagian), true, "Dokumen tidak punya " + bagian);
   });
 
-  ["unggahDokumen(", "bukaRename(", "simpanRename(", "hapusDokumen(", "download=", "DokumenLogic.NAMA_BUCKET"].forEach((bagian) => {
+  assert.equal(html.includes('id="nama-dokumen"'), false);
+  assert.equal(html.includes("simpanRename("), false);
+  assert.equal(html.includes("Ganti Nama"), false);
+
+  ["unggahDokumen(", "bukaEdit(", "simpanEdit(", "renderDaftarDokumen(", "hapusDokumen(", "download=", "cariDokumen(", "DokumenLogic.NAMA_BUCKET"].forEach((bagian) => {
     assert.equal(html.includes(bagian), true, "Dokumen belum menyambung " + bagian);
   });
 
   const css = bacaFile("assets/css/style.css");
   assert.equal(css.includes(".dokumen-tabel {"), true);
   assert.equal(css.includes(".dokumen-aksi {"), true);
+  assert.equal(css.includes(".dokumen-cari {"), true);
 });
 
 test("halaman siswa memiliki kolom pencarian yang responsif", () => {

@@ -917,13 +917,14 @@ body {
 }
 
 /* =========================================================
-   KOLOM PENCARIAN (HALAMAN REKAP DAN KEGIATAN)
+   KOLOM PENCARIAN (REKAP, KEGIATAN, SISWA, DAN DOKUMEN)
    Label, input, dan keterangan hasil berada dalam satu baris
    yang fleksibel di laptop dan bertumpuk rapi di handphone.
    ========================================================= */
 .kegiatan-cari,
 .rekap-cari,
-.siswa-cari {
+.siswa-cari,
+.dokumen-cari {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -938,7 +939,8 @@ body {
 
 .kegiatan-cari label,
 .rekap-cari label,
-.siswa-cari label {
+.siswa-cari label,
+.dokumen-cari label {
   flex: 0 0 auto;
   color: var(--warna-teks);
   font-size: 13px;
@@ -947,7 +949,8 @@ body {
 
 .kegiatan-input-cari,
 .rekap-cari input,
-.siswa-cari input {
+.siswa-cari input,
+.dokumen-cari input {
   flex: 1 1 240px;
   min-width: 0;
   box-sizing: border-box;
@@ -963,13 +966,15 @@ body {
 
 .kegiatan-input-cari::placeholder,
 .rekap-cari input::placeholder,
-.siswa-cari input::placeholder {
+.siswa-cari input::placeholder,
+.dokumen-cari input::placeholder {
   color: #9ca3af;
 }
 
 .kegiatan-input-cari:focus,
 .rekap-cari input:focus,
-.siswa-cari input:focus {
+.siswa-cari input:focus,
+.dokumen-cari input:focus {
   outline: none;
   border-color: var(--hijau-utama);
   box-shadow: 0 0 0 3px var(--hijau-garis);
@@ -977,7 +982,8 @@ body {
 
 .kegiatan-cari-info,
 .rekap-cari-info,
-.siswa-cari-info {
+.siswa-cari-info,
+.dokumen-cari-info {
   flex: 0 0 auto;
   color: var(--warna-abu);
   font-size: 12px;
@@ -987,15 +993,18 @@ body {
   .kegiatan-cari label,
   .rekap-cari label,
   .siswa-cari label,
+  .dokumen-cari label,
   .kegiatan-cari-info,
   .rekap-cari-info,
-  .siswa-cari-info {
+  .siswa-cari-info,
+  .dokumen-cari-info {
     width: 100%;
   }
 
   .kegiatan-input-cari,
   .rekap-cari input,
-  .siswa-cari input {
+  .siswa-cari input,
+  .dokumen-cari input {
     flex-basis: 100%;
     width: 100%;
   }

@@ -1,7 +1,7 @@
 // ==========================================================
 // assets/js/dokumen-logic.js
-// Logika murni untuk halaman Dokumen IRMA: validasi unggah,
-// format ukuran berkas, nama tampilan, dan path penyimpanan.
+// Logika murni untuk halaman Dokumen IRMA: validasi unggah/edit,
+// pencarian, format ukuran berkas, nama tampilan, dan path penyimpanan.
 // Tidak menyentuh DOM/Supabase supaya bisa diuji dengan Node.js.
 // ==========================================================
 
@@ -17,15 +17,17 @@
 
   /** Validasi form unggah dokumen. */
   function validasiDokumen(input) {
+    var file = input && input.file ? input.file : null;
+    var namaBerkas = file ? teks(file.name) : "";
     var data = {
-      nama_dokumen: teks(input && input.nama_dokumen),
-      file: input && input.file ? input.file : null,
+      nama_dokumen: teks(input && input.nama_dokumen) || namaBerkas,
+      file: file,
     };
     var errors = {};
 
-    if (!data.nama_dokumen) errors.nama_dokumen = "Nama dokumen wajib diisi.";
-    if (data.nama_dokumen.length > 150) errors.nama_dokumen = "Nama dokumen maksimal 150 karakter.";
-    if (!data.file || !teks(data.file.name)) errors.file = "Pilih berkas untuk diunggah.";
+    if (!data.nama_dokumen) errors.nama_dokumen = "Pilih berkas untuk diunggah.";
+    if (data.nama_dokumen.length > 150) errors.nama_dokumen = "Nama berkas maksimal 150 karakter.";
+    if (!namaBerkas) errors.file = "Pilih berkas untuk diunggah.";
 
     return {
       valid: Object.keys(errors).length === 0,
@@ -34,13 +36,22 @@
     };
   }
 
-  /** Validasi form ganti nama dokumen. */
-  function validasiRename(input) {
-    var nama = teks(input && input.nama_baru);
+  /** Validasi form edit berkas dokumen. */
+  function validasiEditDokumen(input) {
+    var data = {
+      id: teks(input && input.id),
+      file: input && input.file ? input.file : null,
+    };
     var errors = {};
-    if (!nama) errors.nama_baru = "Nama baru wajib diisi.";
-    if (nama.length > 150) errors.nama_baru = "Nama baru maksimal 150 karakter.";
-    return { valid: Object.keys(errors).length === 0, errors: errors, nama: nama };
+
+    if (!data.id) errors.id = "Dokumen tidak ditemukan.";
+    if (!data.file || !teks(data.file.name)) errors.file = "Pilih berkas pengganti.";
+
+    return {
+      valid: Object.keys(errors).length === 0,
+      errors: errors,
+      data: data,
+    };
   }
 
   /** Tampilkan ukuran berkas dengan satuan yang mudah dibaca. */
@@ -68,12 +79,44 @@
     return teks(dokumen.nama_dokumen) || teks(dokumen.nama_file) || "Dokumen";
   }
 
-  /** Cari satu dokumen berdasarkan id untuk keperluan ganti nama/hapus. */
-  function cariDokumen(daftar, id) {
+  /** Cari satu dokumen berdasarkan id untuk keperluan edit/hapus. */
+  function cariDokumenById(daftar, id) {
     if (id === null || id === undefined || String(id) === "") return null;
     return (
       (Array.isArray(daftar) ? daftar : []).find((baris) => String(baris && baris.id) === String(id)) || null
     );
+  }
+
+  /**
+   * Cari daftar dokumen berdasarkan nama dokumen, nama berkas, jenis,
+   * atau ekstensi. Beberapa kata kunci harus semuanya cocok.
+   */
+  function cariDokumen(daftar, kataKunci) {
+    var semua = dataBersama(daftar);
+    var kunci = teks(kataKunci).toLowerCase();
+    var urutTerbaru = function (a, b) {
+      return String(b && b.created_at || "").localeCompare(String(a && a.created_at || ""));
+    };
+
+    if (!kunci) return semua.sort(urutTerbaru);
+
+    var kata = kunci.split(/\s+/);
+    return semua
+      .filter(function (dokumen) {
+        var item = dokumen || {};
+        var gabungan = [
+          namaTampil(item),
+          teks(item.nama_file),
+          teks(item.tipe_mime),
+          ekstensiDokumen(item.nama_file || namaTampil(item)),
+        ]
+          .join(" ")
+          .toLowerCase();
+        return kata.every(function (bagian) {
+          return gabungan.indexOf(bagian) !== -1;
+        });
+      })
+      .sort(urutTerbaru);
   }
 
   /** Data dokumen bersifat bersama untuk seluruh akun petugas. */
@@ -94,11 +137,12 @@
   var api = {
     NAMA_BUCKET: NAMA_BUCKET,
     validasiDokumen: validasiDokumen,
-    validasiRename: validasiRename,
+    validasiEditDokumen: validasiEditDokumen,
     formatUkuran: formatUkuran,
     ekstensiDokumen: ekstensiDokumen,
     namaTampil: namaTampil,
     cariDokumen: cariDokumen,
+    cariDokumenById: cariDokumenById,
     dataBersama: dataBersama,
     susunPath: susunPath,
   };
