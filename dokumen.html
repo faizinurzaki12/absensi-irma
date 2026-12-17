@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dokumen IRMA - Absensi IRMA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.8"></script>
+    <link rel="stylesheet" href="assets/css/style.css" />
+  </head>
+  <body class="bg-gray-50 min-h-screen halaman-tabbar">
+    <header class="bg-emerald-600 text-white shadow-md">
+      <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center gap-2 font-bold text-lg">🕌 Absensi IRMA</div>
+        <nav class="flex items-center gap-1 text-sm nav-scroll min-w-0 whitespace-nowrap pb-1">
+          <a href="/dashboard" class="px-3 py-1.5 rounded-lg hover:bg-emerald-700 transisi">Dashboard</a>
+          <a href="/users" class="px-3 py-1.5 rounded-lg hover:bg-emerald-700 transisi">Akun</a>
+          <a href="/siswa" class="px-3 py-1.5 rounded-lg hover:bg-emerald-700 transisi">Siswa</a>
+          <a href="/tambah" class="px-3 py-1.5 rounded-lg hover:bg-emerald-700 transisi">Input Absensi</a>
+          <a href="/rekap" class="px-3 py-1.5 rounded-lg hover:bg-emerald-700 transisi">Rekap</a>
+          <a href="/kegiatan" class="px-3 py-1.5 rounded-lg hover:bg-emerald-700 transisi">Kegiatan</a>
+          <a href="/export" class="px-3 py-1.5 rounded-lg hover:bg-emerald-700 transisi">Export</a>
+          <a href="/struktur" class="px-3 py-1.5 rounded-lg hover:bg-emerald-700 transisi">Struktur</a>
+          <a href="/dokumen" class="px-3 py-1.5 rounded-lg bg-emerald-700 font-semibold">Dokumen</a>
+          <button onclick="logout()" class="px-3 py-1.5 rounded-lg bg-red-500 hover:bg-red-600 font-semibold transisi">Logout</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 py-8">
+      <div class="flex items-center justify-between mb-1 flex-wrap gap-2">
+        <h1 class="text-2xl font-bold text-gray-800">Dokumen IRMA</h1>
+        <span id="status-jaringan" class="text-sm font-semibold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">Online</span>
+      </div>
+      <p class="text-sm text-gray-500 mb-4">
+        Unggah arsip dokumen kegiatan, proposal, atau berkas lainnya. Semua akun petugas melihat daftar yang sama, dapat mengganti nama, dan mengunduh berkas kembali.
+      </p>
+
+      <div id="antrean-info" class="hidden mb-4 bg-amber-50 text-amber-700 text-sm px-4 py-2 rounded-lg border border-amber-200"></div>
+      <p id="pesan-status" class="mb-4 text-sm hidden"></p>
+
+      <!-- FORM UNGGAH DOKUMEN -->
+      <div class="bg-white rounded-2xl shadow p-6 border border-gray-100 mb-6">
+        <form id="form-dokumen" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+          <div class="sm:col-span-1">
+            <label for="nama-dokumen" class="block text-sm font-medium text-gray-700 mb-1">Nama Dokumen</label>
+            <input type="text" id="nama-dokumen" maxlength="150" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600" placeholder="Contoh: Proker IRMA 2026" required />
+          </div>
+          <div class="sm:col-span-1">
+            <label for="file-dokumen" class="block text-sm font-medium text-gray-700 mb-1">Berkas</label>
+            <input type="file" id="file-dokumen" class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600" required />
+          </div>
+          <button type="submit" id="tombol-unggah" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2 rounded-lg transisi sm:col-span-1">Unggah Dokumen</button>
+        </form>
+      </div>
+
+      <!-- MODAL GANTI NAMA -->
+      <div id="modal-rename" class="hidden fixed inset-0 bg-black/40 flex items-center justify-center px-4 z-50">
+        <div class="bg-white rounded-2xl shadow-xl p-6 w-full max-w-sm">
+          <h2 class="font-semibold text-gray-700 mb-4">Ganti Nama Dokumen</h2>
+          <form id="form-rename" class="space-y-3">
+            <input type="hidden" id="edit_id_dokumen" />
+            <div>
+              <label for="nama-baru" class="block text-sm font-medium text-gray-700 mb-1">Nama Baru</label>
+              <input type="text" id="nama-baru" maxlength="150" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600" required />
+            </div>
+            <div class="flex gap-2 pt-2">
+              <button type="submit" id="tombol-simpan-rename" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 rounded-lg transisi">Simpan Nama</button>
+              <button type="button" onclick="tutupModalRename()" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-2 rounded-lg transisi">Batal</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- DAFTAR DOKUMEN -->
+      <div class="bg-white rounded-2xl shadow border border-gray-100 overflow-hidden">
+        <div class="p-4 border-b border-gray-100 flex items-center justify-between flex-wrap gap-2">
+          <h2 class="font-semibold text-gray-800">Daftar Dokumen</h2>
+          <span class="text-xs text-gray-500">Total dokumen: <strong id="jumlah-dokumen">0</strong></span>
+        </div>
+
+        <div class="hidden sm:block overflow-x-auto">
+          <table class="w-full text-sm dokumen-tabel" id="tabel-dokumen">
+            <thead class="bg-emerald-50 text-emerald-800">
+              <tr>
+                <th class="text-left px-4 py-3 font-semibold">Nama Dokumen</th>
+                <th class="text-left px-4 py-3 font-semibold">Jenis</th>
+                <th class="text-left px-4 py-3 font-semibold">Ukuran</th>
+                <th class="text-left px-4 py-3 font-semibold">Tanggal Unggah</th>
+                <th class="text-right px-4 py-3 font-semibold">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tabel-dokumen-body" class="divide-y divide-gray-100">
+              <tr><td colspan="5" class="text-center py-6 text-gray-400">Memuat dokumen...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="kartu-dokumen" class="block sm:hidden space-y-3 p-4">
+          <p class="text-center py-6 text-gray-400">Memuat dokumen...</p>
+        </div>
+      </div>
+    </main>
+
+    <script src="assets/js/navbar.js"></script>
+    <script src="assets/js/supabase-client.js"></script>
+    <script src="assets/js/offline-store.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script src="assets/js/dokumen-logic.js"></script>
+    <script>
+      const NAMA_BUCKET = DokumenLogic.NAMA_BUCKET;
+
+      async function init() {
+        const sesi = await requireAuth();
+        if (!sesi) return;
+
+        initNetworkStatus("status-jaringan");
+        perbaruiInfoAntrean();
+        document.getElementById("form-dokumen").addEventListener("submit", unggahDokumen);
+        document.getElementById("form-rename").addEventListener("submit", simpanRename);
+        await muatDaftarDokumen();
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+      }
+
+      function tampilPesan(teks, sukses) {
+        const pesan = document.getElementById("pesan-status");
+        pesan.classList.remove("hidden");
+        pesan.textContent = teks;
+        pesan.className = "mb-4 text-sm " + (sukses ? "text-emerald-700" : "text-red-600");
+      }
+
+      async function unggahDokumen(e) {
+        e.preventDefault();
+        const berkas = document.getElementById("file-dokumen").files[0];
+        const hasil = DokumenLogic.validasiDokumen({
+          nama_dokumen: document.getElementById("nama-dokumen").value,
+          file: berkas,
+        });
+
+        if (!hasil.valid) {
+          tampilPesan(Object.values(hasil.errors)[0], false);
+          return;
+        }
+        if (!navigator.onLine) {
+          tampilPesan("Unggah dokumen memerlukan koneksi internet.", false);
+          return;
+        }
+
+        try {
+          const { data, error: sesiError } = await supabase.auth.getSession();
+          if (sesiError || !data.session) throw new Error("Sesi login tidak ditemukan.");
+
+          const path = DokumenLogic.susunPath(data.session.user.id, hasil.data.file.name, Date.now());
+          const { error: uploadError } = await supabase.storage
+            .from(NAMA_BUCKET)
+            .upload(path, hasil.data.file, { contentType: hasil.data.file.type, upsert: false });
+          if (uploadError) throw uploadError;
+
+          const { data: url } = supabase.storage.from(NAMA_BUCKET).getPublicUrl(path);
+          await dbInsert("tabel_dokumen", {
+            nama_dokumen: hasil.data.nama_dokumen,
+            nama_file: hasil.data.file.name,
+            path_storage: path,
+            ukuran: hasil.data.file.size,
+            tipe_mime: hasil.data.file.type,
+            uploaded_by: data.session.user.id,
+            public_url: url.publicUrl,
+          });
+
+          document.getElementById("form-dokumen").reset();
+          tampilPesan("Dokumen berhasil diunggah.", true);
+          perbaruiInfoAntrean();
+          await muatDaftarDokumen();
+        } catch (err) {
+          tampilPesan("Gagal mengunggah dokumen: " + (err.message || err), false);
+        }
+      }
+
+      async function muatDaftarDokumen() {
+        const semua = DokumenLogic.dataBersama(await dbSelect("tabel_dokumen"));
+        semua.sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")));
+
+        const tbody = document.getElementById("tabel-dokumen-body");
+        const kartu = document.getElementById("kartu-dokumen");
+        const jumlah = document.getElementById("jumlah-dokumen");
+        jumlah.textContent = semua.length;
+
+        if (semua.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" class="text-center py-6 text-gray-400">Belum ada dokumen terunggah.</td></tr>';
+          kartu.innerHTML = '<p class="text-center py-6 text-gray-400">Belum ada dokumen terunggah.</p>';
+          return;
+        }
+
+        tbody.innerHTML = semua
+          .map((d) => {
+            const nama = DokumenLogic.namaTampil(d);
+            const url = d.public_url || "";
+            return `
+        <tr>
+          <td class="px-4 py-3 dokumen-nama font-semibold text-gray-800">${escapeHtml(nama)}</td>
+          <td class="px-4 py-3">${escapeHtml(DokumenLogic.ekstensiDokumen(d.nama_file || nama))}</td>
+          <td class="px-4 py-3">${escapeHtml(DokumenLogic.formatUkuran(d.ukuran))}</td>
+          <td class="px-4 py-3">${escapeHtml(formatTanggalIndonesiaRekap(d.created_at) || "-")}</td>
+          <td class="px-4 py-3 text-right whitespace-nowrap space-x-2 dokumen-aksi">
+            <button type="button" onclick="bukaRename('${escapeHtml(d.id)}')" class="text-emerald-700 font-semibold hover:underline">Ganti Nama</button>
+            <a href="${escapeHtml(url)}" download="${escapeHtml(nama)}" class="text-blue-700 font-semibold hover:underline">Download</a>
+            <button type="button" onclick="hapusDokumen('${escapeHtml(d.id)}')" class="text-red-600 font-semibold hover:underline">Hapus</button>
+          </td>
+        </tr>`;
+          })
+          .join("");
+
+        kartu.innerHTML = semua
+          .map((d) => {
+            const nama = DokumenLogic.namaTampil(d);
+            const url = d.public_url || "";
+            return `
+        <div class="bg-gray-50 border border-gray-200 p-3 rounded-xl space-y-2">
+          <div>
+            <p class="font-bold text-gray-800 text-sm break-words">${escapeHtml(nama)}</p>
+            <p class="text-xs text-gray-500">${escapeHtml(DokumenLogic.ekstensiDokumen(d.nama_file || nama))} - ${escapeHtml(DokumenLogic.formatUkuran(d.ukuran))} - ${escapeHtml(formatTanggalIndonesiaRekap(d.created_at) || "-")}</p>
+          </div>
+          <div class="flex gap-2 text-xs font-semibold">
+            <button type="button" onclick="bukaRename('${escapeHtml(d.id)}')" class="flex-1 text-emerald-700 bg-emerald-50 px-2 py-1.5 rounded-md border border-emerald-200">Ganti Nama</button>
+            <a href="${escapeHtml(url)}" download="${escapeHtml(nama)}" class="flex-1 text-center text-blue-700 bg-blue-50 px-2 py-1.5 rounded-md border border-blue-200">Download</a>
+            <button type="button" onclick="hapusDokumen('${escapeHtml(d.id)}')" class="flex-1 text-red-600 bg-red-50 px-2 py-1.5 rounded-md border border-red-200">Hapus</button>
+          </div>
+        </div>`;
+          })
+          .join("");
+      }
+
+      async function bukaRename(id) {
+        const semua = DokumenLogic.dataBersama(await dbSelect("tabel_dokumen"));
+        const dokumen = DokumenLogic.cariDokumen(semua, id);
+        if (!dokumen) return;
+
+        document.getElementById("edit_id_dokumen").value = dokumen.id;
+        document.getElementById("nama-baru").value = DokumenLogic.namaTampil(dokumen);
+        document.getElementById("modal-rename").classList.remove("hidden");
+        document.getElementById("nama-baru").focus();
+      }
+
+      function tutupModalRename() {
+        document.getElementById("modal-rename").classList.add("hidden");
+      }
+
+      async function simpanRename(e) {
+        e.preventDefault();
+        const id = document.getElementById("edit_id_dokumen").value;
+        const hasil = DokumenLogic.validasiRename({ nama_baru: document.getElementById("nama-baru").value });
+        if (!hasil.valid) {
+          tampilPesan(Object.values(hasil.errors)[0], false);
+          return;
+        }
+
+        await dbUpdate("tabel_dokumen", id, { nama_dokumen: hasil.nama });
+        tutupModalRename();
+        tampilPesan("Nama dokumen berhasil diperbarui.", true);
+        perbaruiInfoAntrean();
+        await muatDaftarDokumen();
+      }
+
+      async function hapusDokumen(id) {
+        const semua = DokumenLogic.dataBersama(await dbSelect("tabel_dokumen"));
+        const dokumen = DokumenLogic.cariDokumen(semua, id);
+        if (!dokumen) return;
+        if (!confirm("Hapus dokumen \"" + DokumenLogic.namaTampil(dokumen) + "\"?")) return;
+
+        if (navigator.onLine && dokumen.path_storage) {
+          await supabase.storage.from(NAMA_BUCKET).remove([dokumen.path_storage]);
+        }
+        await dbDelete("tabel_dokumen", id);
+        tampilPesan("Dokumen berhasil dihapus.", true);
+        perbaruiInfoAntrean();
+        await muatDaftarDokumen();
+      }
+
+      function perbaruiInfoAntrean() {
+        const info = document.getElementById("antrean-info");
+        const jumlah = jumlahAntreanOffline();
+        if (jumlah > 0) {
+          info.textContent = jumlah + " perubahan menunggu disinkronkan saat online.";
+          info.classList.remove("hidden");
+        } else {
+          info.classList.add("hidden");
+        }
+      }
+
+      init();
+    </script>
+  </body>
+</html>

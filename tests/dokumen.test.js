@@ -321,8 +321,8 @@ test("halaman rekap menghubungkan kolom pencarian ke logika filter", () => {
   assert.equal(html.includes('addEventListener("input", renderRekap)'), true);
   assert.equal(html.includes("cariRekapAbsensi(semuaRekapCache, kata)"), true);
   assert.equal(html.includes("semuaRekapCache = absensi.map"), true);
-  assert.equal(css.includes(".kegiatan-cari,\n.rekap-cari {"), true);
-  assert.equal(css.includes(".kegiatan-input-cari,\n.rekap-cari input {"), true);
+  assert.equal(css.includes(".kegiatan-cari,\n.rekap-cari,\n.siswa-cari {"), true);
+  assert.equal(css.includes(".kegiatan-input-cari,\n.rekap-cari input,\n.siswa-cari input {"), true);
 });
 
 // ---------- STRUKTUR ANTARMUKA ----------
@@ -373,7 +373,7 @@ test("halaman dashboard tersedia dan tautannya ada di semua halaman", () => {
   assert.equal(dashboard.includes('id="dashboard-top-xii"'), false);
   assert.equal(dashboard.includes('id="dashboard-aktivitas"'), true);
 
-  ["kegiatan.html", "export.html", "siswa.html", "tambah.html", "rekap.html", "users.html"].forEach((nama) => {
+  ["kegiatan.html", "export.html", "siswa.html", "tambah.html", "rekap.html", "users.html", "struktur.html", "dokumen.html"].forEach((nama) => {
     assert.equal(bacaFile(nama).includes('href="/dashboard"'), true, nama + " belum punya menu Dashboard");
   });
 });
@@ -390,7 +390,7 @@ test("setelah login pengguna diarahkan ke dashboard", () => {
 
 test("navigasi halaman Tailwind menyiapkan tab bar tanpa scroll horizontal", () => {
   const css = bacaFile("assets/css/style.css");
-  const halaman = ["export.html", "siswa.html", "tambah.html", "rekap.html", "users.html"];
+  const halaman = ["export.html", "siswa.html", "tambah.html", "rekap.html", "users.html", "struktur.html", "dokumen.html"];
 
   assert.equal(css.includes(".nav-scroll > a"), true);
 
@@ -488,6 +488,8 @@ test("modul navbar.js dimuat di seluruh halaman petugas", () => {
     "tambah.html",
     "rekap.html",
     "users.html",
+    "struktur.html",
+    "dokumen.html",
   ];
 
   halaman.forEach((nama) => {
@@ -565,6 +567,7 @@ test("halaman struktur organisasi tersedia dan semua halaman punya menunya", () 
     "export.html",
     "users.html",
     "struktur.html",
+    "dokumen.html",
   ];
 
   halaman.forEach((nama) => {
@@ -572,13 +575,73 @@ test("halaman struktur organisasi tersedia dan semua halaman punya menunya", () 
   });
 
   const struktur = bacaFile("struktur.html");
-  ["id=\"jabatan\"", "id=\"nama_pengurus\"", "id=\"tabel-struktur\"", "id=\"kartu-struktur\"", "id=\"jumlah-struktur\""].forEach((bagian) => {
+  ["id=\"jabatan\"", "id=\"nama_pengurus\"", "id=\"edit_id\"", "id=\"tabel-struktur\"", "id=\"kartu-struktur\"", "id=\"jumlah-struktur\"", "id=\"tombol-batal-edit\""].forEach((bagian) => {
     assert.equal(struktur.includes(bagian), true, "Struktur tidak punya " + bagian);
   });
+  ["isiFormEdit(", "hapusPengurus(", "dataEditStruktur"].forEach((bagian) => {
+    assert.equal(struktur.includes(bagian), true, "Struktur belum mendukung edit/hapus: " + bagian);
+  });
   const logika = bacaFile("assets/js/struktur-logic.js");
-  ["Ketua IRMA", "Wakil Ketua IRMA", "Sekretaris", "Bendahara"].forEach((jabatan) => {
+  ["Ketua IRMA", "Wakil Ketua IRMA", "Sekretaris", "Bendahara", "Dakwah dan Pendidikan", "Media", "Seni", "Koordinator"].forEach((jabatan) => {
     assert.equal(logika.includes(jabatan), true, "Logika struktur tidak menyebut " + jabatan);
   });
+});
+
+test("semua halaman petugas memiliki menu Dokumen", () => {
+  const halaman = [
+    "dashboard.html",
+    "siswa.html",
+    "tambah.html",
+    "rekap.html",
+    "kegiatan.html",
+    "export.html",
+    "users.html",
+    "struktur.html",
+    "dokumen.html",
+  ];
+
+  halaman.forEach((nama) => {
+    assert.equal(bacaFile(nama).includes('href="/dokumen"'), true, nama + " belum punya menu Dokumen");
+  });
+});
+
+test("halaman dokumen mendukung unggah, ganti nama, dan unduh", () => {
+  const html = bacaFile("dokumen.html");
+
+  [
+    'id="form-dokumen"',
+    'id="nama-dokumen"',
+    'id="file-dokumen"',
+    'id="tabel-dokumen"',
+    'id="kartu-dokumen"',
+    'id="modal-rename"',
+    'id="nama-baru"',
+    'id="jumlah-dokumen"',
+    'src="assets/js/dokumen-logic.js"',
+    'src="assets/js/navbar.js"',
+  ].forEach((bagian) => {
+    assert.equal(html.includes(bagian), true, "Dokumen tidak punya " + bagian);
+  });
+
+  ["unggahDokumen(", "bukaRename(", "simpanRename(", "hapusDokumen(", "download=", "DokumenLogic.NAMA_BUCKET"].forEach((bagian) => {
+    assert.equal(html.includes(bagian), true, "Dokumen belum menyambung " + bagian);
+  });
+
+  const css = bacaFile("assets/css/style.css");
+  assert.equal(css.includes(".dokumen-tabel {"), true);
+  assert.equal(css.includes(".dokumen-aksi {"), true);
+});
+
+test("halaman siswa memiliki kolom pencarian yang responsif", () => {
+  const html = bacaFile("siswa.html");
+
+  ["id=\"cari-siswa\"", "id=\"jumlah-siswa\"", "class=\"siswa-cari", "cariSiswa(", "semuaSiswaCache", "renderDaftarSiswa("].forEach((bagian) => {
+    assert.equal(html.includes(bagian), true, "Siswa tidak punya " + bagian);
+  });
+
+  const app = bacaFile("assets/js/app.js");
+  assert.equal(app.includes("function cariSiswa("), true);
+  assert.equal(app.includes("cariSiswa: cariSiswa"), true);
 });
 
 test("halaman akun menampilkan total akun petugas", () => {
@@ -591,9 +654,11 @@ test("README menjelaskan akses bersama dan tabel yang dipakai", () => {
   const readme = bacaFile("README.md");
 
   assert.equal(readme.includes("Data struktur, siswa, absensi, dan kegiatan bersifat bersama"), true);
+  assert.equal(readme.includes("Dakwah dan Pendidikan"), true);
   ["tabel_siswa", "tabel_absensi", "tabel_kegiatan", "tabel_users"].forEach((tabel) => {
     assert.equal(readme.includes(tabel), true, "README tidak menyebut " + tabel);
   });
+  assert.equal(readme.includes("create table if not exists public.tabel_dokumen"), false);
 });
 
 test("README menjelaskan proyek beserta bagian yang diminta", () => {
@@ -618,6 +683,7 @@ test("file baru tidak memakai emoji atau ikon", () => {
     "assets/js/kegiatan-page.js",
     "kegiatan.html",
     "export.html",
+    "assets/js/dokumen-logic.js",
   ];
   const polaEmoji = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
 

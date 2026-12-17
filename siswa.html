@@ -21,6 +21,7 @@
           <a href="/kegiatan" class="px-3 py-1.5 rounded-lg hover:bg-emerald-700 transisi">Kegiatan</a>
           <a href="/export" class="px-3 py-1.5 rounded-lg hover:bg-emerald-700 transisi">Export</a>
           <a href="/struktur" class="px-3 py-1.5 rounded-lg hover:bg-emerald-700 transisi">Struktur</a>
+          <a href="/dokumen" class="px-3 py-1.5 rounded-lg hover:bg-emerald-700 transisi">Dokumen</a>
           <button onclick="logout()" class="px-3 py-1.5 rounded-lg bg-red-500 hover:bg-red-600 font-semibold transisi">Logout</button>
         </nav>
       </div>
@@ -69,7 +70,13 @@
 
       <!-- LIST / TABEL SISWA -->
       <div class="bg-white rounded-2xl shadow border border-gray-100 p-4 sm:p-0 overflow-hidden">
-        
+        <!-- PENCARIAN SISWA -->
+        <div class="siswa-cari px-1 sm:px-4 pt-1 sm:pt-4">
+          <label for="cari-siswa">Cari Siswa</label>
+          <input type="search" id="cari-siswa" class="kegiatan-input-cari" placeholder="Cari nama atau kelas..." autocomplete="off" />
+          <span id="jumlah-siswa" class="siswa-cari-info">0 siswa</span>
+        </div>
+
         <!-- MOBILE VIEW (CARD) -->
         <div id="card-tabel-siswa" class="block sm:hidden space-y-3">
           <p class="text-center py-6 text-gray-400">Memuat data...</p>
@@ -107,6 +114,7 @@
 
         initNetworkStatus("status-jaringan");
         perbaruiInfoAntrean();
+        document.getElementById("cari-siswa").addEventListener("input", renderDaftarSiswa);
         await muatDaftarSiswa();
 
         if (navigator.onLine) {
@@ -125,16 +133,25 @@
         }
       }
 
+      let semuaSiswaCache = [];
+
       async function muatDaftarSiswa() {
+        semuaSiswaCache = await dbSelect("tabel_siswa");
+        renderDaftarSiswa();
+      }
+
+      function renderDaftarSiswa() {
         const tbody = document.getElementById("tabel-body");
         const cardContainer = document.getElementById("card-tabel-siswa");
-        
-        const data = await dbSelect("tabel_siswa");
-        data.sort((a, b) => (a.nama_siswa || "").localeCompare(b.nama_siswa || ""));
+        const kata = document.getElementById("cari-siswa").value;
+        const data = cariSiswa(semuaSiswaCache, kata);
+        const jumlah = document.getElementById("jumlah-siswa");
+        jumlah.textContent = data.length + " siswa" + (kata.trim() ? " ditemukan" : "");
 
-        if (!data || data.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="3" class="text-center py-6 text-gray-400">Belum ada data siswa.</td></tr>`;
-          cardContainer.innerHTML = `<p class="text-center py-6 text-gray-400">Belum ada data siswa.</p>`;
+        if (data.length === 0) {
+          const pesan = kata.trim() ? "Tidak ada siswa yang cocok." : "Belum ada data siswa.";
+          tbody.innerHTML = `<tr><td colspan="3" class="text-center py-6 text-gray-400">${pesan}</td></tr>`;
+          cardContainer.innerHTML = `<p class="text-center py-6 text-gray-400">${pesan}</p>`;
           return;
         }
 

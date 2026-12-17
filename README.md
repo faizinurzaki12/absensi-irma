@@ -57,9 +57,14 @@ Tampilannya dioptimalkan untuk handphone. Pada layar sempit, navigasi berubah me
 - Indikator status jaringan dan jumlah perubahan yang masih menunggu disinkronkan.
 
 ### Struktur organisasi dan akses bersama
-- Halaman **Struktur** berisi input jabatan wajib: Ketua IRMA, Wakil Ketua IRMA, Sekretaris, Bendahara, dan empat Sekbid / kepengurusan bidang.
+- Halaman **Struktur** berisi input jabatan wajib: Ketua IRMA, Wakil Ketua IRMA, Sekretaris, Bendahara, Dakwah dan Pendidikan, Media, Seni, dan Koordinator. Pengurus bisa diedit atau dihapus.
 - Data struktur, siswa, absensi, dan kegiatan bersifat bersama: akun petugas mana pun yang login melihat data yang sama, bukan mulai dari nol.
 - Halaman **Akun** menampilkan total akun petugas yang terdaftar.
+### Dokumen
+- Halaman **Dokumen** dipakai untuk mengunggah arsip kegiatan, proposal, atau berkas lainnya.
+- Daftar dokumen bersifat bersama untuk seluruh akun petugas, dapat diganti namanya, diunduh kembali, dan dihapus.
+- Berkas disimpan di Supabase Storage; SQL untuk menyiapkan tabel dan bucket ada di folder `sql/` dan sengaja tidak dicantumkan di sini.
+
 ### Tampilan
 - Semua tanggal memakai urutan tanggal-bulan-tahun dalam bahasa Indonesia, misalnya `17 November 2026`; tanggal mentah `2026-11-17` dan cap waktu ISO tidak ditampilkan.
 - Responsif di layar handphone; teks panjang dibungkus dan lebar elemen dibatasi agar tidak keluar layar.
@@ -86,6 +91,8 @@ Tampilannya dioptimalkan untuk handphone. Pada layar sempit, navigasi berubah me
 | Kegiatan | `kegiatan.html` | Input, kelola, dan export kegiatan |
 | Export | `export.html` | Laporan dan unduh Excel bulanan |
 | Akun | `users.html` | Profil dan akun petugas |
+| Struktur | `struktur.html` | Input dan kelola struktur organisasi |
+| Dokumen | `dokumen.html` | Unggah, ganti nama, dan unduh dokumen |
 
 ## Jenjang yang dipakai
 

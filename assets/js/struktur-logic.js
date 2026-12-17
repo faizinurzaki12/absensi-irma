@@ -14,10 +14,10 @@
     { kunci: "wakil_ketua_irma", label: "Wakil Ketua IRMA", urutan: 2 },
     { kunci: "sekretaris", label: "Sekretaris", urutan: 3 },
     { kunci: "bendahara", label: "Bendahara", urutan: 4 },
-    { kunci: "sekbid_1", label: "Sekbid / Kepengurusan Bidang 1", urutan: 5 },
-    { kunci: "sekbid_2", label: "Sekbid / Kepengurusan Bidang 2", urutan: 6 },
-    { kunci: "sekbid_3", label: "Sekbid / Kepengurusan Bidang 3", urutan: 7 },
-    { kunci: "sekbid_4", label: "Sekbid / Kepengurusan Bidang 4", urutan: 8 },
+    { kunci: "dakwah_pendidikan", label: "Dakwah dan Pendidikan", urutan: 5 },
+    { kunci: "media", label: "Media", urutan: 6 },
+    { kunci: "seni", label: "Seni", urutan: 7 },
+    { kunci: "koordinator", label: "Koordinator", urutan: 8 },
   ];
 
   /** Ambil daftar jabatan dalam urutan organisasi. */
@@ -61,6 +61,14 @@
     };
   }
 
+  /** Ambil satu baris pengurus untuk keperluan edit. */
+  function dataEditStruktur(daftar, id) {
+    if (id === null || id === undefined || String(id) === "") return null;
+    return (
+      (Array.isArray(daftar) ? daftar : []).find((baris) => String(baris && baris.id) === String(id)) || null
+    );
+  }
+
   /** Urutkan struktur berdasarkan urutan jabatan, bukan waktu input. */
   function urutanStruktur(daftar) {
     var peta = {};
@@ -81,6 +89,7 @@
     daftarJabatan: daftarJabatan,
     dataBersama: dataBersama,
     validasiStruktur: validasiStruktur,
+    dataEditStruktur: dataEditStruktur,
     urutanStruktur: urutanStruktur,
   };
 

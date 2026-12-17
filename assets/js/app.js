@@ -5,7 +5,7 @@
 //
 // Catatan: antrean offline & sinkronisasi CRUD sekarang
 // ditangani secara generik oleh assets/js/offline-store.js
-// (dipakai oleh tabel_siswa, tabel_absensi, dan tabel_users).
+// (dipakai oleh tabel_siswa, tabel_absensi, tabel_users, dan tabel_dokumen).
 // ==========================================================
 
 // ---------- PENCARIAN REKAP ABSENSI ----------
@@ -73,6 +73,29 @@ function cariRekapAbsensi(data, kataKunci) {
     .sort(urutTanggal);
 }
 
+// ---------- PENCARIAN DATA SISWA ----------
+/**
+ * Cari siswa berdasarkan nama dan kelas. Beberapa kata kunci harus
+ * semuanya cocok dan hasil tetap diurutkan berdasarkan nama.
+ */
+function cariSiswa(data, kataKunci) {
+  const daftar = Array.isArray(data) ? data.slice() : [];
+  const kunci = teksRekap(kataKunci).trim().toLowerCase();
+  const urutNama = (a, b) => teksRekap(a.nama_siswa).localeCompare(teksRekap(b.nama_siswa));
+
+  if (!kunci) return daftar.sort(urutNama);
+
+  const kata = kunci.split(/\s+/);
+  return daftar
+    .filter((siswa) => {
+      const gabungan = [teksRekap(siswa && siswa.nama_siswa), teksRekap(siswa && siswa.kelas)]
+        .join(" ")
+        .toLowerCase();
+      return kata.every((bagian) => gabungan.indexOf(bagian) !== -1);
+    })
+    .sort(urutNama);
+}
+
 // ---------- STATUS JARINGAN ----------
 function initNetworkStatus(elementId) {
   const el = document.getElementById(elementId);
@@ -132,6 +155,7 @@ function unduhExcel(namaFile, dataAbsensi) {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     cariRekapAbsensi: cariRekapAbsensi,
+    cariSiswa: cariSiswa,
     formatTanggalIndonesiaRekap: formatTanggalIndonesiaRekap,
   };
 }

@@ -11,6 +11,8 @@ const path = require("node:path");
 
 const Logic = require("../assets/js/kegiatan-logic.js");
 const Struktur = require("../assets/js/struktur-logic.js");
+const Dokumen = require("../assets/js/dokumen-logic.js");
+const App = require("../assets/js/app.js");
 const akarProject = path.join(__dirname, "..");
 
 function bacaFile(relativePath) {
@@ -197,8 +199,8 @@ test("halaman kegiatan menghubungkan kolom pencarian ke logika dan export penuh"
   assert.equal(js.includes('elemen("cari-kegiatan").addEventListener("input", renderDaftarKegiatan)'), true);
   assert.equal(js.includes("Laporan.bangunDokumenProker(semuaKegiatanCache"), true);
 
-  assert.equal(css.includes(".kegiatan-cari,\n.rekap-cari {"), true);
-  assert.equal(css.includes(".kegiatan-input-cari,\n.rekap-cari input {"), true);
+  assert.equal(css.includes(".kegiatan-cari,\n.rekap-cari,\n.siswa-cari {"), true);
+  assert.equal(css.includes(".kegiatan-input-cari,\n.rekap-cari input,\n.siswa-cari input {"), true);
 });
 
 // ---------- STRUKTUR ORGANISASI & AKSES BERSAMA ----------
@@ -211,10 +213,10 @@ test("jabatan struktur organisasi lengkap dan terurut", () => {
     "Wakil Ketua IRMA",
     "Sekretaris",
     "Bendahara",
-    "Sekbid / Kepengurusan Bidang 1",
-    "Sekbid / Kepengurusan Bidang 2",
-    "Sekbid / Kepengurusan Bidang 3",
-    "Sekbid / Kepengurusan Bidang 4",
+    "Dakwah dan Pendidikan",
+    "Media",
+    "Seni",
+    "Koordinator",
   ]);
 });
 
@@ -251,6 +253,79 @@ test("urutanStruktur menampilkan ketua lebih dulu", () => {
   assert.deepEqual(hasil.map((s) => s.nama_pengurus), ["A", "C", "D"]);
 });
 
+test("dataEditStruktur mengambil pengurus yang tepat", () => {
+  const daftar = [
+    { id: 1, jabatan: "Ketua IRMA", nama_pengurus: "A" },
+    { id: 2, jabatan: "Media", nama_pengurus: "B" },
+  ];
+  assert.equal(Struktur.dataEditStruktur(daftar, 2).nama_pengurus, "B");
+  assert.equal(Struktur.dataEditStruktur(daftar, "1").nama_pengurus, "A");
+  assert.equal(Struktur.dataEditStruktur(daftar, 9), null);
+  assert.equal(Struktur.dataEditStruktur(daftar, ""), null);
+});
+
+// ---------- PENCARIAN SISWA ----------
+
+test("cariSiswa mencocokkan nama dan kelas tanpa membedakan huruf", () => {
+  const data = [
+    { nama_siswa: "Budi Santoso", kelas: "XI RPL 1" },
+    { nama_siswa: "Siti Aminah", kelas: "X IPA 2" },
+    { nama_siswa: "Andi Pratama", kelas: "XI RPL 2" },
+  ];
+
+  assert.deepEqual(App.cariSiswa(data, "siti").map((s) => s.nama_siswa), ["Siti Aminah"]);
+  assert.deepEqual(App.cariSiswa(data, "xi rpl").map((s) => s.nama_siswa), ["Andi Pratama", "Budi Santoso"]);
+  assert.deepEqual(App.cariSiswa(data, "andi rpl 2").map((s) => s.nama_siswa), ["Andi Pratama"]);
+  assert.deepEqual(App.cariSiswa(data, "tidak ada"), []);
+  assert.deepEqual(App.cariSiswa(data, "  ").map((s) => s.nama_siswa), ["Andi Pratama", "Budi Santoso", "Siti Aminah"]);
+  assert.equal(App.cariSiswa(data, "") === data, false);
+});
+
+// ---------- DOKUMEN ----------
+
+test("validasi dokumen meminta nama dan berkas", () => {
+  const kosong = Dokumen.validasiDokumen({});
+  assert.equal(kosong.valid, false);
+  assert.ok(kosong.errors.nama_dokumen);
+  assert.ok(kosong.errors.file);
+
+  const lengkap = Dokumen.validasiDokumen({
+    nama_dokumen: "  Proker IRMA  ",
+    file: { name: "proker.docx", size: 2048, type: "application/msword" },
+  });
+  assert.equal(lengkap.valid, true);
+  assert.equal(lengkap.data.nama_dokumen, "Proker IRMA");
+});
+
+test("formatUkuran dan ekstensi dokumen mudah dibaca", () => {
+  assert.equal(Dokumen.formatUkuran(512), "512 B");
+  assert.equal(Dokumen.formatUkuran(2048), "2 KB");
+  assert.equal(Dokumen.formatUkuran(1536), "1.5 KB");
+  assert.equal(Dokumen.formatUkuran(2 * 1024 * 1024), "2 MB");
+  assert.equal(Dokumen.ekstensiDokumen("PROKER IRMA.docx"), "DOCX");
+  assert.equal(Dokumen.ekstensiDokumen("tanpa-ekstensi"), "-");
+});
+
+test("susunPath dokumen aman dan unik", () => {
+  const path1 = Dokumen.susunPath("user-1", "Proker IRMA 2026.docx", "1700000000000");
+  const path2 = Dokumen.susunPath("user-1", "foto/../data.pdf", "1700000000001");
+  assert.equal(path1, "user-1/1700000000000_Proker_IRMA_2026.docx");
+  assert.equal(path2, "user-1/1700000000001_foto_.._data.pdf");
+});
+
+test("cariDokumen dan namaTampil memakai data bersama", () => {
+  const data = [
+    { id: 1, nama_dokumen: "Proker", nama_file: "proker.docx" },
+    { id: 2, nama_file: "absensi.pdf" },
+  ];
+  assert.equal(Dokumen.namaTampil(data[0]), "Proker");
+  assert.equal(Dokumen.namaTampil(data[1]), "absensi.pdf");
+  assert.equal(Dokumen.cariDokumen(data, "2").nama_file, "absensi.pdf");
+  assert.equal(Dokumen.cariDokumen(data, "9"), null);
+  assert.deepEqual(Dokumen.dataBersama(data), data);
+  assert.equal(Dokumen.dataBersama(data) === data, false);
+});
+
 // ---------- STRUKTUR FILE & ANTARMUKA ----------
 
 test("halaman kegiatan tersedia tanpa Tailwind dan memuat field yang diminta", () => {
@@ -266,7 +341,7 @@ test("halaman kegiatan tersedia tanpa Tailwind dan memuat field yang diminta", (
 });
 
 test("semua halaman petugas memiliki tautan menu Kegiatan", () => {
-  const halaman = ["siswa.html", "tambah.html", "rekap.html", "users.html", "export.html"];
+  const halaman = ["dashboard.html", "siswa.html", "tambah.html", "rekap.html", "users.html", "export.html", "struktur.html", "dokumen.html"];
   halaman.forEach((nama) => {
     assert.equal(bacaFile(nama).includes('href="/kegiatan"'), true, nama + " belum punya menu Kegiatan");
   });

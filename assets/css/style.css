@@ -922,7 +922,8 @@ body {
    yang fleksibel di laptop dan bertumpuk rapi di handphone.
    ========================================================= */
 .kegiatan-cari,
-.rekap-cari {
+.rekap-cari,
+.siswa-cari {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -936,7 +937,8 @@ body {
 }
 
 .kegiatan-cari label,
-.rekap-cari label {
+.rekap-cari label,
+.siswa-cari label {
   flex: 0 0 auto;
   color: var(--warna-teks);
   font-size: 13px;
@@ -944,7 +946,8 @@ body {
 }
 
 .kegiatan-input-cari,
-.rekap-cari input {
+.rekap-cari input,
+.siswa-cari input {
   flex: 1 1 240px;
   min-width: 0;
   box-sizing: border-box;
@@ -959,19 +962,22 @@ body {
 }
 
 .kegiatan-input-cari::placeholder,
-.rekap-cari input::placeholder {
+.rekap-cari input::placeholder,
+.siswa-cari input::placeholder {
   color: #9ca3af;
 }
 
 .kegiatan-input-cari:focus,
-.rekap-cari input:focus {
+.rekap-cari input:focus,
+.siswa-cari input:focus {
   outline: none;
   border-color: var(--hijau-utama);
   box-shadow: 0 0 0 3px var(--hijau-garis);
 }
 
 .kegiatan-cari-info,
-.rekap-cari-info {
+.rekap-cari-info,
+.siswa-cari-info {
   flex: 0 0 auto;
   color: var(--warna-abu);
   font-size: 12px;
@@ -980,13 +986,16 @@ body {
 @media (max-width: 640px) {
   .kegiatan-cari label,
   .rekap-cari label,
+  .siswa-cari label,
   .kegiatan-cari-info,
-  .rekap-cari-info {
+  .rekap-cari-info,
+  .siswa-cari-info {
     width: 100%;
   }
 
   .kegiatan-input-cari,
-  .rekap-cari input {
+  .rekap-cari input,
+  .siswa-cari input {
     flex-basis: 100%;
     width: 100%;
   }
@@ -1031,8 +1040,47 @@ body {
 }
 
 /* =========================================================
+   DAFTAR DOKUMEN
+   Tabel tetap ringkas di handphone; nama panjang dibungkus
+   dan tombol aksi tidak keluar dari layar.
+   ========================================================= */
+.dokumen-tabel {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.dokumen-tabel th,
+.dokumen-tabel td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--warna-garis);
+  vertical-align: middle;
+}
+
+.dokumen-nama {
+  overflow-wrap: anywhere;
+}
+
+.dokumen-aksi {
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .dokumen-tabel th,
+  .dokumen-tabel td {
+    padding: 6px 4px;
+    font-size: 11px;
+  }
+
+  .dokumen-aksi a,
+  .dokumen-aksi button {
+    font-size: 11px;
+    padding: 4px 6px;
+  }
+}
+
+/* =========================================================
    TAB BAR BAWAH UNTUK HALAMAN BERBASIS TAILWIND
-   Dipakai pada halaman siswa, tambah, rekap, users, dan export.
+   Dipakai pada halaman siswa, tambah, rekap, users, export, struktur, dan dokumen.
    ========================================================= */
 @media (max-width: 640px) {
   .halaman-tabbar {

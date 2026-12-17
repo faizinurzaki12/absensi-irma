@@ -2,6 +2,16 @@
 
 > Versi terbaru ditampilkan di atas; rilis awal 1.0.0 berada di bagian paling bawah.
 
+## Versi 1.11.0 - 17 Desember 2026
+- Fitur: halaman Struktur kini menyediakan aksi **Edit** dan **Hapus** pengurus, lengkap dengan tombol **Batal Edit**.
+- Fitur: empat jabatan Sekbid diganti menjadi Dakwah dan Pendidikan, Media, Seni, dan Koordinator.
+- Fitur: menambahkan halaman **Dokumen** untuk mengunggah, melihat daftar, mengganti nama, mengunduh, dan menghapus berkas yang dipakai bersama oleh seluruh akun petugas.
+- Fitur: menambahkan menu **Dokumen** pada navbar seluruh halaman petugas; di handphone menu ini masuk ke dropdown **Lainnya**.
+- Fitur: menambahkan kolom pencarian nama dan kelas pada halaman **Siswa**.
+- Perbaikan: tabel dokumen, kartu dokumen, dan kolom pencarian siswa ditata agar tidak offset serta nyaman dipakai di handphone.
+- Perbaikan: SQL untuk tabel dan bucket Storage dokumen disimpan di folder `sql/` dan sengaja tidak dicantumkan di README.
+- Perbaikan: menambahkan 9 pengujian otomatis sehingga total menjadi 71 pengujian.
+
 ## Versi 1.10.0 - 17 Desember 2026
 - Fitur: menambahkan halaman **Struktur Organisasi IRMA** dengan input wajib Ketua IRMA, Wakil Ketua IRMA, Sekretaris, Bendahara, dan empat Sekbid/kepengurusan bidang.
 - Fitur: struktur organisasi menampilkan tabel di laptop dan kartu di handphone, dengan jumlah jabatan terisi.
