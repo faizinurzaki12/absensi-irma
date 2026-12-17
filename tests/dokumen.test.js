@@ -676,7 +676,97 @@ test("halaman siswa memiliki kolom pencarian yang responsif", () => {
 test("halaman akun menampilkan total akun petugas", () => {
   const html = bacaFile("users.html");
   assert.equal(html.includes('id="total-akun"'), true);
-  assert.equal(html.includes('document.getElementById("total-akun").textContent = semuaProfil.length'), true);
+  assert.equal(html.includes('document.getElementById("total-akun").textContent = semuaAkunCache.length'), true);
+});
+
+test("halaman akun menampilkan daftar akun, sesi login, dan tombol tambah", () => {
+  const html = bacaFile("users.html");
+
+  [
+    'id="info-akun-aktif"',
+    'id="info-email"',
+    'id="avatar-akun"',
+    'id="total-akun"',
+    'id="tabel-akun"',
+    'id="tabel-akun-body"',
+    'id="kartu-akun"',
+    'id="tombol-tambah-akun"',
+    'id="modal-akun"',
+    'id="form-akun"',
+    'id="akun_id"',
+    'id="akun_email"',
+    'id="akun_password"',
+    'id="akun_nama"',
+    'src="assets/js/users-logic.js"',
+  ].forEach((bagian) => {
+    assert.equal(html.includes(bagian), true, "Akun tidak punya " + bagian);
+  });
+
+  [
+    "bukaTambahAkun(",
+    "bukaModalAkun(",
+    "simpanAkun(",
+    "hapusAkun(",
+    "renderDaftarAkun(",
+    "supabase.auth.signUp(",
+    "supabase.auth.setSession(",
+    'dbUpsert("tabel_users"',
+    'dbUpdate("tabel_users"',
+    'dbDelete("tabel_users"',
+  ].forEach((bagian) => {
+    assert.equal(html.includes(bagian), true, "Akun belum menyambung " + bagian);
+  });
+
+  const css = bacaFile("assets/css/style.css");
+  assert.equal(css.includes(".akun-tabel {"), true);
+  assert.equal(css.includes(".akun-aksi {"), true);
+  assert.equal(css.includes(".akun-avatar {"), true);
+});
+
+test("logika akun memvalidasi tambah dan edit serta menyiapkan tampilan", () => {
+  const Users = require("../assets/js/users-logic.js");
+
+  const tambahKosong = Users.validasiAkun({}, "tambah");
+  assert.equal(tambahKosong.valid, false);
+  assert.ok(tambahKosong.errors.email);
+  assert.ok(tambahKosong.errors.password);
+  assert.ok(tambahKosong.errors.nama_petugas);
+
+  const tambah = Users.validasiAkun({
+    email: "  Petugas@IRMA.id ",
+    password: "rahasia123",
+    nama_petugas: "  Umar  ",
+  }, "tambah");
+  assert.equal(tambah.valid, true);
+  assert.equal(tambah.data.email, "petugas@irma.id");
+  assert.equal(tambah.data.nama_petugas, "Umar");
+
+  const emailSalah = Users.validasiAkun({ email: "bukan-email", password: "rahasia123", nama_petugas: "Umar" }, "tambah");
+  assert.equal(emailSalah.valid, false);
+  assert.ok(emailSalah.errors.email);
+
+  const edit = Users.validasiAkun({ id: 5, nama_petugas: "Umar Bin" }, "edit");
+  assert.equal(edit.valid, true);
+  assert.equal(edit.data.id, "5");
+
+  const daftar = [
+    { id: "a", nama_petugas: "Zulfa", email: "zulfa@irma.id" },
+    { id: "b", nama_petugas: "Ahmad" },
+  ];
+  assert.equal(Users.namaTampil(daftar[1]), "Ahmad");
+  assert.equal(Users.emailTampil(daftar[1], { id: "b", email: "ahmad@irma.id" }), "ahmad@irma.id");
+  assert.equal(Users.emailTampil(daftar[1], null), "-");
+  assert.equal(Users.cariAkun(daftar, "b").nama_petugas, "Ahmad");
+  assert.equal(Users.cariAkun(daftar, ""), null);
+  assert.deepEqual(Users.urutkanAkun(daftar, "b").map((u) => u.id), ["b", "a"]);
+  assert.equal(Users.dataBersama(daftar) === daftar, false);
+  assert.deepEqual(Users.dataBersama(daftar), daftar);
+
+  const info = Users.infoAkunSaya(daftar, { id: "b", email: "ahmad@irma.id" });
+  assert.equal(info.nama, "Ahmad");
+  assert.equal(info.email, "ahmad@irma.id");
+  assert.equal(Users.inisial("Umar Bin"), "UB");
+  assert.equal(Users.inisial(""), "P");
 });
 
 test("README menjelaskan akses bersama dan tabel yang dipakai", () => {
@@ -699,7 +789,7 @@ test("README menjelaskan proyek beserta bagian yang diminta", () => {
     assert.equal(readme.includes(bagian), true, "README tidak punya bagian " + bagian);
   });
 
-  ["tabel_siswa", "tabel_absensi", "tabel_kegiatan", "tabel_users", "Tab bar", "Google Dokumen", "Excel"].forEach((kata) => {
+  ["tabel_siswa", "tabel_absensi", "tabel_kegiatan", "tabel_users", "Tambah Akun", "Tab bar", "Google Dokumen", "Excel"].forEach((kata) => {
     assert.equal(readme.includes(kata), true, "README tidak menyebut " + kata);
   });
 });
@@ -713,6 +803,8 @@ test("file baru tidak memakai emoji atau ikon", () => {
     "kegiatan.html",
     "export.html",
     "assets/js/dokumen-logic.js",
+    "assets/js/users-logic.js",
+    "users.html",
   ];
   const polaEmoji = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
 

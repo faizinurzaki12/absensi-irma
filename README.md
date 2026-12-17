@@ -59,7 +59,11 @@ Tampilannya dioptimalkan untuk handphone. Pada layar sempit, navigasi berubah me
 ### Struktur organisasi dan akses bersama
 - Halaman **Struktur** berisi input jabatan wajib: Ketua IRMA, Wakil Ketua IRMA, Sekretaris, Bendahara, Dakwah dan Pendidikan, Media, Seni, dan Koordinator. Pengurus bisa diedit atau dihapus.
 - Data struktur, siswa, absensi, dan kegiatan bersifat bersama: akun petugas mana pun yang login melihat data yang sama, bukan mulai dari nol.
-- Halaman **Akun** menampilkan total akun petugas yang terdaftar.
+- Halaman **Akun** menampilkan akun yang sedang dipakai lengkap dengan nama, email login, dan keterangan sesi yang tersimpan di perangkat.
+- Daftar akun petugas tersaji sebagai tabel di laptop dan kartu di handphone; setiap baris/kartu punya tombol **Edit** dan **Hapus**.
+- Tombol **Tambah Akun** menambah login baru lewat Supabase Auth dan menyimpan nama serta emailnya sebagai profil.
+- Menghapus akun menghapus profil dari daftar aplikasi; akun login di Supabase Auth tetap ada dan harus dinonaktifkan dari Dashboard bila memang tidak dipakai.
+
 ### Dokumen
 - Halaman **Dokumen** cukup mengunggah berkas; nama dokumen diambil dari nama berkas tersebut.
 - Daftar dokumen bersifat bersama untuk seluruh akun petugas, bisa dicari, berkasnya bisa diedit langsung lewat aksi **Edit**, diunduh kembali, dan dihapus.

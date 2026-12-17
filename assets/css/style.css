@@ -1105,6 +1105,70 @@ input[type="file"]:focus {
 }
 
 /* =========================================================
+   DAFTAR AKUN PETUGAS
+   Tabel dipakai di laptop; di handphone daftar tampil sebagai
+   kartu agar tombol Edit/Hapus tetap mudah disentuh.
+   ========================================================= */
+.akun-tabel {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.akun-tabel th,
+.akun-tabel td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--warna-garis);
+  vertical-align: middle;
+}
+
+.akun-nama {
+  overflow-wrap: anywhere;
+}
+
+.akun-aksi {
+  white-space: nowrap;
+}
+
+.akun-sesi {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.akun-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  background: var(--hijau-utama);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 640px) {
+  .akun-tabel th,
+  .akun-tabel td {
+    padding: 6px 4px;
+    font-size: 11px;
+  }
+
+  .akun-aksi button {
+    font-size: 11px;
+    padding: 4px 6px;
+  }
+
+  .akun-avatar {
+    width: 38px;
+    height: 38px;
+    font-size: 13px;
+  }
+}
+
+/* =========================================================
    DAFTAR DOKUMEN
    Tabel tetap ringkas di handphone; nama panjang dibungkus
    dan tombol aksi tidak keluar dari layar.

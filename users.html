@@ -11,7 +11,7 @@
   <body class="bg-gray-50 min-h-screen halaman-tabbar">
     <header class="bg-emerald-600 text-white shadow-md">
       <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between flex-wrap gap-2">
-        <div class="flex items-center gap-2 font-bold text-lg">🕌 Absensi IRMA</div>
+        <div class="flex items-center gap-2 font-bold text-lg">Absensi IRMA</div>
         <nav class="flex items-center gap-1 text-sm nav-scroll min-w-0 whitespace-nowrap pb-1">
           <a href="/dashboard" class="px-3 py-1.5 rounded-lg hover:bg-emerald-700 transisi">Dashboard</a>
           <a href="/users" class="px-3 py-1.5 rounded-lg bg-emerald-700 font-semibold">Akun</a>
@@ -27,16 +27,30 @@
       </div>
     </header>
 
-    <main class="max-w-2xl mx-auto px-4 py-8">
+    <main class="max-w-5xl mx-auto px-4 py-8">
       <div class="flex items-center justify-between mb-1 flex-wrap gap-2">
-        <h1 class="text-2xl font-bold text-gray-800">Profil Petugas</h1>
-        <span id="status-jaringan" class="text-sm font-semibold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">🌐 Online</span>
+        <h1 class="text-2xl font-bold text-gray-800">Akun Petugas</h1>
+        <span id="status-jaringan" class="text-sm font-semibold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">Online</span>
       </div>
       <p class="text-sm text-gray-500 mb-4">
-        Akun login (email/password) baru hanya bisa dibuat oleh admin lewat menu
-        <span class="font-semibold">Authentication</span> di Supabase Dashboard — ini demi keamanan, karena membuat akun butuh kunci rahasia (service role) yang tidak boleh berada di kode frontend. Di halaman ini, kamu cukup mengatur nama
-        tampilan profilmu sendiri.
+        Kelola daftar akun petugas. Akun yang sedang dipakai ditampilkan di bawah, lengkap dengan email login dan nama tampilannya.
       </p>
+
+      <!-- INFORMASI SESI LOGIN -->
+      <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3 mb-4">
+        <p class="text-xs font-semibold uppercase tracking-wide text-emerald-700 mb-2">Sedang login sebagai</p>
+        <div class="akun-sesi">
+          <div id="avatar-akun" class="akun-avatar">P</div>
+          <div class="min-w-0">
+            <p id="info-akun-aktif" class="font-bold text-gray-800 break-words">memuat...</p>
+            <p class="text-sm text-gray-600">Email login: <span id="info-email" class="font-semibold break-all">memuat...</span></p>
+          </div>
+          <span class="text-xs text-emerald-800 bg-white border border-emerald-200 rounded-full px-2.5 py-1">Akun saya</span>
+        </div>
+        <p class="text-xs text-emerald-800 mt-2">
+          Sesi login disimpan di perangkat ini oleh Supabase Auth. Pilih <strong>Logout</strong> untuk keluar atau berpindah akun.
+        </p>
+      </div>
 
       <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3 mb-4 flex items-center justify-between flex-wrap gap-2">
         <span class="text-sm font-semibold text-emerald-800">Total Akun Petugas</span>
@@ -45,27 +59,88 @@
 
       <div id="antrean-info" class="hidden mb-4 bg-amber-50 text-amber-700 text-sm px-4 py-2 rounded-lg border border-amber-200"></div>
 
-      <div class="bg-white rounded-2xl shadow p-6 border border-gray-100">
-        <p class="text-sm text-gray-500 mb-1">Email Login</p>
-        <p id="info-email" class="font-semibold text-gray-800 mb-4">memuat...</p>
-
+      <!-- PROFIL SENDIRI -->
+      <div class="bg-white rounded-2xl shadow p-6 border border-gray-100 mb-6">
+        <h2 class="font-semibold text-gray-800 mb-3">Profil Saya</h2>
+        <p class="text-sm text-gray-500 mb-4">
+          Email login diatur lewat pendaftaran akun. Di halaman ini kamu cukup mengatur nama tampilan profilmu sendiri.
+        </p>
         <form id="form-profil" class="space-y-4">
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Nama Petugas</label>
+            <label for="nama_petugas" class="block text-sm font-medium text-gray-700 mb-1">Nama Petugas</label>
             <input type="text" id="nama_petugas" required class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600 transisi" placeholder="Nama lengkap petugas" />
           </div>
           <p id="pesan-status" class="text-sm hidden"></p>
           <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2 rounded-lg transisi">Simpan Profil</button>
         </form>
       </div>
+
+      <!-- DAFTAR AKUN -->
+      <div class="bg-white rounded-2xl shadow border border-gray-100 overflow-hidden">
+        <div class="p-4 border-b border-gray-100 flex items-center justify-between flex-wrap gap-2">
+          <h2 class="font-semibold text-gray-800">Daftar Akun Petugas</h2>
+          <button type="button" id="tombol-tambah-akun" onclick="bukaTambahAkun()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2 rounded-lg transisi">Tambah Akun</button>
+        </div>
+        <p id="pesan-akun" class="text-sm hidden px-4"></p>
+
+        <div class="hidden sm:block overflow-x-auto">
+          <table class="w-full text-sm akun-tabel" id="tabel-akun">
+            <thead class="bg-emerald-50 text-emerald-800">
+              <tr>
+                <th class="text-left px-4 py-3 font-semibold">Nama Petugas</th>
+                <th class="text-left px-4 py-3 font-semibold">Email Login</th>
+                <th class="text-left px-4 py-3 font-semibold">Status</th>
+                <th class="text-right px-4 py-3 font-semibold">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tabel-akun-body" class="divide-y divide-gray-100">
+              <tr><td colspan="4" class="text-center py-6 text-gray-400">Memuat akun...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="kartu-akun" class="block sm:hidden space-y-3 p-4">
+          <p class="text-center py-6 text-gray-400">Memuat akun...</p>
+        </div>
+      </div>
     </main>
+
+    <!-- MODAL TAMBAH / EDIT AKUN -->
+    <div id="modal-akun" class="hidden fixed inset-0 bg-black/40 flex items-center justify-center px-4 z-50">
+      <div class="bg-white rounded-2xl shadow-xl p-6 w-full max-w-sm">
+        <h2 id="judul-modal-akun" class="font-semibold text-gray-800 mb-4">Tambah Akun</h2>
+        <form id="form-akun" class="space-y-3">
+          <input type="hidden" id="akun_id" />
+          <div id="grup-email">
+            <label for="akun_email" class="block text-sm font-medium text-gray-700 mb-1">Email Login</label>
+            <input type="email" id="akun_email" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600" placeholder="petugas@irma.id" required />
+          </div>
+          <div id="grup-password">
+            <label for="akun_password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+            <input type="password" id="akun_password" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600" placeholder="Minimal 6 karakter" required />
+            <p id="petunjuk-password" class="text-xs text-gray-500 mt-1">Password minimal 6 karakter.</p>
+          </div>
+          <div>
+            <label for="akun_nama" class="block text-sm font-medium text-gray-700 mb-1">Nama Petugas</label>
+            <input type="text" id="akun_nama" maxlength="100" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600" placeholder="Nama lengkap petugas" required />
+          </div>
+          <p id="pesan-modal-akun" class="text-sm hidden"></p>
+          <div class="flex gap-2 pt-2">
+            <button type="submit" id="tombol-simpan-akun" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 rounded-lg transisi">Simpan Akun</button>
+            <button type="button" onclick="tutupModalAkun()" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-2 rounded-lg transisi">Batal</button>
+          </div>
+        </form>
+      </div>
+    </div>
 
     <script src="assets/js/navbar.js"></script>
     <script src="assets/js/supabase-client.js"></script>
     <script src="assets/js/offline-store.js"></script>
     <script src="assets/js/app.js"></script>
+    <script src="assets/js/users-logic.js"></script>
     <script>
       let sesiUser = null;
+      let semuaAkunCache = [];
 
       async function init() {
         const session = await requireAuth();
@@ -74,44 +149,235 @@
         initNetworkStatus("status-jaringan");
         perbaruiInfoAntrean();
 
-        document.getElementById("info-email").textContent = sesiUser.email;
-
-        const semuaProfil = await dbSelect("tabel_users");
-        document.getElementById("total-akun").textContent = semuaProfil.length;
-        const profilSaya = semuaProfil.find((u) => String(u.id) === String(sesiUser.id));
-        if (profilSaya) {
-          document.getElementById("nama_petugas").value = profilSaya.nama_petugas || "";
-        }
+        document.getElementById("form-profil").addEventListener("submit", simpanProfil);
+        document.getElementById("form-akun").addEventListener("submit", simpanAkun);
+        await muatDaftarAkun();
       }
 
-      function perbaruiInfoAntrean() {
-        const info = document.getElementById("antrean-info");
-        const jumlah = jumlahAntreanOffline();
-        if (jumlah > 0) {
-          info.textContent = `⚠️ ${jumlah} perubahan menunggu disinkronkan saat online.`;
-          info.classList.remove("hidden");
-        } else {
-          info.classList.add("hidden");
-        }
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
       }
 
-      document.getElementById("form-profil").addEventListener("submit", async (e) => {
+      function tampilPesan(id, teks, sukses) {
+        const pesan = document.getElementById(id);
+        pesan.classList.remove("hidden");
+        pesan.textContent = teks;
+        pesan.className = "text-sm " + (sukses ? "text-emerald-700" : "text-red-600") + (id === "pesan-akun" ? " px-4" : "");
+      }
+
+      async function muatDaftarAkun() {
+        semuaAkunCache = UsersLogic.dataBersama(await dbSelect("tabel_users"));
+        const info = UsersLogic.infoAkunSaya(semuaAkunCache, sesiUser);
+
+        document.getElementById("info-akun-aktif").textContent = info.nama;
+        document.getElementById("info-email").textContent = info.email;
+        document.getElementById("avatar-akun").textContent = UsersLogic.inisial(info.nama);
+        document.getElementById("total-akun").textContent = semuaAkunCache.length;
+
+        const profilSaya = UsersLogic.cariAkun(semuaAkunCache, sesiUser.id);
+        if (profilSaya) document.getElementById("nama_petugas").value = profilSaya.nama_petugas || "";
+
+        renderDaftarAkun();
+      }
+
+      function renderDaftarAkun() {
+        const data = UsersLogic.urutkanAkun(semuaAkunCache, sesiUser.id);
+        const tbody = document.getElementById("tabel-akun-body");
+        const kartu = document.getElementById("kartu-akun");
+
+        if (data.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" class="text-center py-6 text-gray-400">Belum ada akun petugas.</td></tr>';
+          kartu.innerHTML = '<p class="text-center py-6 text-gray-400">Belum ada akun petugas.</p>';
+          return;
+        }
+
+        tbody.innerHTML = data
+          .map((akun) => {
+            const nama = UsersLogic.namaTampil(akun);
+            const email = UsersLogic.emailTampil(akun, sesiUser);
+            const saya = String(akun.id) === String(sesiUser.id);
+            return `
+        <tr>
+          <td class="px-4 py-3 akun-nama font-semibold text-gray-800">${escapeHtml(nama)}${saya ? ' <span class="text-xs text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Akun saya</span>' : ""}</td>
+          <td class="px-4 py-3 break-all">${escapeHtml(email)}</td>
+          <td class="px-4 py-3">${saya ? "Sedang login" : "Petugas"}</td>
+          <td class="px-4 py-3 text-right whitespace-nowrap space-x-2 akun-aksi">
+            <button type="button" onclick="bukaModalAkun('${escapeHtml(akun.id)}')" class="text-emerald-700 font-semibold hover:underline">Edit</button>
+            <button type="button" onclick="hapusAkun('${escapeHtml(akun.id)}')" class="text-red-600 font-semibold hover:underline">Hapus</button>
+          </td>
+        </tr>`;
+          })
+          .join("");
+
+        kartu.innerHTML = data
+          .map((akun) => {
+            const nama = UsersLogic.namaTampil(akun);
+            const email = UsersLogic.emailTampil(akun, sesiUser);
+            const saya = String(akun.id) === String(sesiUser.id);
+            return `
+        <div class="bg-gray-50 border border-gray-200 p-3 rounded-xl space-y-2">
+          <div>
+            <p class="font-bold text-gray-800 text-sm break-words">${escapeHtml(nama)}${saya ? ' <span class="text-xs text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Akun saya</span>' : ""}</p>
+            <p class="text-xs text-gray-500 break-all">${escapeHtml(email)}</p>
+            <p class="text-xs text-gray-500">${saya ? "Sedang login" : "Petugas"}</p>
+          </div>
+          <div class="flex gap-2 text-xs font-semibold">
+            <button type="button" onclick="bukaModalAkun('${escapeHtml(akun.id)}')" class="flex-1 text-emerald-700 bg-emerald-50 px-2.5 py-1.5 rounded-md border border-emerald-200">Edit</button>
+            <button type="button" onclick="hapusAkun('${escapeHtml(akun.id)}')" class="flex-1 text-red-600 bg-red-50 px-2.5 py-1.5 rounded-md border border-red-200">Hapus</button>
+          </div>
+        </div>`;
+          })
+          .join("");
+      }
+
+      async function simpanProfil(e) {
         e.preventDefault();
         const nama = document.getElementById("nama_petugas").value.trim();
         const pesan = document.getElementById("pesan-status");
 
-        await dbUpsert("tabel_users", sesiUser.id, { nama_petugas: nama });
+        await dbUpsert("tabel_users", sesiUser.id, { nama_petugas: nama, email: sesiUser.email });
 
         pesan.classList.remove("hidden");
         if (navigator.onLine) {
           pesan.textContent = "Profil berhasil disimpan.";
           pesan.className = "text-sm text-emerald-700";
         } else {
-          pesan.textContent = "📴 Offline: profil disimpan di perangkat, akan tersinkron saat online.";
+          pesan.textContent = "Offline: profil disimpan di perangkat, akan tersinkron saat online.";
           pesan.className = "text-sm text-amber-600";
         }
         perbaruiInfoAntrean();
-      });
+        await muatDaftarAkun();
+      }
+
+      function kosongkanModalAkun() {
+        document.getElementById("form-akun").reset();
+        document.getElementById("akun_id").value = "";
+        document.getElementById("akun_email").readOnly = false;
+        document.getElementById("akun_email").required = true;
+        document.getElementById("grup-password").classList.remove("hidden");
+        document.getElementById("akun_password").required = true;
+        document.getElementById("pesan-modal-akun").classList.add("hidden");
+      }
+
+      function bukaTambahAkun() {
+        kosongkanModalAkun();
+        document.getElementById("judul-modal-akun").textContent = "Tambah Akun";
+        document.getElementById("tombol-simpan-akun").textContent = "Tambah Akun";
+        document.getElementById("modal-akun").classList.remove("hidden");
+        document.getElementById("akun_email").focus();
+      }
+
+      async function bukaModalAkun(id) {
+        const akun = UsersLogic.cariAkun(semuaAkunCache, id);
+        if (!akun) return;
+
+        kosongkanModalAkun();
+        document.getElementById("akun_id").value = akun.id;
+        const email = UsersLogic.emailTampil(akun, sesiUser);
+        document.getElementById("akun_email").value = email === "-" ? "" : email;
+        document.getElementById("akun_email").readOnly = true;
+        document.getElementById("akun_email").required = false;
+        document.getElementById("grup-password").classList.add("hidden");
+        document.getElementById("akun_password").required = false;
+        document.getElementById("akun_nama").value = UsersLogic.namaTampil(akun);
+        document.getElementById("judul-modal-akun").textContent = "Edit Akun";
+        document.getElementById("tombol-simpan-akun").textContent = "Simpan Perubahan";
+        document.getElementById("modal-akun").classList.remove("hidden");
+        document.getElementById("akun_nama").focus();
+      }
+
+      function tutupModalAkun() {
+        document.getElementById("modal-akun").classList.add("hidden");
+      }
+
+      async function simpanAkun(e) {
+        e.preventDefault();
+        const id = document.getElementById("akun_id").value;
+        const mode = id ? "edit" : "tambah";
+        const hasil = UsersLogic.validasiAkun({
+          id: id,
+          email: document.getElementById("akun_email").value,
+          password: document.getElementById("akun_password").value,
+          nama_petugas: document.getElementById("akun_nama").value,
+        }, mode);
+
+        if (!hasil.valid) {
+          tampilPesan("pesan-modal-akun", Object.values(hasil.errors)[0], false);
+          return;
+        }
+
+        if (mode === "edit") {
+          await dbUpdate("tabel_users", id, { nama_petugas: hasil.data.nama_petugas });
+          tutupModalAkun();
+          tampilPesan("pesan-akun", "Nama petugas berhasil diperbarui.", true);
+          perbaruiInfoAntrean();
+          await muatDaftarAkun();
+          return;
+        }
+
+        if (!navigator.onLine) {
+          tampilPesan("pesan-modal-akun", "Menambah akun memerlukan koneksi internet.", false);
+          return;
+        }
+
+        try {
+          const { data: sesiSaatIni } = await supabase.auth.getSession();
+          const { data, error } = await supabase.auth.signUp({
+            email: hasil.data.email,
+            password: hasil.data.password,
+            options: { data: { nama_petugas: hasil.data.nama_petugas } },
+          });
+          if (error) throw error;
+          if (!data || !data.user) throw new Error("Akun baru belum dibuat. Coba lagi.");
+
+          // Kalau pendaftaran langsung membuat sesi baru, kembalikan sesi petugas yang sedang login.
+          if (data.session && sesiSaatIni && sesiSaatIni.session) {
+            await supabase.auth.setSession({
+              access_token: sesiSaatIni.session.access_token,
+              refresh_token: sesiSaatIni.session.refresh_token,
+            });
+          }
+
+          await dbUpsert("tabel_users", data.user.id, {
+            nama_petugas: hasil.data.nama_petugas,
+            email: hasil.data.email,
+          });
+
+          tutupModalAkun();
+          tampilPesan("pesan-akun", "Akun berhasil ditambahkan.", true);
+          perbaruiInfoAntrean();
+          await muatDaftarAkun();
+        } catch (err) {
+          tampilPesan("pesan-modal-akun", "Gagal menambah akun: " + (err.message || err), false);
+        }
+      }
+
+      async function hapusAkun(id) {
+        const akun = UsersLogic.cariAkun(semuaAkunCache, id);
+        if (!akun) return;
+
+        if (String(id) === String(sesiUser.id)) {
+          tampilPesan("pesan-akun", "Akun yang sedang login tidak bisa dihapus.", false);
+          return;
+        }
+        if (!confirm('Hapus akun "' + UsersLogic.namaTampil(akun) + '" dari daftar petugas?')) return;
+
+        await dbDelete("tabel_users", id);
+        tampilPesan("pesan-akun", "Akun dihapus dari daftar petugas. Akun login di Supabase Auth tetap ada dan bisa dinonaktifkan dari Dashboard.", true);
+        perbaruiInfoAntrean();
+        await muatDaftarAkun();
+      }
+
+      function perbaruiInfoAntrean() {
+        const info = document.getElementById("antrean-info");
+        const jumlah = jumlahAntreanOffline();
+        if (jumlah > 0) {
+          info.textContent = jumlah + " perubahan menunggu disinkronkan saat online.";
+          info.classList.remove("hidden");
+        } else {
+          info.classList.add("hidden");
+        }
+      }
 
       init();
     </script>

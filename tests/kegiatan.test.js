@@ -385,6 +385,8 @@ test("file baru tidak memakai emoji atau ikon", () => {
     "kegiatan.html",
     "assets/js/kegiatan-logic.js",
     "assets/js/kegiatan-page.js",
+    "assets/js/users-logic.js",
+    "users.html",
     "assets/css/style.css",
   ];
   const polaEmoji = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;

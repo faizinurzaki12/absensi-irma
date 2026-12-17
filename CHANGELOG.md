@@ -2,6 +2,13 @@
 
 > Versi terbaru ditampilkan di atas; rilis awal 1.0.0 berada di bagian paling bawah.
 
+## Versi 1.14.0 - 17 Desember 2026
+- Fitur: halaman **Akun** kini menampilkan daftar akun petugas sebagai tabel di laptop dan kartu di handphone, lengkap dengan tombol **Edit** dan **Hapus**.
+- Fitur: ditambahkan tombol **Tambah Akun** untuk membuat login baru lewat Supabase Auth sekaligus menyimpan nama dan email petugas.
+- Fitur: panel sesi login menampilkan nama, email login, dan keterangan akun yang sedang dipakai beserta avatar inisialnya.
+- Perbaikan: akun yang sedang login tidak bisa dihapus dari daftar; penghapusan hanya menghapus profil di aplikasi dan dijelaskan di halaman serta README.
+- Perbaikan: menambahkan 2 pengujian otomatis sehingga total menjadi 77 pengujian.
+
 ## Versi 1.13.0 - 17 Desember 2026
 - Perbaikan: form unggah dokumen kini menumpuk input berkas di atas tombol **Unggah Dokumen** pada semua ukuran layar.
 - Perbaikan: input file diberi gaya khusus—border putus-putus hijau, latar lembut, tombol pemilih berkas yang seragam, serta ukuran lebih ringkas di handphone.
