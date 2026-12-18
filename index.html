@@ -54,7 +54,7 @@
         btn.disabled = true;
         btn.textContent = "";
         btn.classList.add("spinner-enabled");
-        btn.innerHTML = '<span class="spinner"></span> Sedang login...';
+        btn.innerHTML = '<span class="spinner"></span> Tunggu Bentar....';
 
         const { error } = await supabase.auth.signInWithPassword({ email, password });
 
