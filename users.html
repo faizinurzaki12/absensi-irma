@@ -397,11 +397,15 @@
           });
           if (error) {
             const pesan = String(error.message || "");
-            if (pesan.toLowerCase().includes("signups not allowed")) {
+            const lower = pesan.toLowerCase();
+            if (lower.includes("signups not allowed")) {
               throw new Error("Pendaftaran akun baru ditolak Supabase (Signups not allowed). Aktifkan \"Allow new users to sign up\" di Dashboard Supabase > Authentication > Providers > Email, lalu klik Save. Pastikan Anda mengubah proyek yang sama dengan aplikasi ini.");
             }
-            if (pesan.toLowerCase().includes("already registered") || pesan.toLowerCase().includes("already been registered")) {
+            if (lower.includes("already registered") || lower.includes("already been registered")) {
               throw new Error("Email ini sudah terdaftar. Gunakan email lain.");
+            }
+            if (lower.includes("rate limit") || lower.includes("too many requests") || error.status === 429) {
+              throw new Error("Batas kirim email Supabase tercapai (rate limit). Tunggu beberapa menit lalu coba lagi. Untuk akun internal, Anda juga bisa menonaktifkan konfirmasi email di Dashboard Supabase > Authentication > Providers > Email (matikan Confirm email) atau membuat akun lewat Dashboard Supabase > Authentication > Users > Add user.");
             }
             throw error;
           }

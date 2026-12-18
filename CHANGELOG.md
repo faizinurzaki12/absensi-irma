@@ -2,6 +2,9 @@
 
 > Versi terbaru ditampilkan di atas; rilis awal 1.0.0 berada di bagian paling bawah.
 
+## Versi 1.25.0 - 18 Desember 2026
+- Perbaikan: error tambah akun `email rate limit exceeded` / `429 Too Many Requests` sekarang ditangani dengan pesan yang jelas. Pesan menjelaskan bahwa batas kirim email Supabase tercapai dan memberi solusi: tunggu beberapa menit, matikan konfirmasi email untuk akun internal (Authentication > Providers > Email > Confirm email), atau buat akun lewat Dashboard Supabase > Authentication > Users > Add user.
+
 ## Versi 1.24.0 - 18 Desember 2026
 - Perbaikan: tambah akun sekarang memakai klien Supabase sementara (`persistSession: false`) sehingga proses `signUp` tidak menimpa/merusak sesi admin yang sedang login. Ini memperbaiki masalah admin tiba-tiba tertendang ke halaman login setelah menambah akun lalu refresh.
 - Perbaikan: pesan error `Signups not allowed` dibuat lebih jelas agar admin memastikan opsi **Allow new users to sign up** sudah diaktifkan dan disimpan pada proyek Supabase yang sama dengan aplikasi.
