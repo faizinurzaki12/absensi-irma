@@ -44,8 +44,8 @@
         <form id="form-dokumen" class="flex flex-col gap-3">
           <div>
             <label for="file-dokumen" class="block text-sm font-medium text-gray-700 mb-1">Berkas Dokumen</label>
-            <input type="file" id="file-dokumen" class="w-full" required />
-            <p class="text-xs text-gray-500 mt-1">Nama dokumen diambil dari nama berkas.</p>
+            <input type="file" id="file-dokumen" class="w-full" multiple required />
+            <p class="text-xs text-gray-500 mt-1">Nama dokumen diambil dari nama berkas. Bisa pilih banyak file sekaligus.</p>
           </div>
           <button type="submit" id="tombol-unggah" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2 rounded-lg transisi spinner-enabled">
             <span class="spinner"></span> Unggah Dokumen
@@ -144,22 +144,28 @@
       async function unggahDokumen(e) {
         e.preventDefault();
         const btn = document.getElementById("tombol-unggah");
+        const files = document.getElementById("file-dokumen").files;
+        const jumlahFile = files.length;
         btn.disabled = true;
         btn.textContent = "";
         btn.classList.add("spinner-enabled");
-        btn.innerHTML = '<span class="spinner"></span> Sedang unggah...';
+        btn.innerHTML = '<span class="spinner"></span> Sedang unggah ' + jumlahFile + ' file';
 
-        const berkas = document.getElementById("file-dokumen").files[0];
-        const hasil = DokumenLogic.validasiDokumen({ file: berkas });
-
-        if (!hasil.valid) {
-          tampilPesan(Object.values(hasil.errors)[0], false);
-          btn.disabled = false;
-          btn.textContent = "Unggah Dokumen";
-          btn.classList.remove("spinner-enabled");
-          btn.innerHTML = "Unggah Dokumen";
-          return;
+        // Validasi setiap file
+        const daftarHasil = [];
+        for (const berkas of files) {
+          const hasil = DokumenLogic.validasiDokumen({ file: berkas });
+          if (!hasil.valid) {
+            tampilPesan(Object.values(hasil.errors)[0], false);
+            btn.disabled = false;
+            btn.textContent = "Unggah Dokumen";
+            btn.classList.remove("spinner-enabled");
+            btn.innerHTML = "Unggah Dokumen";
+            return;
+          }
+          daftarHasil.push(hasil.data);
         }
+
         if (!navigator.onLine) {
           tampilPesan("Unggah dokumen memerlukan koneksi internet.", false);
           btn.disabled = false;
@@ -173,35 +179,36 @@
           const { data, error: sesiError } = await supabase.auth.getSession();
           if (sesiError || !data.session) throw new Error("Sesi login tidak ditemukan.");
 
-          const path = DokumenLogic.susunPath(data.session.user.id, hasil.data.file.name, Date.now());
-          const { error: uploadError } = await supabase.storage
-            .from(NAMA_BUCKET)
-            .upload(path, hasil.data.file, { contentType: hasil.data.file.type, upsert: false });
-          if (uploadError) throw uploadError;
+          // Unggah setiap file sekaligus
+          for (const data of daftarHasil) {
+            const path = DokumenLogic.susunPath(data.session.user.id, data.file.name, Date.now());
+            const { error: uploadError } = await supabase.storage
+              .from(NAMA_BUCKET)
+              .upload(path, data.file, { contentType: data.file.type, upsert: false });
+            if (uploadError) throw uploadError;
 
-          const { data: url } = supabase.storage.from(NAMA_BUCKET).getPublicUrl(path);
-          await dbInsert("tabel_dokumen", {
-            nama_dokumen: hasil.data.nama_dokumen,
-            nama_file: hasil.data.file.name,
-            path_storage: path,
-            ukuran: hasil.data.file.size,
-            tipe_mime: hasil.data.file.type,
-            uploaded_by: data.session.user.id,
-            public_url: url.publicUrl,
-          });
+            const { data: url } = supabase.storage.from(NAMA_BUCKET).getPublicUrl(path);
+            await dbInsert("tabel_dokumen", {
+              nama_dokumen: data.nama_dokumen,
+              nama_file: data.file.name,
+              path_storage: path,
+              ukuran: data.file.size,
+              tipe_mime: data.file.type,
+              uploaded_by: data.session.user.id,
+              public_url: url.publicUrl,
+            });
+          }
 
-          document.getElementById("form-dokumen").reset();
+          // Set text "sudah tersimpan" setelah selesai
           btn.disabled = false;
-          btn.textContent = "Unggah Dokumen";
           btn.classList.remove("spinner-enabled");
-          btn.innerHTML = "Unggah Dokumen";
-          tampilPesan("Dokumen berhasil diunggah.", true);
+          btn.innerHTML = '<span class="spinner"></span> Sudah Tersimpan';
+          tampilPesan("Berhasil mengunggah " + jumlahFile + " dokumen.", true);
           perbaruiInfoAntrean();
           await muatDaftarDokumen();
         } catch (err) {
           tampilPesan("Gagal mengunggah dokumen: " + (err.message || err), false);
           btn.disabled = false;
-          btn.textContent = "Unggah Dokumen";
           btn.classList.remove("spinner-enabled");
           btn.innerHTML = "Unggah Dokumen";
         }

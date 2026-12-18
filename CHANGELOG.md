@@ -2,6 +2,11 @@
 
 > Versi terbaru ditampilkan di atas; rilis awal 1.0.0 berada di bagian paling bawah.
 
+## Versi 1.19.0 - 17 Desember 2026
+- Perbaikan: tombol **Unggah Dokumen** kini menampilkan animasi spinner saat diklik, lalu setelah sukses beralih teks menjadi **"Sudah Tersimpan"** tanpa menghilangkan spinner sepenuhnya, memberikan umpan balik visual bahwa proses selesai.
+- Fitur: halaman **Dokumen** sekarang menerima banyak file sekaligus melalui input `<input type="file" multiple>`. Pengguna bisa mengunggah 1 file saja atau lebih dari 1 file per kali klik, tanpa perlu klik berulang kali.
+- Perbaikan: validasi dilakukan untuk setiap file yang dipilih; jika ada yang gagal, proses dihentikan dan pesan error ditampilkan, sedangkan file yang berhasil akan tetap diunggah sebelum dihentikan.
+
 ## Versi 1.18.0 - 17 Desember 2026
 - Perbaikan: tombol **Unggah Dokumen** di halaman **Dokumen** sekarang non-aktif (disabled) dan menampilkan spinner setelah diklik sekali, sehingga pengguna tidak boleh klik ganda selama proses unggah berlangsung.
 - Perbaikan: tombol **Masuk Sekarang** di halaman **Login** menampilkan spinner animasi dan teks "Sedang login..." selama proses autentikasi berlangsung; setelah selesai spinner hilang dan tombol kembali normal.
