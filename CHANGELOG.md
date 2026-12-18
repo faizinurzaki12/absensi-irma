@@ -2,6 +2,11 @@
 
 > Versi terbaru ditampilkan di atas; rilis awal 1.0.0 berada di bagian paling bawah.
 
+## Versi 1.21.0 - 18 Desember 2026
+- Perbaikan: tombol **Unggah Dokumen** sekarang diam saat halaman dibuka (tidak lagi menampilkan spinner sebelum diklik). Spinner hanya muncul setelah tombol diklik, tombol menjadi non-aktif selama proses, lalu menampilkan status **"Sudah Tersimpan"** saat unggah selesai.
+- Perbaikan: error `Cannot read properties of undefined (reading 'user')` pada unggah dokumen diperbaiki dengan menghindari bentrok nama variabel sesi (`data`) dengan data file di dalam loop, serta memvalidasi `session.user` sebelum dipakai.
+- Perbaikan: alur edit/ganti berkas dokumen juga memakai validasi sesi yang sama agar lebih aman.
+
 ## Versi 1.20.0 - 18 Desember 2026
 - Perbaikan: error "Cannot read properties of undefined (reading 'user')" pada unggah dokumen sudah diperbaiki dengan menambahkan validasi `data.session.user` sebelum mengakses `.id`.
 - Perbaikan: tampilan tombol unggah sekarang lebih stabil: diam dulu kalau belum diklik, berubah menjadi disabled setelah diklik, lalu menampilkan spinner "Sudah Tersimpan" setelah unggah sukses.

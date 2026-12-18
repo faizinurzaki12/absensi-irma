@@ -47,9 +47,7 @@
             <input type="file" id="file-dokumen" class="w-full" multiple required />
             <p class="text-xs text-gray-500 mt-1">Nama dokumen diambil dari nama berkas. Bisa pilih banyak file sekaligus.</p>
           </div>
-          <button type="submit" id="tombol-unggah" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2 rounded-lg transisi spinner-enabled">
-            <span class="spinner"></span> Unggah Dokumen
-          </button>
+          <button type="submit" id="tombol-unggah" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2 rounded-lg transisi">Unggah Dokumen</button>
         </form>
       </div>
 
@@ -149,7 +147,7 @@
         btn.disabled = true;
         btn.textContent = "";
         btn.classList.add("spinner-enabled");
-        btn.innerHTML = '<span class="spinner"></span> Sedang unggah ' + jumlahFile + ' file';
+        btn.innerHTML = '<span class="spinner"></span> Sedang unggah...';
 
         // Validasi setiap file
         const daftarHasil = [];
@@ -176,36 +174,40 @@
         }
 
         try {
-          const { data, error: sesiError } = await supabase.auth.getSession();
-          if (sesiError || !data.session || !data.session.user) throw new Error("Sesi login tidak valid.");
+          const { data: sesiData, error: sesiError } = await supabase.auth.getSession();
+          const user = sesiData && sesiData.session ? sesiData.session.user : null;
+          if (sesiError || !user) throw new Error("Sesi login tidak valid.");
 
           // Unggah setiap file sekaligus
-          for (const data of daftarHasil) {
-            const path = DokumenLogic.susunPath(data.session.user.id, data.file.name, Date.now());
+          for (const item of daftarHasil) {
+            const path = DokumenLogic.susunPath(user.id, item.file.name, Date.now());
             const { error: uploadError } = await supabase.storage
               .from(NAMA_BUCKET)
-              .upload(path, data.file, { contentType: data.file.type, upsert: false });
+              .upload(path, item.file, { contentType: item.file.type, upsert: false });
             if (uploadError) throw uploadError;
 
             const { data: url } = supabase.storage.from(NAMA_BUCKET).getPublicUrl(path);
             await dbInsert("tabel_dokumen", {
-              nama_dokumen: data.nama_dokumen,
-              nama_file: data.file.name,
+              nama_dokumen: item.nama_dokumen,
+              nama_file: item.file.name,
               path_storage: path,
-              ukuran: data.file.size,
-              tipe_mime: data.file.type,
-              uploaded_by: data.session.user.id,
+              ukuran: item.file.size,
+              tipe_mime: item.file.type,
+              uploaded_by: user.id,
               public_url: url.publicUrl,
             });
           }
 
-          // Set text "sudah tersimpan" setelah selesai
-          btn.disabled = false;
-          btn.classList.remove("spinner-enabled");
-          btn.innerHTML = '<span class="spinner"></span> Sudah Tersimpan';
+          document.getElementById("form-dokumen").reset();
           tampilPesan("Berhasil mengunggah " + jumlahFile + " dokumen.", true);
           perbaruiInfoAntrean();
           await muatDaftarDokumen();
+          btn.disabled = false;
+          btn.classList.remove("spinner-enabled");
+          btn.innerHTML = "Sudah Tersimpan";
+          setTimeout(() => {
+            btn.innerHTML = "Unggah Dokumen";
+          }, 2000);
         } catch (err) {
           tampilPesan("Gagal mengunggah dokumen: " + (err.message || err), false);
           btn.disabled = false;
@@ -312,10 +314,11 @@
           const dokumen = DokumenLogic.cariDokumenById(semuaDokumenCache, id);
           if (!dokumen) throw new Error("Dokumen tidak ditemukan.");
 
-          const { data, error: sesiError } = await supabase.auth.getSession();
-          if (sesiError || !data.session) throw new Error("Sesi login tidak ditemukan.");
+          const { data: sesiData, error: sesiError } = await supabase.auth.getSession();
+          const user = sesiData && sesiData.session ? sesiData.session.user : null;
+          if (sesiError || !user) throw new Error("Sesi login tidak valid.");
 
-          const path = DokumenLogic.susunPath(data.session.user.id, hasil.data.file.name, Date.now());
+          const path = DokumenLogic.susunPath(user.id, hasil.data.file.name, Date.now());
           const { error: uploadError } = await supabase.storage
             .from(NAMA_BUCKET)
             .upload(path, hasil.data.file, { contentType: hasil.data.file.type, upsert: false });
