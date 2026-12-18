@@ -2,6 +2,10 @@
 
 > Versi terbaru ditampilkan di atas; rilis awal 1.0.0 berada di bagian paling bawah.
 
+## Versi 1.23.0 - 18 Desember 2026
+- Perbaikan: saat tambah akun gagal dengan pesan Supabase `Signups not allowed for this instance`, aplikasi sekarang menampilkan penjelasan yang jelas bahwa pendaftaran akun baru sedang dimatikan di Supabase dan perlu mengaktifkan opsi **Allow new users to sign up** di Dashboard Supabase (Authentication > Providers > Email).
+- Perbaikan: pesan error tambah akun juga lebih jelas untuk kasus email yang sudah terdaftar.
+
 ## Versi 1.22.0 - 18 Desember 2026
 - Fitur: halaman **Export** sekarang memiliki dua tombol terpisah: **Download Data Siswa** (mengunduh file Excel berisi daftar lengkap siswa) dan **Download Data Absensi** (mengunduh file Excel berisi rekap kehadiran bulanan sesuai bulan yang dipilih).
 - Perbaikan: kedua tombol export mengikuti status koneksi (non-aktif saat offline) dan menampilkan pesan sukses setelah file berhasil diunduh.

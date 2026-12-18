@@ -391,7 +391,16 @@
             password: hasil.data.password,
             options: { data: { nama_petugas: hasil.data.nama_petugas } },
           });
-          if (error) throw error;
+          if (error) {
+            const pesan = String(error.message || "");
+            if (pesan.toLowerCase().includes("signups not allowed")) {
+              throw new Error("Pendaftaran akun baru sedang dimatikan di Supabase. Aktifkan opsi \"Allow new users to sign up\" di Dashboard Supabase (Authentication > Providers > Email), lalu coba lagi.");
+            }
+            if (pesan.toLowerCase().includes("already registered") || pesan.toLowerCase().includes("already been registered")) {
+              throw new Error("Email ini sudah terdaftar. Gunakan email lain.");
+            }
+            throw error;
+          }
           if (!data || !data.user) throw new Error("Akun baru belum dibuat. Coba lagi.");
 
           // Kalau pendaftaran langsung membuat sesi baru, kembalikan sesi petugas yang sedang login.
