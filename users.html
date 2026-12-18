@@ -385,8 +385,12 @@
         }
 
         try {
-          const { data: sesiSaatIni } = await supabase.auth.getSession();
-          const { data, error } = await supabase.auth.signUp({
+          // Pakai klien sementara tanpa penyimpanan sesi agar sesi admin yang
+          // sedang login tidak tertimpa/terhapus saat signUp (biang kerok Bug 5).
+          const tempClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+            auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "sb-temp-signup" },
+          });
+          const { data, error } = await tempClient.auth.signUp({
             email: hasil.data.email,
             password: hasil.data.password,
             options: { data: { nama_petugas: hasil.data.nama_petugas } },
@@ -394,7 +398,7 @@
           if (error) {
             const pesan = String(error.message || "");
             if (pesan.toLowerCase().includes("signups not allowed")) {
-              throw new Error("Pendaftaran akun baru sedang dimatikan di Supabase. Aktifkan opsi \"Allow new users to sign up\" di Dashboard Supabase (Authentication > Providers > Email), lalu coba lagi.");
+              throw new Error("Pendaftaran akun baru ditolak Supabase (Signups not allowed). Aktifkan \"Allow new users to sign up\" di Dashboard Supabase > Authentication > Providers > Email, lalu klik Save. Pastikan Anda mengubah proyek yang sama dengan aplikasi ini.");
             }
             if (pesan.toLowerCase().includes("already registered") || pesan.toLowerCase().includes("already been registered")) {
               throw new Error("Email ini sudah terdaftar. Gunakan email lain.");
@@ -402,14 +406,6 @@
             throw error;
           }
           if (!data || !data.user) throw new Error("Akun baru belum dibuat. Coba lagi.");
-
-          // Kalau pendaftaran langsung membuat sesi baru, kembalikan sesi petugas yang sedang login.
-          if (data.session && sesiSaatIni && sesiSaatIni.session) {
-            await supabase.auth.setSession({
-              access_token: sesiSaatIni.session.access_token,
-              refresh_token: sesiSaatIni.session.refresh_token,
-            });
-          }
 
           await dbUpsert("tabel_users", data.user.id, {
             nama_petugas: hasil.data.nama_petugas,

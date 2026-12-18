@@ -2,6 +2,10 @@
 
 > Versi terbaru ditampilkan di atas; rilis awal 1.0.0 berada di bagian paling bawah.
 
+## Versi 1.24.0 - 18 Desember 2026
+- Perbaikan: tambah akun sekarang memakai klien Supabase sementara (`persistSession: false`) sehingga proses `signUp` tidak menimpa/merusak sesi admin yang sedang login. Ini memperbaiki masalah admin tiba-tiba tertendang ke halaman login setelah menambah akun lalu refresh.
+- Perbaikan: pesan error `Signups not allowed` dibuat lebih jelas agar admin memastikan opsi **Allow new users to sign up** sudah diaktifkan dan disimpan pada proyek Supabase yang sama dengan aplikasi.
+
 ## Versi 1.23.0 - 18 Desember 2026
 - Perbaikan: saat tambah akun gagal dengan pesan Supabase `Signups not allowed for this instance`, aplikasi sekarang menampilkan penjelasan yang jelas bahwa pendaftaran akun baru sedang dimatikan di Supabase dan perlu mengaktifkan opsi **Allow new users to sign up** di Dashboard Supabase (Authentication > Providers > Email).
 - Perbaikan: pesan error tambah akun juga lebih jelas untuk kasus email yang sudah terdaftar.
