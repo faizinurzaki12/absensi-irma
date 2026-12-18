@@ -2,6 +2,11 @@
 
 > Versi terbaru ditampilkan di atas; rilis awal 1.0.0 berada di bagian paling bawah.
 
+## Versi 1.20.0 - 18 Desember 2026
+- Perbaikan: error "Cannot read properties of undefined (reading 'user')" pada unggah dokumen sudah diperbaiki dengan menambahkan validasi `data.session.user` sebelum mengakses `.id`.
+- Perbaikan: tampilan tombol unggah sekarang lebih stabil: diam dulu kalau belum diklik, berubah menjadi disabled setelah diklik, lalu menampilkan spinner "Sudah Tersimpan" setelah unggah sukses.
+- Perbaikan: flow unggah multipfile tetap memastikan sesi login valid sebelum memulai unggah setiap file.
+
 ## Versi 1.19.0 - 17 Desember 2026
 - Perbaikan: tombol **Unggah Dokumen** kini menampilkan animasi spinner saat diklik, lalu setelah sukses beralih teks menjadi **"Sudah Tersimpan"** tanpa menghilangkan spinner sepenuhnya, memberikan umpan balik visual bahwa proses selesai.
 - Fitur: halaman **Dokumen** sekarang menerima banyak file sekaligus melalui input `<input type="file" multiple>`. Pengguna bisa mengunggah 1 file saja atau lebih dari 1 file per kali klik, tanpa perlu klik berulang kali.
