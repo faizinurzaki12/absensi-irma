@@ -155,9 +155,14 @@
           Export laporan butuh koneksi internet. Sambungkan kembali ke internet untuk mengunduh.
         </div>
 
-        <button id="btn-export" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-lg transisi disabled:bg-gray-300 disabled:cursor-not-allowed">
-          Download Laporan Excel
-        </button>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button id="btn-export-siswa" class="w-full bg-white border border-emerald-600 text-emerald-700 hover:bg-emerald-50 font-semibold py-3 rounded-lg transisi disabled:bg-gray-100 disabled:text-gray-400 disabled:border-gray-200 disabled:cursor-not-allowed">
+            Download Data Siswa
+          </button>
+          <button id="btn-export-absensi" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-lg transisi disabled:bg-gray-300 disabled:cursor-not-allowed">
+            Download Data Absensi
+          </button>
+        </div>
         <p id="pesan-export" class="text-sm text-emerald-600 font-medium mt-3 hidden text-center"></p>
       </div>
     </main>
@@ -452,61 +457,64 @@
       }
 
       function perbaruiStatusExport() {
-        const btn = document.getElementById("btn-export");
+        const btnSiswa = document.getElementById("btn-export-siswa");
+        const btnAbsensi = document.getElementById("btn-export-absensi");
         const peringatan = document.getElementById("peringatan-offline");
-        if (navigator.onLine) {
-          btn.disabled = false;
-          peringatan.classList.add("hidden");
-        } else {
-          btn.disabled = true;
-          peringatan.classList.remove("hidden");
-        }
+        const online = navigator.onLine;
+        if (btnSiswa) btnSiswa.disabled = !online;
+        if (btnAbsensi) btnAbsensi.disabled = !online;
+        if (peringatan) peringatan.classList.toggle("hidden", online);
       }
 
-      document.getElementById("btn-export").addEventListener("click", () => {
+      function unduhWorkbook(namaFile, sheetDefs) {
+        const wb = XLSX.utils.book_new();
+        sheetDefs.forEach(({ nama, baris, cols }) => {
+          const ws = XLSX.utils.json_to_sheet(baris);
+          if (cols) ws["!cols"] = cols;
+          XLSX.utils.book_append_sheet(wb, ws, nama);
+        });
+        XLSX.writeFile(wb, namaFile);
+        const pesan = document.getElementById("pesan-export");
+        pesan.textContent = `File "${namaFile}" berhasil diunduh.`;
+        pesan.classList.remove("hidden");
+      }
+
+      document.getElementById("btn-export-siswa").addEventListener("click", () => {
         if (!navigator.onLine) {
           alert("Export laporan butuh koneksi internet. Sambungkan ke internet dulu, ya.");
           return;
         }
-
-        if (daftarAbsensiMentah.length === 0 && daftarSiswaMentah.length === 0) {
-          alert("Belum ada data absensi atau siswa untuk diekspor.");
+        if (daftarSiswaMentah.length === 0) {
+          alert("Belum ada data siswa untuk diekspor.");
           return;
         }
-
-        const filterBulan = document.getElementById("filter-bulan").value;
-
-        // Sheet 1: Rekap kehadiran per bulan (bersama data siswa)
-        const barisExcel = Laporan.bangunBarisExcelKehadiran(
-          daftarAbsensiMentah,
-          daftarSiswaMentah,
-          filterBulan
-        );
-
-        // Sheet 2: Daftar lengkap semua siswa (termasuk yang belum punya absensi)
-        const sheetSiswa = Laporan.bangunSheetSiswa(daftarSiswaMentah);
-
         const tanggalSekarang = new Date().toISOString().slice(0, 10);
-        const namaFile = `laporan_absensi_irma_${filterBulan || tanggalSekarang}.xlsx`;
+        const sheetSiswa = Laporan.bangunSheetSiswa(daftarSiswaMentah);
+        unduhWorkbook(`data_siswa_irma_${tanggalSekarang}.xlsx`, [
+          { nama: "Data Siswa", baris: sheetSiswa, cols: [{ wch: 30 }, { wch: 12 }, { wch: 10 }] },
+        ]);
+      });
 
-        // Sheet 1: Kolom pertama nama_siswa dan kelas, sisanya kehadiran per bulan.
-        const ws1 = XLSX.utils.json_to_sheet(barisExcel);
-        ws1["!cols"] = [{ wch: 25 }, { wch: 14 }].concat(
-          Object.keys(barisExcel[0] || {}).slice(2).map(() => ({ wch: 16 }))
-        );
-
-        // Sheet 2: Kolom nama_siswa, kelas, id.
-        const ws2 = XLSX.utils.json_to_sheet(sheetSiswa);
-        ws2["!cols"] = [{ wch: 30 }, { wch: 12 }, { wch: 10 }];
-
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws1, "Kehadiran Bulanan");
-        XLSX.utils.book_append_sheet(wb, ws2, "Data Siswa");
-        XLSX.writeFile(wb, namaFile);
-
-        const pesan = document.getElementById("pesan-export");
-        pesan.textContent = `File "${namaFile}" berhasil diunduh dengan 2 sheet: Kehadiran Bulanan + Data Siswa.`;
-        pesan.classList.remove("hidden");
+      document.getElementById("btn-export-absensi").addEventListener("click", () => {
+        if (!navigator.onLine) {
+          alert("Export laporan butuh koneksi internet. Sambungkan ke internet dulu, ya.");
+          return;
+        }
+        if (daftarAbsensiMentah.length === 0) {
+          alert("Belum ada data absensi untuk diekspor.");
+          return;
+        }
+        const filterBulan = document.getElementById("filter-bulan").value;
+        const barisExcel = Laporan.bangunBarisExcelKehadiran(daftarAbsensiMentah, daftarSiswaMentah, filterBulan);
+        const tanggalSekarang = new Date().toISOString().slice(0, 10);
+        const namaFile = `data_absensi_irma_${filterBulan || tanggalSekarang}.xlsx`;
+        unduhWorkbook(namaFile, [
+          {
+            nama: "Kehadiran Bulanan",
+            baris: barisExcel,
+            cols: [{ wch: 25 }, { wch: 14 }].concat(Object.keys(barisExcel[0] || {}).slice(2).map(() => ({ wch: 16 }))),
+          },
+        ]);
       });
 
       init();

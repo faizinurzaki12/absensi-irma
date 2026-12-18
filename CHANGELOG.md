@@ -2,6 +2,10 @@
 
 > Versi terbaru ditampilkan di atas; rilis awal 1.0.0 berada di bagian paling bawah.
 
+## Versi 1.22.0 - 18 Desember 2026
+- Fitur: halaman **Export** sekarang memiliki dua tombol terpisah: **Download Data Siswa** (mengunduh file Excel berisi daftar lengkap siswa) dan **Download Data Absensi** (mengunduh file Excel berisi rekap kehadiran bulanan sesuai bulan yang dipilih).
+- Perbaikan: kedua tombol export mengikuti status koneksi (non-aktif saat offline) dan menampilkan pesan sukses setelah file berhasil diunduh.
+
 ## Versi 1.21.0 - 18 Desember 2026
 - Perbaikan: tombol **Unggah Dokumen** sekarang diam saat halaman dibuka (tidak lagi menampilkan spinner sebelum diklik). Spinner hanya muncul setelah tombol diklik, tombol menjadi non-aktif selama proses, lalu menampilkan status **"Sudah Tersimpan"** saat unggah selesai.
 - Perbaikan: error `Cannot read properties of undefined (reading 'user')` pada unggah dokumen diperbaiki dengan menghindari bentrok nama variabel sesi (`data`) dengan data file di dalam loop, serta memvalidasi `session.user` sebelum dipakai.
