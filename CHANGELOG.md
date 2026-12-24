@@ -2,6 +2,11 @@
 
 > Versi terbaru ditampilkan di atas; rilis awal 1.0.0 berada di bagian paling bawah.
 
+## Versi 1.27.0 - 24 Desember 2026
+- Perapian UX tampilan mobile di seluruh halaman: judul, deskripsi, lencana status, dan jarak kartu diseragamkan; kolom isian memakai ukuran 16px agar Safari iOS tidak melakukan zoom otomatis saat fokus; tombol utama serta item tab bar diperbesar minimal 44px agar mudah disentuh.
+- Perapian kartu daftar di halaman Siswa, Struktur, Dokumen, Akun, dan Riwayat Login serta kartu rekap di halaman Export: isi teks dibungkus rapi, tombol aksi tidak saling mendesak, dan tabel Rekap Absensi tetap terbaca di layar sempit dengan tombol aksi yang lebih mudah disentuh.
+- Modal di halaman berbasis Tailwind kini tampil sebagai panel bawah (bottom sheet) dengan dukungan area aman perangkat; kartu kelima pada ringkasan dashboard mengisi baris penuh dan menu Logout dibedakan warnanya di dropdown tab bar.
+
 ## Versi 1.26.0 - 24 Desember 2026
 - Perbaikan: error `Laporan.bangunSheetSiswa is not a function` saat menekan **Download Data Siswa** sudah diperbaiki dengan mengekspor fungsi `bangunSheetSiswa` (serta `pecahTanggal` dan `susunTanggal`) dari `assets/js/laporan-logic.js` ke `window.LaporanLogic`.
 - Fitur: semua tombol di seluruh halaman kini memberikan animasi umpan balik tepat pada elemen tombolnya sendiri saat diklik (efek tekan + kilau) lewat `assets/js/button-feedback.js` dan gaya di `assets/css/style.css`.

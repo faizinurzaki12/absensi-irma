@@ -10,8 +10,8 @@
   </head>
   <body class="bg-gray-50 min-h-screen halaman-tabbar">
     <header class="bg-emerald-600 text-white shadow-md">
-      <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between flex-wrap gap-2">
-        <div class="flex items-center gap-2 font-bold text-lg">🕌 Absensi IRMA</div>
+      <div class="max-w-5xl mx-auto px-3 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center gap-2 font-bold text-base sm:text-lg">🕌 Absensi IRMA</div>
         <nav class="flex items-center gap-1 text-sm nav-scroll min-w-0 whitespace-nowrap pb-1">
           <a href="/dashboard" class="px-3 py-1.5 rounded-lg hover:bg-emerald-700 transisi">Dashboard</a>
           <a href="/users" class="px-3 py-1.5 rounded-lg hover:bg-emerald-700 transisi">Akun</a>
@@ -27,12 +27,12 @@
       </div>
     </header>
 
-    <main class="max-w-5xl mx-auto px-4 py-8">
+    <main class="max-w-5xl mx-auto px-3 py-5 sm:px-4 sm:py-8">
       <div class="flex items-center justify-between mb-1 flex-wrap gap-2">
-        <h1 class="text-2xl font-bold text-gray-800">Struktur Organisasi IRMA</h1>
-        <span id="status-jaringan" class="text-sm font-semibold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">🌐 Online</span>
+        <h1 class="text-xl sm:text-2xl font-bold text-gray-800">Struktur Organisasi IRMA</h1>
+        <span id="status-jaringan" class="text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full whitespace-nowrap">🌐 Online</span>
       </div>
-      <p class="text-sm text-gray-500 mb-4">
+      <p class="text-xs sm:text-sm text-gray-500 mb-4 leading-relaxed">
         Data struktur berlaku bersama untuk seluruh akun petugas. Jabatan Ketua IRMA, Wakil Ketua IRMA, Sekretaris, Bendahara, Dakwah dan Pendidikan, Media, Seni, dan Koordinator wajib diisi.
       </p>
 
@@ -40,7 +40,7 @@
       <p id="pesan-status" class="mb-4 text-sm hidden"></p>
 
       <!-- FORM INPUT STRUKTUR -->
-      <div class="bg-white rounded-2xl shadow p-6 border border-gray-100 mb-6">
+      <div class="bg-white rounded-2xl shadow p-4 sm:p-6 border border-gray-100 mb-6">
         <form id="form-struktur" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
           <input type="hidden" id="edit_id" />
           <div class="sm:col-span-1">
@@ -62,8 +62,8 @@
             <input type="text" id="periode" maxlength="50" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600" placeholder="Contoh: 2026/2027" />
           </div>
           <div class="flex flex-col sm:flex-row gap-2 sm:col-span-4">
-            <button type="submit" id="tombol-simpan-struktur" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2 rounded-lg transisi">Simpan Struktur</button>
-            <button type="button" id="tombol-batal-edit" class="hidden flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold px-5 py-2 rounded-lg transisi">Batal Edit</button>
+            <button type="submit" id="tombol-simpan-struktur" class="flex-1 min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2 rounded-lg transisi">Simpan Struktur</button>
+            <button type="button" id="tombol-batal-edit" class="hidden flex-1 min-h-[44px] bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold px-5 py-2 rounded-lg transisi">Batal Edit</button>
           </div>
         </form>
       </div>
@@ -92,7 +92,7 @@
           </table>
         </div>
 
-        <div id="kartu-struktur" class="block sm:hidden space-y-3 p-4">
+        <div id="kartu-struktur" class="block sm:hidden daftar-kartu p-4">
           <p class="text-center py-6 text-gray-400">Memuat struktur...</p>
         </div>
       </div>
@@ -164,15 +164,15 @@
         kartu.innerHTML = data
           .map(
             (s) => `
-        <div class="bg-gray-50 border border-gray-200 p-3 rounded-xl space-y-2">
-          <div>
-            <p class="font-bold text-emerald-800 text-sm">${escapeHtml(s.jabatan)}</p>
-            <p class="text-sm text-gray-800">${escapeHtml(s.nama_pengurus)}</p>
-            <p class="text-xs text-gray-500">Kelas: ${escapeHtml(s.kelas || "-")} | Periode: ${escapeHtml(s.periode || "-")}</p>
+        <div class="bg-gray-50 border border-gray-200 p-3 rounded-xl">
+          <div class="kartu-isi">
+            <p class="kartu-judul font-bold text-emerald-800">${escapeHtml(s.jabatan)}</p>
+            <p class="text-sm text-gray-800 mt-0.5 break-words">${escapeHtml(s.nama_pengurus)}</p>
+            <p class="kartu-ket text-gray-500 mt-0.5">Kelas: ${escapeHtml(s.kelas || "-")} | Periode: ${escapeHtml(s.periode || "-")}</p>
           </div>
-          <div class="flex gap-2 text-xs font-semibold">
-            <button type="button" onclick="isiFormEdit('${escapeHtml(s.id)}')" class="flex-1 text-emerald-700 bg-emerald-50 px-2.5 py-1.5 rounded-md border border-emerald-200">Edit</button>
-            <button type="button" onclick="hapusPengurus('${escapeHtml(s.id)}')" class="flex-1 text-red-600 bg-red-50 px-2.5 py-1.5 rounded-md border border-red-200">Hapus</button>
+          <div class="kartu-aksi text-xs font-semibold">
+            <button type="button" onclick="isiFormEdit('${escapeHtml(s.id)}')" class="text-emerald-700 bg-emerald-50 rounded-md border border-emerald-200">Edit</button>
+            <button type="button" onclick="hapusPengurus('${escapeHtml(s.id)}')" class="text-red-600 bg-red-50 rounded-md border border-red-200">Hapus</button>
           </div>
         </div>`
           )

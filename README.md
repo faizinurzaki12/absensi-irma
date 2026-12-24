@@ -77,7 +77,8 @@ Tampilannya dioptimalkan untuk handphone. Pada layar sempit, navigasi berubah me
 - Semua tanggal memakai urutan tanggal-bulan-tahun dalam bahasa Indonesia, misalnya `17 November 2026`; tanggal mentah `2026-11-17` dan cap waktu ISO tidak ditampilkan.
 - Setiap tombol di seluruh halaman memberikan animasi umpan balik (tekan + kilau) tepat pada elemen tombol saat diklik.
 - Responsif di layar handphone; teks panjang dibungkus dan lebar elemen dibatasi agar tidak keluar layar.
-- Tab bar bawah berisi **Dashboard**, **Siswa**, **Kegiatan**, **Export**, dan tombol **Lainnya** (Akun, Input Absensi, Rekap, Logout).
+- Perapian UX mobile di seluruh halaman: ukuran huruf seragam, kolom isian 16px (mencegah zoom otomatis di iOS), tombol dan menu sentuh minimal 44px, kartu daftar yang lega, modal tampil sebagai panel bawah, serta tabel rekap yang tetap terbaca.
+- Tab bar bawah berisi **Dashboard**, **Siswa**, **Kegiatan**, **Export**, dan tombol **Lainnya** (Akun, Input Absensi, Rekap, Struktur, Dokumen, Logout).
 - Dropdown **Lainnya** muncul ke atas, ditutup dengan klik di luar atau tombol `Escape`, dan tinggi tab bar ditambah agar mudah disentuh.
 
 ## Teknologi yang dipakai

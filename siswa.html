@@ -10,8 +10,8 @@
   </head>
   <body class="bg-gray-50 min-h-screen halaman-tabbar">
     <header class="bg-emerald-600 text-white shadow-md">
-      <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between flex-wrap gap-2">
-        <div class="flex items-center gap-2 font-bold text-lg">🕌 Absensi IRMA</div>
+      <div class="max-w-5xl mx-auto px-3 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center gap-2 font-bold text-base sm:text-lg">🕌 Absensi IRMA</div>
         <nav class="flex items-center gap-1 text-sm nav-scroll min-w-0 whitespace-nowrap pb-1">
           <a href="/dashboard" class="px-3 py-1.5 rounded-lg hover:bg-emerald-700 transisi">Dashboard</a>
           <a href="/users" class="px-3 py-1.5 rounded-lg hover:bg-emerald-700 transisi">Akun</a>
@@ -27,7 +27,7 @@
       </div>
     </header>
 
-    <main class="max-w-4xl mx-auto px-4 py-8">
+    <main class="max-w-4xl mx-auto px-3 py-5 sm:px-4 sm:py-8">
       <div class="flex items-center justify-between mb-6 flex-wrap gap-2">
         <h1 class="text-xl sm:text-2xl font-bold text-gray-800">Manajemen Data Siswa</h1>
         <span id="status-jaringan" class="text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">🌐 Online</span>
@@ -42,13 +42,13 @@
         <form id="form-siswa" class="flex flex-col sm:flex-row gap-3">
           <input type="text" id="nama_siswa" required placeholder="Nama siswa" class="flex-1 border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600 transisi" />
           <input type="text" id="kelas" required placeholder="Kelas (mis. VII-A)" class="w-full sm:w-40 border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600 transisi" />
-          <button type="submit" id="btn-submit-siswa" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2 rounded-lg transisi whitespace-nowrap">Simpan</button>
+          <button type="submit" id="btn-submit-siswa" class="w-full sm:w-auto min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2 rounded-lg transisi whitespace-nowrap">Simpan</button>
         </form>
       </div>
 
       <!-- MODAL POPUP EDIT SISWA -->
       <div id="modal-edit" class="hidden fixed inset-0 bg-black/40 flex items-center justify-center px-4 z-50">
-        <div class="bg-white rounded-2xl shadow-xl p-6 w-full max-w-sm">
+        <div class="bg-white rounded-2xl shadow-xl p-5 sm:p-6 w-full max-w-sm">
           <h2 class="font-semibold text-gray-700 mb-4">Edit Data Siswa</h2>
           <form id="form-edit" class="space-y-3">
             <input type="hidden" id="edit_id" />
@@ -78,7 +78,7 @@
         </div>
 
         <!-- MOBILE VIEW (CARD) -->
-        <div id="card-tabel-siswa" class="block sm:hidden space-y-3">
+        <div id="card-tabel-siswa" class="block sm:hidden daftar-kartu">
           <p class="text-center py-6 text-gray-400">Memuat data...</p>
         </div>
 
@@ -178,14 +178,14 @@
           .map((s) => {
             const safeItem = JSON.stringify({ id: s.id, nama_siswa: s.nama_siswa, kelas: s.kelas }).replace(/"/g, '&quot;');
             return `
-      <div class="bg-gray-50 border border-gray-200 p-3.5 rounded-xl flex justify-between items-center">
-        <div>
-          <p class="font-bold text-gray-800 text-sm">${escapeHtml(s.nama_siswa)} ${s._pending ? '<span class="text-xs text-amber-600">(pending)</span>' : ""}</p>
-          <p class="text-xs text-gray-500 mt-0.5">Kelas: ${escapeHtml(s.kelas)}</p>
+      <div class="bg-gray-50 border border-gray-200 p-3.5 rounded-xl">
+        <div class="kartu-isi">
+          <p class="kartu-judul font-bold text-gray-800">${escapeHtml(s.nama_siswa)} ${s._pending ? '<span class="text-xs text-amber-600">(belum sinkron)</span>' : ""}</p>
+          <p class="kartu-ket text-gray-500 mt-0.5">Kelas: ${escapeHtml(s.kelas)}</p>
         </div>
-        <div class="flex gap-2 text-xs font-semibold">
-          <button onclick='bukaModal(${safeItem})' class="text-emerald-700 bg-emerald-50 px-2.5 py-1.5 rounded-md border border-emerald-200">Edit</button>
-          <button onclick="hapusSiswa('${s.id}')" class="text-red-600 bg-red-50 px-2.5 py-1.5 rounded-md border border-red-200">Hapus</button>
+        <div class="kartu-aksi text-xs font-semibold">
+          <button onclick='bukaModal(${safeItem})' class="text-emerald-700 bg-emerald-50 rounded-md border border-emerald-200">Edit</button>
+          <button onclick="hapusSiswa('${s.id}')" class="text-red-600 bg-red-50 rounded-md border border-red-200">Hapus</button>
         </div>
       </div>
     `;

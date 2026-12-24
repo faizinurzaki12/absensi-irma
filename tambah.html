@@ -10,8 +10,8 @@
   </head>
   <body class="bg-gray-50 min-h-screen halaman-tabbar">
     <header class="bg-emerald-600 text-white shadow-md">
-      <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between flex-wrap gap-2">
-        <div class="flex items-center gap-2 font-bold text-lg">🕌 Absensi IRMA</div>
+      <div class="max-w-5xl mx-auto px-3 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center gap-2 font-bold text-base sm:text-lg">🕌 Absensi IRMA</div>
         <nav class="flex items-center gap-1 text-sm nav-scroll min-w-0 whitespace-nowrap pb-1">
           <a href="/dashboard" class="px-3 py-1.5 rounded-lg hover:bg-emerald-700 transisi">Dashboard</a>
           <a href="/users" class="px-3 py-1.5 rounded-lg hover:bg-emerald-700 transisi">Akun</a>
@@ -27,16 +27,16 @@
       </div>
     </header>
 
-    <main class="max-w-lg mx-auto px-4 py-8">
-      <div class="flex items-center justify-between mb-6">
-        <h1 class="text-2xl font-bold text-gray-800">Input Absensi Harian</h1>
-        <span id="status-jaringan" class="text-sm font-semibold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">🌐 Online</span>
+    <main class="max-w-lg mx-auto px-3 py-5 sm:px-4 sm:py-8">
+      <div class="flex items-center justify-between mb-5 flex-wrap gap-2">
+        <h1 class="text-xl sm:text-2xl font-bold text-gray-800">Input Absensi Harian</h1>
+        <span id="status-jaringan" class="text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full whitespace-nowrap">🌐 Online</span>
       </div>
 
       <div id="sync-notif" class="hidden mb-4 bg-emerald-50 text-emerald-700 text-sm px-4 py-2 rounded-lg border border-emerald-200"></div>
       <div id="antrean-info" class="hidden mb-4 bg-amber-50 text-amber-700 text-sm px-4 py-2 rounded-lg border border-amber-200"></div>
 
-      <div class="bg-white rounded-2xl shadow p-6 border border-gray-100">
+      <div class="bg-white rounded-2xl shadow p-4 sm:p-6 border border-gray-100">
         <form id="form-absensi" class="space-y-4">
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal Kegiatan</label>
@@ -60,7 +60,7 @@
               <input type="hidden" id="siswa_id" required />
 
               <!-- Panel dropdown: absolute + top-full = selalu nempel & terbuka DI BAWAH tombol -->
-              <div id="siswa-dropdown" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-56 overflow-y-auto z-20"></div>
+              <div id="siswa-dropdown" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-64 overflow-y-auto z-20"></div>
             </div>
           </div>
 
@@ -73,8 +73,8 @@
               <option value="Alfa">Alfa</option>
             </select>
           </div>
-          <p id="pesan-status" class="text-sm hidden"></p>
-          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg transisi">Simpan Absensi</button>
+          <p id="pesan-status" class="text-sm leading-relaxed hidden"></p>
+          <button type="submit" class="w-full min-h-[46px] bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg transisi">Simpan Absensi</button>
         </form>
       </div>
     </main>
@@ -118,7 +118,7 @@
         dropdown.innerHTML = data
           .map(
             (s) => `
-      <button type="button" data-id="${s.id}" class="opsi-siswa w-full text-left px-3 py-2 text-sm hover:bg-emerald-50 transisi">
+      <button type="button" data-id="${s.id}" class="opsi-siswa w-full text-left px-3 py-2.5 text-sm leading-snug break-words hover:bg-emerald-50 transisi">
         ${escapeHtml(s.nama_siswa)} - ${escapeHtml(s.kelas)}${s._pending ? ' <span class="text-xs text-amber-600">(belum sinkron)</span>' : ""}
       </button>`,
           )
@@ -187,11 +187,11 @@
 
         pesan.classList.remove("hidden");
         if (navigator.onLine) {
-          pesan.textContent = "✅ Absensi berhasil disimpan.";
-          pesan.className = "text-sm text-emerald-700";
+          pesan.textContent = "Absensi berhasil disimpan.";
+          pesan.className = "text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 leading-relaxed";
         } else {
-          pesan.textContent = "📴 Offline: absensi disimpan di perangkat, akan otomatis terkirim saat online.";
-          pesan.className = "text-sm text-amber-600";
+          pesan.textContent = "Offline: absensi disimpan di perangkat, akan otomatis terkirim saat online.";
+          pesan.className = "text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 leading-relaxed";
         }
 
         perbaruiInfoAntrean();

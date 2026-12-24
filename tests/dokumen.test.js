@@ -941,3 +941,46 @@ test("riwayat login hanya ditampilkan untuk admin di halaman akun", () => {
   assert.equal(bacaFile("assets/js/supabase-client.js").includes("_catatAksesPetugas(session)"), true);
   assert.equal(bacaFile("index.html").includes("LoginLog.catatDiPerangkat("), true);
 });
+
+test("Update 12 merapikan teks, elemen, dan ukuran sentuh di tampilan mobile", () => {
+  const css = bacaFile("assets/css/style.css");
+  [
+    "-webkit-text-size-adjust: 100%;",
+    "font-size: 16px;",
+    "min-height: 44px;",
+    "min-height: 76px;",
+    "92dvh",
+    "grid-column: 1 / -1;",
+    ".daftar-kartu {",
+    ".kartu-isi {",
+    ".kartu-ket {",
+    ".kartu-aksi {",
+    ".kegiatan-item .kegiatan-aksi button {",
+    ".halaman-tabbar .rekap-tabel .rekap-aksi button {",
+  ].forEach((bagian) => {
+    assert.equal(css.includes(bagian), true, "Perapian mobile CSS belum ada: " + bagian);
+  });
+
+  [
+    "siswa.html", "tambah.html", "rekap.html",
+    "users.html", "struktur.html", "dokumen.html", "export.html",
+  ].forEach((nama) => {
+    const html = bacaFile(nama);
+    assert.equal(html.includes("px-3 py-5 sm:px-4 sm:py-8"), true, nama + " belum merapikan padding mobile");
+    assert.match(html, /min-h-\[(44|46|48)px\]/, nama + " belum memperbesar tombol sentuh mobile");
+    assert.equal(html.includes("text-base sm:text-lg"), true, nama + " belum merapikan ukuran brand mobile");
+  });
+
+  ["siswa.html", "rekap.html", "users.html", "dokumen.html"].forEach((nama) => {
+    assert.equal(bacaFile(nama).includes("p-5 sm:p-6"), true, nama + " belum merapikan padding modal mobile");
+  });
+
+  ["siswa.html", "struktur.html", "dokumen.html", "users.html", "export.html"].forEach((nama) => {
+    assert.equal(bacaFile(nama).includes("daftar-kartu"), true, nama + " belum memakai kartu mobile yang rapi");
+  });
+
+  const login = bacaFile("index.html");
+  ["p-5 sm:p-8", "autocomplete=\"email\"", "autocomplete=\"current-password\"", "min-h-[46px]"].forEach((bagian) => {
+    assert.equal(login.includes(bagian), true, "Form login belum rapi di mobile: " + bagian);
+  });
+});

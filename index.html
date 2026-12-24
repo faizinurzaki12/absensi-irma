@@ -7,8 +7,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="assets/css/style.css" />
   </head>
-  <body class="bg-emerald-50 min-h-screen flex items-center justify-center px-4">
-    <div class="w-full max-w-sm bg-white rounded-2xl shadow-xl border-t-4 border-emerald-600 p-8">
+  <body class="bg-emerald-50 min-h-screen flex items-center justify-center px-4 py-6">
+    <div class="w-full max-w-sm bg-white rounded-2xl shadow-xl border-t-4 border-emerald-600 p-5 sm:p-8">
       <div class="text-center mb-6">
         <div class="w-14 h-14 bg-emerald-600 rounded-full flex items-center justify-center mx-auto mb-3">
           <span class="text-white text-2xl">🕌</span>
@@ -20,20 +20,20 @@
       <form id="form-login" class="space-y-4">
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
-          <input type="email" id="email" required class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600 transisi" placeholder="petugas@masjid.com" />
+          <input type="email" id="email" required autocomplete="email" inputmode="email" class="w-full min-h-[46px] text-base border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600 transisi" placeholder="petugas@masjid.com" />
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
-          <input type="password" id="password" required class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600 transisi" placeholder="••••••••" />
+          <input type="password" id="password" required autocomplete="current-password" class="w-full min-h-[46px] text-base border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600 transisi" placeholder="••••••••" />
         </div>
 
-        <p id="pesan-error" class="text-sm text-red-600 hidden"></p>
+        <p id="pesan-error" class="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2 leading-relaxed break-words hidden"></p>
 
-        <button type="submit" id="btn-login" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg transisi">Masuk Sekarang</button>
+        <button type="submit" id="btn-login" class="w-full min-h-[46px] text-base bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg transisi">Masuk Sekarang</button>
       </form>
 
       <!-- <p class="text-xs text-gray-400 text-center mt-6">Akun petugas dibuat oleh admin melalui Supabase Dashboard.</p> -->
-      <p class="text-xs text-gray-400 text-center mt-2">Login pertama wajib online. Setelah itu, sesi tetap aktif walau offline.</p>
+      <p class="text-xs sm:text-sm text-gray-500 text-center mt-3 leading-relaxed">Login pertama wajib online. Setelah itu, sesi tetap aktif walau offline.</p>
     </div>
     <!-- 1. CDN Pustaka Resmi Supabase dengan versi stabil -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.8"></script>

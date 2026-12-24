@@ -10,8 +10,8 @@
   </head>
   <body class="bg-gray-50 min-h-screen halaman-tabbar">
     <header class="bg-emerald-600 text-white shadow-md">
-      <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between flex-wrap gap-2">
-        <div class="flex items-center gap-2 font-bold text-lg">Absensi IRMA</div>
+      <div class="max-w-5xl mx-auto px-3 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center gap-2 font-bold text-base sm:text-lg">Absensi IRMA</div>
         <nav class="flex items-center gap-1 text-sm nav-scroll min-w-0 whitespace-nowrap pb-1">
           <a href="/dashboard" class="px-3 py-1.5 rounded-lg hover:bg-emerald-700 transisi">Dashboard</a>
           <a href="/users" class="px-3 py-1.5 rounded-lg hover:bg-emerald-700 transisi">Akun</a>
@@ -27,10 +27,10 @@
       </div>
     </header>
 
-    <main class="max-w-5xl mx-auto px-4 py-6 sm:py-8">
+    <main class="max-w-5xl mx-auto px-3 py-5 sm:px-4 sm:py-8">
       <div class="flex items-center justify-between mb-6 flex-wrap gap-2">
         <h1 class="text-xl sm:text-2xl font-bold text-gray-800">Export Laporan Absensi</h1>
-        <span id="status-jaringan" class="text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">Online</span>
+        <span id="status-jaringan" class="text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full whitespace-nowrap">Online</span>
       </div>
 
       <div class="bg-white rounded-2xl shadow p-4 sm:p-6 border border-gray-100">
@@ -72,10 +72,10 @@
 
         <!-- 1. TABEL REKAP KUMULATIF SELURUH PERIODE -->
         <div>
-          <h3 class="text-sm font-bold text-gray-700 mb-2">Rekap Total Kehadiran (Kelas XI & X - Seluruh Periode)</h3>
+          <h3 class="text-xs sm:text-sm font-bold text-gray-700 mb-2 leading-snug">Rekap Total Kehadiran (Kelas XI & X - Seluruh Periode)</h3>
           
           <!-- MOBILE VIEW (CARD) -->
-          <div id="card-rekap-periode" class="block sm:hidden space-y-2 max-h-60 overflow-y-auto pr-1">
+          <div id="card-rekap-periode" class="block sm:hidden daftar-kartu max-h-60 overflow-y-auto pr-1">
             <p class="text-xs text-gray-400 text-center py-2">Memuat rekap...</p>
           </div>
 
@@ -98,10 +98,10 @@
 
         <!-- 2. TABEL REKAP BULANAN -->
         <div>
-          <h3 id="judul-rekap-bulanan" class="text-sm font-bold text-gray-700 mb-2">Rekap Bulanan Kehadiran (Kelas XI & X)</h3>
+          <h3 id="judul-rekap-bulanan" class="text-xs sm:text-sm font-bold text-gray-700 mb-2 leading-snug">Rekap Bulanan Kehadiran (Kelas XI & X)</h3>
           
           <!-- MOBILE VIEW (CARD) -->
-          <div id="card-rekap-bulanan" class="block sm:hidden space-y-2 max-h-60 overflow-y-auto pr-1">
+          <div id="card-rekap-bulanan" class="block sm:hidden daftar-kartu max-h-60 overflow-y-auto pr-1">
             <p class="text-xs text-gray-400 text-center py-2">Memuat rekap...</p>
           </div>
 
@@ -125,10 +125,10 @@
 
         <!-- 3. TABEL RINCIAN UMUM -->
         <div class="mb-6">
-          <h3 class="text-sm font-bold text-gray-700 mb-2">Semua Rincian Data (Bulan Terpilih)</h3>
+          <h3 class="text-xs sm:text-sm font-bold text-gray-700 mb-2 leading-snug">Semua Rincian Data (Bulan Terpilih)</h3>
           
           <!-- MOBILE VIEW (CARD) -->
-          <div id="card-rincian-siswa" class="block sm:hidden space-y-2 max-h-60 overflow-y-auto pr-1">
+          <div id="card-rincian-siswa" class="block sm:hidden daftar-kartu max-h-60 overflow-y-auto pr-1">
             <p class="text-xs text-gray-400 text-center py-2">Memuat rincian...</p>
           </div>
 
@@ -156,10 +156,10 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <button id="btn-export-siswa" class="w-full bg-white border border-emerald-600 text-emerald-700 hover:bg-emerald-50 font-semibold py-3 rounded-lg transisi disabled:bg-gray-100 disabled:text-gray-400 disabled:border-gray-200 disabled:cursor-not-allowed">
+          <button id="btn-export-siswa" class="w-full min-h-[48px] text-sm sm:text-base bg-white border border-emerald-600 text-emerald-700 hover:bg-emerald-50 font-semibold py-3 rounded-lg transisi disabled:bg-gray-100 disabled:text-gray-400 disabled:border-gray-200 disabled:cursor-not-allowed">
             Download Data Siswa
           </button>
-          <button id="btn-export-absensi" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-lg transisi disabled:bg-gray-300 disabled:cursor-not-allowed">
+          <button id="btn-export-absensi" class="w-full min-h-[48px] text-sm sm:text-base bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-lg transisi disabled:bg-gray-300 disabled:cursor-not-allowed">
             Download Data Absensi
           </button>
         </div>
@@ -186,8 +186,8 @@
         if (!status) return;
         status.textContent = navigator.onLine ? "Online" : "Offline";
         status.className = navigator.onLine
-          ? "text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full"
-          : "text-xs sm:text-sm font-semibold text-red-600 bg-red-50 px-3 py-1 rounded-full";
+          ? "text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full whitespace-nowrap"
+          : "text-xs sm:text-sm font-semibold text-red-600 bg-red-50 px-2.5 py-1 rounded-full whitespace-nowrap";
       }
 
       async function init() {

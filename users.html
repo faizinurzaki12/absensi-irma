@@ -10,8 +10,8 @@
   </head>
   <body class="bg-gray-50 min-h-screen halaman-tabbar">
     <header class="bg-emerald-600 text-white shadow-md">
-      <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between flex-wrap gap-2">
-        <div class="flex items-center gap-2 font-bold text-lg">Absensi IRMA</div>
+      <div class="max-w-5xl mx-auto px-3 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center gap-2 font-bold text-base sm:text-lg">Absensi IRMA</div>
         <nav class="flex items-center gap-1 text-sm nav-scroll min-w-0 whitespace-nowrap pb-1">
           <a href="/dashboard" class="px-3 py-1.5 rounded-lg hover:bg-emerald-700 transisi">Dashboard</a>
           <a href="/users" class="px-3 py-1.5 rounded-lg bg-emerald-700 font-semibold">Akun</a>
@@ -27,12 +27,12 @@
       </div>
     </header>
 
-    <main class="max-w-5xl mx-auto px-4 py-8">
+    <main class="max-w-5xl mx-auto px-3 py-5 sm:px-4 sm:py-8">
       <div class="flex items-center justify-between mb-1 flex-wrap gap-2">
-        <h1 class="text-2xl font-bold text-gray-800">Akun Petugas</h1>
-        <span id="status-jaringan" class="text-sm font-semibold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">Online</span>
+        <h1 class="text-xl sm:text-2xl font-bold text-gray-800">Akun Petugas</h1>
+        <span id="status-jaringan" class="text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full whitespace-nowrap">Online</span>
       </div>
-      <p class="text-sm text-gray-500 mb-4">
+      <p class="text-xs sm:text-sm text-gray-500 mb-4 leading-relaxed">
         Kelola daftar akun petugas. Akun yang sedang dipakai ditampilkan di bawah, lengkap dengan email login dan nama tampilannya.
       </p>
 
@@ -41,11 +41,11 @@
         <p class="text-xs font-semibold uppercase tracking-wide text-emerald-700 mb-2">Sedang login sebagai</p>
         <div class="akun-sesi">
           <div id="avatar-akun" class="akun-avatar">P</div>
-          <div class="min-w-0">
+          <div class="min-w-0 flex-1">
             <p id="info-akun-aktif" class="font-bold text-gray-800 break-words">memuat...</p>
             <p class="text-sm text-gray-600">Email login: <span id="info-email" class="font-semibold break-all">memuat...</span></p>
           </div>
-          <span id="info-peran" class="text-xs text-emerald-800 bg-white border border-emerald-200 rounded-full px-2.5 py-1">Pengurus</span>
+          <span id="info-peran" class="text-xs text-emerald-800 bg-white border border-emerald-200 rounded-full px-2.5 py-1 whitespace-nowrap">Pengurus</span>
         </div>
         <p class="text-xs text-emerald-800 mt-2">
           Sesi login disimpan di perangkat ini oleh Supabase Auth. Pilih <strong>Logout</strong> untuk keluar atau berpindah akun.
@@ -60,9 +60,9 @@
       <div id="antrean-info" class="hidden mb-4 bg-amber-50 text-amber-700 text-sm px-4 py-2 rounded-lg border border-amber-200"></div>
 
       <!-- PROFIL SENDIRI -->
-      <div class="bg-white rounded-2xl shadow p-6 border border-gray-100 mb-6">
+      <div class="bg-white rounded-2xl shadow p-4 sm:p-6 border border-gray-100 mb-6">
         <h2 class="font-semibold text-gray-800 mb-3">Profil Saya</h2>
-        <p class="text-sm text-gray-500 mb-4">
+        <p class="text-xs sm:text-sm text-gray-500 mb-4 leading-relaxed">
           Email login diatur lewat pendaftaran akun. Di halaman ini kamu cukup mengatur nama tampilan profilmu sendiri.
         </p>
         <form id="form-profil" class="space-y-4">
@@ -71,7 +71,7 @@
             <input type="text" id="nama_petugas" required class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600 transisi" placeholder="Nama lengkap petugas" />
           </div>
           <p id="pesan-status" class="text-sm hidden"></p>
-          <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2 rounded-lg transisi">Simpan Profil</button>
+          <button type="submit" class="w-full sm:w-auto min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2 rounded-lg transisi">Simpan Profil</button>
         </form>
       </div>
 
@@ -79,7 +79,7 @@
       <div class="bg-white rounded-2xl shadow border border-gray-100 overflow-hidden">
         <div class="p-4 border-b border-gray-100 flex items-center justify-between flex-wrap gap-2">
           <h2 class="font-semibold text-gray-800">Daftar Akun Petugas</h2>
-          <button type="button" id="tombol-tambah-akun" onclick="bukaTambahAkun()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2 rounded-lg transisi">Tambah Akun</button>
+          <button type="button" id="tombol-tambah-akun" onclick="bukaTambahAkun()" class="min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2 rounded-lg transisi">Tambah Akun</button>
         </div>
         <p id="pesan-akun" class="text-sm hidden px-4"></p>
 
@@ -100,7 +100,7 @@
           </table>
         </div>
 
-        <div id="kartu-akun" class="block sm:hidden space-y-3 p-4">
+        <div id="kartu-akun" class="block sm:hidden daftar-kartu p-4">
           <p class="text-center py-6 text-gray-400">Memuat akun...</p>
         </div>
       </div>
@@ -112,7 +112,7 @@
             <h2 class="font-semibold text-gray-800">Riwayat Login Petugas</h2>
             <p class="text-xs text-gray-500 mt-0.5">Catatan login kapan saja, hanya bisa dilihat admin.</p>
           </div>
-          <select id="filter-log-login" class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+          <select id="filter-log-login" class="w-full sm:w-auto min-h-[44px] border border-gray-300 rounded-lg px-3 py-1.5 text-sm bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-emerald-600">
             <option value="hari_ini" selected>Hari Ini</option>
             <option value="jam_ini">Jam Ini</option>
             <option value="semua">Semua Waktu</option>
@@ -134,7 +134,7 @@
           </table>
         </div>
 
-        <div id="kartu-log-login" class="block sm:hidden space-y-3 p-4">
+        <div id="kartu-log-login" class="block sm:hidden daftar-kartu p-4">
           <p class="text-center py-6 text-gray-400">Memuat riwayat login...</p>
         </div>
       </div>
@@ -142,7 +142,7 @@
 
     <!-- MODAL TAMBAH / EDIT AKUN -->
     <div id="modal-akun" class="hidden fixed inset-0 bg-black/40 flex items-center justify-center px-4 z-50">
-      <div class="bg-white rounded-2xl shadow-xl p-6 w-full max-w-sm">
+      <div class="bg-white rounded-2xl shadow-xl p-5 sm:p-6 w-full max-w-sm">
         <h2 id="judul-modal-akun" class="font-semibold text-gray-800 mb-4">Tambah Akun</h2>
         <form id="form-akun" class="space-y-3">
           <input type="hidden" id="akun_id" />
@@ -168,8 +168,8 @@
           </div>
           <p id="pesan-modal-akun" class="text-sm hidden"></p>
           <div class="flex gap-2 pt-2">
-            <button type="submit" id="tombol-simpan-akun" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 rounded-lg transisi">Simpan Akun</button>
-            <button type="button" onclick="tutupModalAkun()" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-2 rounded-lg transisi">Batal</button>
+            <button type="submit" id="tombol-simpan-akun" class="flex-1 min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 rounded-lg transisi">Simpan Akun</button>
+            <button type="button" onclick="tutupModalAkun()" class="flex-1 min-h-[44px] bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-2 rounded-lg transisi">Batal</button>
           </div>
         </form>
       </div>
@@ -278,9 +278,11 @@
 
         kartu.innerHTML = daftar.map((item) => `
           <div class="bg-emerald-50/40 border border-emerald-100 p-3 rounded-xl">
-            <p class="text-sm font-bold text-gray-800 break-words">${escapeHtml(item.nama_petugas)}</p>
-            <p class="text-xs text-gray-500 break-all mt-0.5">${escapeHtml(item.email || "-")}</p>
-            <p class="text-xs text-emerald-800 font-semibold mt-1">${escapeHtml(item.waktu_tampil)}</p>
+            <div class="kartu-isi">
+              <p class="kartu-judul font-bold text-gray-800">${escapeHtml(item.nama_petugas)}</p>
+              <p class="kartu-ket text-gray-500 break-all">${escapeHtml(item.email || "-")}</p>
+              <p class="kartu-ket text-emerald-800 font-semibold">${escapeHtml(item.waktu_tampil)}</p>
+            </div>
           </div>
         `).join("");
       }
@@ -329,19 +331,19 @@
             const peran = UsersLogic.peranTampil(akun.role);
             const saya = String(akun.id) === String(sesiUser.id);
             const edit = UsersLogic.bolehEdit(peranSaya, akun)
-              ? `<button type="button" onclick="bukaModalAkun('${escapeHtml(akun.id)}')" class="flex-1 text-emerald-700 bg-emerald-50 px-2.5 py-1.5 rounded-md border border-emerald-200">Edit</button>`
-              : '<span class="flex-1 text-center text-gray-400 bg-gray-100 px-2.5 py-1.5 rounded-md border border-gray-200">Edit</span>';
+              ? `<button type="button" onclick="bukaModalAkun('${escapeHtml(akun.id)}')" class="text-emerald-700 bg-emerald-50 rounded-md border border-emerald-200">Edit</button>`
+              : '<span class="text-gray-400 bg-gray-100 rounded-md border border-gray-200">Edit</span>';
             const hapus = UsersLogic.bolehHapus(peranSaya, sesiUser.id, akun)
-              ? `<button type="button" onclick="hapusAkun('${escapeHtml(akun.id)}')" class="flex-1 text-red-600 bg-red-50 px-2.5 py-1.5 rounded-md border border-red-200">Hapus</button>`
-              : '<span class="flex-1 text-center text-gray-400 bg-gray-100 px-2.5 py-1.5 rounded-md border border-gray-200">Hapus</span>';
+              ? `<button type="button" onclick="hapusAkun('${escapeHtml(akun.id)}')" class="text-red-600 bg-red-50 rounded-md border border-red-200">Hapus</button>`
+              : '<span class="text-gray-400 bg-gray-100 rounded-md border border-gray-200">Hapus</span>';
             return `
-        <div class="bg-gray-50 border border-gray-200 p-3 rounded-xl space-y-2">
-          <div>
-            <p class="font-bold text-gray-800 text-sm break-words">${escapeHtml(nama)}${saya ? ' <span class="text-xs text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Akun saya</span>' : ""}</p>
-            <p class="text-xs text-gray-500 break-all">${escapeHtml(email)}</p>
-            <p class="text-xs text-gray-500">${peran} ${saya ? "- Sedang login" : ""}</p>
+        <div class="bg-gray-50 border border-gray-200 p-3 rounded-xl">
+          <div class="kartu-isi">
+            <p class="kartu-judul font-bold text-gray-800">${escapeHtml(nama)}${saya ? ' <span class="text-xs text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full whitespace-nowrap">Akun saya</span>' : ""}</p>
+            <p class="kartu-ket text-gray-500 break-all">${escapeHtml(email)}</p>
+            <p class="kartu-ket text-gray-500">${peran} ${saya ? "- Sedang login" : ""}</p>
           </div>
-          <div class="flex gap-2 text-xs font-semibold">
+          <div class="kartu-aksi text-xs font-semibold">
             ${edit}
             ${hapus}
           </div>

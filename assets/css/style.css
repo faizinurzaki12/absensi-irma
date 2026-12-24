@@ -1416,3 +1416,392 @@ input[type="file"]:focus {
     max-width: 100%;
   }
 }
+
+/* =========================================================
+   UPDATE 12 - PERAPIAN UX TAMPILAN MOBILE (SEMUA HALAMAN)
+   Menyamakan tipografi, jarak, ukuran sentuh (tap target),
+   dan tata letak kartu/modal agar nyaman dipakai dengan jempol.
+   ========================================================= */
+@media (max-width: 640px) {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  /* Ukuran 16px mencegah Safari iOS zoom otomatis saat mengisi form */
+  .kegiatan-input,
+  .kegiatan-textarea,
+  .kegiatan-input-cari,
+  .rekap-cari input,
+  .siswa-cari input,
+  .dokumen-cari input,
+  input:not([type="hidden"]):not([type="file"]),
+  select,
+  textarea {
+    font-size: 16px;
+    min-height: 44px;
+  }
+
+  input[type="file"] {
+    min-height: 48px;
+    padding: 10px;
+    font-size: 13px;
+  }
+
+  input[type="file"]::file-selector-button {
+    min-height: 36px;
+    padding: 7px 12px;
+    font-size: 13px;
+  }
+
+  /* Header ringkas dan judul halaman yang konsisten */
+  .halaman-tabbar header > div {
+    justify-content: center;
+    padding: 10px 12px;
+  }
+
+  .halaman-tabbar header .font-bold {
+    font-size: 16px;
+  }
+
+  .halaman-tabbar main,
+  .halaman-kegiatan main {
+    padding-left: 12px;
+    padding-right: 12px;
+    padding-top: 18px;
+    padding-bottom: 32px;
+  }
+
+  main h1,
+  .kegiatan-judul-halaman h1 {
+    font-size: 20px;
+    line-height: 1.3;
+  }
+
+  .kegiatan-subjudul {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .kegiatan-kartu-judul,
+  .kegiatan-tabel-header .kegiatan-kartu-judul {
+    margin-bottom: 12px;
+    font-size: 15px;
+  }
+
+  .kegiatan-item {
+    padding: 14px;
+  }
+
+  .kegiatan-item-judul {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .kegiatan-item-tanggal,
+  .kegiatan-item-isi {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* Tab bar bawah lebih lega, mudah disentuh, dan tidak tertutup konten */
+  .halaman-tabbar,
+  .halaman-kegiatan {
+    padding-bottom: calc(94px + env(safe-area-inset-bottom));
+  }
+
+  nav.nav-scroll,
+  .kegiatan-nav {
+    min-height: 76px;
+  }
+
+  nav.nav-scroll > a,
+  .tabbar-menu,
+  .kegiatan-nav-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    min-width: 56px;
+    font-size: 12px;
+    line-height: 1.2;
+  }
+
+  nav.nav-scroll > a.bg-emerald-700,
+  .kegiatan-nav-link.aktif,
+  .tabbar-menu[aria-expanded="true"] {
+    position: relative;
+    background: var(--hijau-muda);
+    color: var(--hijau-gelap);
+    font-weight: 700;
+  }
+
+  nav.nav-scroll > a.bg-emerald-700::before,
+  .kegiatan-nav-link.aktif::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 25%;
+    right: 25%;
+    height: 3px;
+    border-radius: 999px;
+    background: var(--hijau-utama);
+  }
+
+  .tabbar-menu[aria-expanded="true"]::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 25%;
+    right: 25%;
+    height: 3px;
+    border-radius: 999px;
+    background: var(--hijau-utama);
+  }
+
+  .tabbar-dropdown {
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    max-height: min(70vh, 420px);
+    overflow-y: auto;
+  }
+
+  .tabbar-dropdown > a,
+  .tabbar-dropdown > button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    font-size: 13px;
+  }
+
+  /* Logout dibedakan warnanya agar tidak tertukar dengan menu lain */
+  .tabbar-dropdown > button[onclick^="logout"],
+  .kegiatan-nav .kegiatan-logout {
+    background: #fef2f2;
+    color: #b91c1c;
+  }
+
+  /* Tombol utama mudah dijangkau jempol */
+  .kegiatan-tombol-kirim,
+  .kegiatan-tombol-export {
+    min-height: 44px;
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .kegiatan-modal-panel {
+    max-height: 92vh;
+    max-height: 92dvh;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  }
+
+  .kegiatan-modal-aksi .kegiatan-tombol-export {
+    flex: 1 1 140px;
+  }
+
+  /* Modal berbasis Tailwind tampil sebagai panel bawah (bottom sheet) */
+  #modal-edit,
+  #modal-akun,
+  #modal-edit-dokumen {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  #modal-edit > div,
+  #modal-akun > div,
+  #modal-edit-dokumen > div {
+    max-height: 90vh;
+    max-height: 90dvh;
+    overflow-y: auto;
+    border-radius: 18px 18px 0 0;
+    padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+  }
+
+  #modal-edit button,
+  #modal-akun button,
+  #modal-edit-dokumen button,
+  form button {
+    min-height: 44px;
+  }
+
+  /* Kartu aksi kegiatan: tombol lebih mudah disentuh */
+  .kegiatan-item .kegiatan-aksi {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .kegiatan-item .kegiatan-aksi button {
+    min-height: 36px;
+    padding: 6px 10px;
+    border: 1px solid var(--hijau-garis);
+    border-radius: 8px;
+    background: var(--hijau-muda);
+  }
+
+  .kegiatan-item .kegiatan-tombol-hapus {
+    border-color: #fecaca;
+    background: #fef2f2;
+  }
+
+  /* Kartu daftar (siswa, struktur, akun, dokumen) tidak mepet & tidak overflow */
+  .daftar-kartu {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .daftar-kartu > div {
+    padding: 12px;
+    border-radius: 12px;
+  }
+
+  .daftar-kartu .kartu-isi {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .daftar-kartu .kartu-judul {
+    font-size: 14px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .daftar-kartu .kartu-ket {
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .daftar-kartu .kartu-aksi {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .daftar-kartu .kartu-aksi > * {
+    flex: 1 1 88px;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 10px;
+    font-size: 12px;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  /* Tabel rekap lima kolom tetap terbaca tanpa terpotong */
+  .halaman-tabbar .rekap-tabel {
+    font-size: 12px;
+  }
+
+  .halaman-tabbar .rekap-tabel th,
+  .halaman-tabbar .rekap-tabel td {
+    padding: 8px 5px;
+    line-height: 1.4;
+    vertical-align: middle;
+  }
+
+  .halaman-tabbar .rekap-tabel th,
+  .halaman-tabbar .rekap-tabel td:nth-child(1),
+  .halaman-tabbar .rekap-tabel td:nth-child(3),
+  .halaman-tabbar .rekap-tabel td:nth-child(4) {
+    font-size: 11px;
+  }
+
+  .halaman-tabbar .rekap-tabel td:nth-child(2) {
+    overflow-wrap: anywhere;
+  }
+
+  .halaman-tabbar .rekap-tabel .rekap-tanggal,
+  .halaman-tabbar .rekap-tabel .rekap-aksi {
+    white-space: normal;
+  }
+
+  .halaman-tabbar .rekap-tabel .rekap-aksi {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    min-width: 52px;
+  }
+
+  .halaman-tabbar .rekap-tabel .rekap-aksi button {
+    min-height: 30px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    font-size: 11px;
+    text-align: center;
+  }
+
+  .halaman-tabbar .rekap-tabel .rekap-aksi button:first-child {
+    background: var(--hijau-muda);
+    color: var(--hijau-gelap);
+  }
+
+  .halaman-tabbar .rekap-tabel .rekap-aksi button:last-child {
+    background: #fef2f2;
+    color: #b91c1c;
+  }
+
+  /* Ringkasan dashboard: kartu kelima mengisi baris penuh */
+  .dashboard-grid:not(.dashboard-grid-dua) .dashboard-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .dashboard-card-angka {
+    font-size: 26px;
+  }
+
+  .dashboard-card-label {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  /* Kartu rekap di halaman export: nama panjang tidak mendesak angka */
+  #card-rekap-periode > div,
+  #card-rekap-bulanan > div,
+  #card-rincian-siswa > div {
+    gap: 8px;
+  }
+
+  #card-rekap-periode > div > div,
+  #card-rekap-bulanan > div > div,
+  #card-rincian-siswa > div > div {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  #card-rekap-periode > div > div > p:first-child,
+  #card-rekap-bulanan > div > div > p:first-child,
+  #card-rincian-siswa > div > div > p:first-child {
+    font-size: 13px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  #card-rekap-periode > div > span,
+  #card-rekap-bulanan > div > span,
+  #card-rincian-siswa > div > span {
+    flex-shrink: 0;
+    white-space: nowrap;
+    font-size: 11px;
+  }
+
+  #filter-bulan {
+    font-size: 16px;
+    min-height: 44px;
+  }
+
+  #filter-log-login {
+    width: 100%;
+    min-height: 44px;
+  }
+}

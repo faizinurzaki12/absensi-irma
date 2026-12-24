@@ -10,8 +10,8 @@
   </head>
   <body class="bg-gray-50 min-h-screen halaman-tabbar">
     <header class="bg-emerald-600 text-white shadow-md">
-      <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between flex-wrap gap-2">
-        <div class="flex items-center gap-2 font-bold text-lg">🕌 Absensi IRMA</div>
+      <div class="max-w-5xl mx-auto px-3 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center gap-2 font-bold text-base sm:text-lg">🕌 Absensi IRMA</div>
         <nav class="flex items-center gap-1 text-sm nav-scroll min-w-0 whitespace-nowrap pb-1">
           <a href="/dashboard" class="px-3 py-1.5 rounded-lg hover:bg-emerald-700 transisi">Dashboard</a>
           <a href="/users" class="px-3 py-1.5 rounded-lg hover:bg-emerald-700 transisi">Akun</a>
@@ -27,12 +27,12 @@
       </div>
     </header>
 
-    <main class="max-w-5xl mx-auto px-4 py-8">
+    <main class="max-w-5xl mx-auto px-3 py-5 sm:px-4 sm:py-8">
       <div class="flex items-center justify-between mb-1 flex-wrap gap-2">
-        <h1 class="text-2xl font-bold text-gray-800">Dokumen IRMA</h1>
-        <span id="status-jaringan" class="text-sm font-semibold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">Online</span>
+        <h1 class="text-xl sm:text-2xl font-bold text-gray-800">Dokumen IRMA</h1>
+        <span id="status-jaringan" class="text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full whitespace-nowrap">Online</span>
       </div>
-      <p class="text-sm text-gray-500 mb-4">
+      <p class="text-xs sm:text-sm text-gray-500 mb-4 leading-relaxed">
         Unggah arsip dokumen kegiatan, proposal, atau berkas lainnya. Semua akun petugas melihat daftar yang sama, dapat mengedit berkasnya langsung, dan mengunduh kembali.
       </p>
 
@@ -40,20 +40,20 @@
       <p id="pesan-status" class="mb-4 text-sm hidden"></p>
 
       <!-- FORM UNGGAH DOKUMEN -->
-      <div class="bg-white rounded-2xl shadow p-6 border border-gray-100 mb-6">
+      <div class="bg-white rounded-2xl shadow p-4 sm:p-6 border border-gray-100 mb-6">
         <form id="form-dokumen" class="flex flex-col gap-3">
           <div>
             <label for="file-dokumen" class="block text-sm font-medium text-gray-700 mb-1">Berkas Dokumen</label>
             <input type="file" id="file-dokumen" class="w-full" multiple required />
             <p class="text-xs text-gray-500 mt-1">Nama dokumen diambil dari nama berkas. Bisa pilih banyak file sekaligus.</p>
           </div>
-          <button type="submit" id="tombol-unggah" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2 rounded-lg transisi">Unggah Dokumen</button>
+          <button type="submit" id="tombol-unggah" class="w-full min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2 rounded-lg transisi">Unggah Dokumen</button>
         </form>
       </div>
 
       <!-- MODAL EDIT BERKAS -->
       <div id="modal-edit-dokumen" class="hidden fixed inset-0 bg-black/40 flex items-center justify-center px-4 z-50">
-        <div class="bg-white rounded-2xl shadow-xl p-6 w-full max-w-sm">
+        <div class="bg-white rounded-2xl shadow-xl p-5 sm:p-6 w-full max-w-sm">
           <h2 class="font-semibold text-gray-700 mb-1">Edit Dokumen</h2>
           <p id="nama-dokumen-diedit" class="text-sm text-gray-500 mb-4 break-words"></p>
           <form id="form-edit-dokumen" class="space-y-3">
@@ -64,8 +64,8 @@
               <p class="text-xs text-gray-500 mt-1">Berkas lama akan diganti dengan berkas yang dipilih.</p>
             </div>
             <div class="flex gap-2 pt-2">
-              <button type="submit" id="tombol-simpan-edit" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 rounded-lg transisi">Simpan Perubahan</button>
-              <button type="button" onclick="tutupModalEdit()" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-2 rounded-lg transisi">Batal</button>
+              <button type="submit" id="tombol-simpan-edit" class="flex-1 min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 rounded-lg transisi">Simpan Perubahan</button>
+              <button type="button" onclick="tutupModalEdit()" class="flex-1 min-h-[44px] bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-2 rounded-lg transisi">Batal</button>
             </div>
           </form>
         </div>
@@ -102,7 +102,7 @@
           </table>
         </div>
 
-        <div id="kartu-dokumen" class="block sm:hidden space-y-3 p-4">
+        <div id="kartu-dokumen" class="block sm:hidden daftar-kartu p-4">
           <p class="text-center py-6 text-gray-400">Memuat dokumen...</p>
         </div>
       </div>
@@ -267,15 +267,16 @@
             const nama = DokumenLogic.namaTampil(d);
             const url = d.public_url || "";
             return `
-        <div class="bg-gray-50 border border-gray-200 p-3 rounded-xl space-y-2">
-          <div>
-            <p class="font-bold text-gray-800 text-sm break-words">${escapeHtml(nama)}</p>
-            <p class="text-xs text-gray-500">${escapeHtml(DokumenLogic.ekstensiDokumen(d.nama_file || nama))} - ${escapeHtml(DokumenLogic.formatUkuran(d.ukuran))} - ${escapeHtml(formatTanggalIndonesiaRekap(d.created_at) || "-")}</p>
+        <div class="bg-gray-50 border border-gray-200 p-3 rounded-xl">
+          <div class="kartu-isi">
+            <p class="kartu-judul font-bold text-gray-800">${escapeHtml(nama)}</p>
+            <p class="kartu-ket text-gray-500 mt-0.5">${escapeHtml(DokumenLogic.ekstensiDokumen(d.nama_file || nama))} - ${escapeHtml(DokumenLogic.formatUkuran(d.ukuran))}</p>
+            <p class="kartu-ket text-gray-500">${escapeHtml(formatTanggalIndonesiaRekap(d.created_at) || "-")}</p>
           </div>
-          <div class="flex gap-2 text-xs font-semibold">
-            <button type="button" onclick="bukaEdit('${escapeHtml(d.id)}')" class="flex-1 text-emerald-700 bg-emerald-50 px-2 py-1.5 rounded-md border border-emerald-200">Edit</button>
-            <a href="${escapeHtml(url)}" download="${escapeHtml(nama)}" class="flex-1 text-center text-blue-700 bg-blue-50 px-2 py-1.5 rounded-md border border-blue-200">Download</a>
-            <button type="button" onclick="hapusDokumen('${escapeHtml(d.id)}')" class="flex-1 text-red-600 bg-red-50 px-2 py-1.5 rounded-md border border-red-200">Hapus</button>
+          <div class="kartu-aksi text-xs font-semibold">
+            <button type="button" onclick="bukaEdit('${escapeHtml(d.id)}')" class="text-emerald-700 bg-emerald-50 rounded-md border border-emerald-200">Edit</button>
+            <a href="${escapeHtml(url)}" download="${escapeHtml(nama)}" class="text-blue-700 bg-blue-50 rounded-md border border-blue-200">Download</a>
+            <button type="button" onclick="hapusDokumen('${escapeHtml(d.id)}')" class="text-red-600 bg-red-50 rounded-md border border-red-200">Hapus</button>
           </div>
         </div>`;
           })
