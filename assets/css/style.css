@@ -58,6 +58,55 @@ button.spinner-enabled {
   padding-right: 28px;
 }
 
+/* Umpan balik animasi pada tombol itu sendiri saat diklik.
+   Berlaku untuk semua tombol lewat assets/js/button-feedback.js. */
+@keyframes tombolKlikTekan {
+  0% {
+    transform: scale(0.96);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45);
+  }
+  55% {
+    transform: scale(1.015);
+    box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+}
+
+@keyframes tombolKlikKilau {
+  0% {
+    left: -60%;
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    left: 120%;
+    opacity: 0;
+  }
+}
+
+button.tombol-klik-animasi {
+  position: relative;
+  overflow: hidden;
+  animation: tombolKlikTekan 0.5s ease-out;
+}
+
+button.tombol-klik-animasi::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 45%;
+  left: -60%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  pointer-events: none;
+  animation: tombolKlikKilau 0.5s ease-out;
+}
+
 /* Navigasi halaman Tailwind: satu baris yang bisa digeser di layar sempit
    supaya tidak menumpuk banyak baris di handphone. */
 .nav-scroll {

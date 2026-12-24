@@ -857,3 +857,87 @@ test("file baru tidak memakai emoji atau ikon", () => {
     assert.equal(polaEmoji.test(bacaFile(nama)), false, nama + " masih mengandung emoji");
   });
 });
+
+test("LaporanLogic mengekspor bangunSheetSiswa untuk tombol download data siswa", () => {
+  assert.equal(typeof Laporan.bangunSheetSiswa, "function");
+  assert.deepEqual(
+    Laporan.bangunSheetSiswa([{ id: "u1", nama_siswa: "Aisyah", kelas: "XI" }, { kelas: "X" }]),
+    [
+      { nama_siswa: "Aisyah", kelas: "XI", id: "u1" },
+      { nama_siswa: "Tanpa Nama", kelas: "X", id: "" },
+    ]
+  );
+  assert.equal(bacaFile("export.html").includes("Laporan.bangunSheetSiswa(daftarSiswaMentah)"), true);
+});
+
+test("semua halaman memasang animasi umpan balik pada tombol", () => {
+  const js = bacaFile("assets/js/button-feedback.js");
+  const css = bacaFile("assets/css/style.css");
+  assert.equal(js.includes('"tombol-klik-animasi"'), true);
+  assert.equal(js.includes('target.closest("button")'), true);
+  assert.equal(css.includes("button.tombol-klik-animasi"), true);
+  assert.equal(css.includes("@keyframes tombolKlikTekan"), true);
+  assert.equal(css.includes("@keyframes tombolKlikKilau"), true);
+
+  [
+    "index.html", "dashboard.html", "siswa.html", "tambah.html", "rekap.html",
+    "kegiatan.html", "export.html", "users.html", "struktur.html", "dokumen.html",
+  ].forEach((nama) => {
+    assert.equal(bacaFile(nama).includes('src="assets/js/button-feedback.js"'), true, nama + " belum memasang animasi tombol");
+  });
+});
+
+test("logika catatan login mendukung filter jam ini, hari ini, dan format Indonesia", () => {
+  const LoginLog = require("../assets/js/login-log.js");
+  const sekarang = "2026-12-24T10:30:00.000Z";
+  const awal = { daftar: [], baru: true };
+  const masuk = LoginLog.catatLogin(
+    { id: "l1", user_id: "u1", email: "admin@irma.id", nama_petugas: "Admin", waktu: sekarang },
+    awal.daftar,
+    sekarang
+  );
+  assert.equal(masuk.baru, true);
+  assert.equal(masuk.daftar.length, 1);
+
+  const duplikat = LoginLog.catatLogin(
+    { user_id: "u1", waktu: "2026-12-24T10:32:00.000Z" },
+    masuk.daftar,
+    "2026-12-24T10:32:00.000Z"
+  );
+  assert.equal(duplikat.baru, false);
+  assert.equal(duplikat.daftar.length, 1);
+
+  const lain = LoginLog.catatLogin(
+    { id: "l2", user_id: "u2", email: "petugas@irma.id", waktu: "2026-12-23T07:15:00.000Z" },
+    duplikat.daftar,
+    sekarang
+  );
+  assert.equal(lain.daftar.length, 2);
+  assert.equal(LoginLog.filterLogin(lain.daftar, "semua", sekarang).length, 2);
+  assert.equal(LoginLog.filterLogin(lain.daftar, "jam_ini", sekarang).length, 1);
+  assert.equal(LoginLog.filterLogin(lain.daftar, "hari_ini", sekarang).length, 1);
+  assert.equal(LoginLog.formatWaktuLogin(sekarang).includes("Desember 2026"), true);
+  assert.equal(LoginLog.formatWaktuLogin(sekarang).includes("-"), false);
+
+  const lengkap = LoginLog.lengkapiNama(lain.daftar, [{ id: "u1", nama_petugas: "Admin IRMA", email: "admin@irma.id" }]);
+  assert.equal(lengkap[0].nama_petugas, "Admin IRMA");
+});
+
+test("riwayat login hanya ditampilkan untuk admin di halaman akun", () => {
+  const html = bacaFile("users.html");
+  [
+    'id="panel-log-login"',
+    'id="filter-log-login"',
+    'id="tabel-log-login-body"',
+    'id="kartu-log-login"',
+    "muatRiwayatLogin()",
+    "renderRiwayatLogin()",
+    'classList.toggle("hidden", peranSaya !== UsersLogic.ADMIN)',
+    "LoginLog.muatDariServer()",
+  ].forEach((bagian) => {
+    assert.equal(html.includes(bagian), true, "Panel riwayat login tidak lengkap: " + bagian);
+  });
+
+  assert.equal(bacaFile("assets/js/supabase-client.js").includes("_catatAksesPetugas(session)"), true);
+  assert.equal(bacaFile("index.html").includes("LoginLog.catatDiPerangkat("), true);
+});

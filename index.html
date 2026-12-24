@@ -38,6 +38,8 @@
     <!-- 1. CDN Pustaka Resmi Supabase dengan versi stabil -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.8"></script>
     <!-- 2. Skrip Inisialisasi Klien (Harus di atas sebelum digunakan) -->
+    <script src="assets/js/button-feedback.js"></script>
+    <script src="assets/js/login-log.js"></script>
     <script src="assets/js/supabase-client.js"></script>
     <script>
       // Sekarang fungsi ini sudah bisa dibaca karena file supabase-client.js dimuat lebih dulu di <head>
@@ -56,7 +58,7 @@
         btn.classList.add("spinner-enabled");
         btn.innerHTML = '<span class="spinner"></span> Tunggu Bentar....';
 
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
         if (error) {
           pesanError.textContent = "Login gagal: " + error.message;
@@ -66,6 +68,15 @@
           btn.classList.remove("spinner-enabled");
           btn.innerHTML = "Masuk Sekarang";
           return;
+        }
+
+        if (data && data.user && typeof LoginLog !== "undefined" && LoginLog) {
+          LoginLog.catatDiPerangkat({
+            user_id: data.user.id,
+            email: data.user.email || email,
+            nama_petugas: (data.user.user_metadata && data.user.user_metadata.nama_petugas) || "",
+            waktu: new Date().toISOString(),
+          });
         }
 
         window.location.href = "/dashboard";

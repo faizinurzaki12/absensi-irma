@@ -2,6 +2,11 @@
 
 > Versi terbaru ditampilkan di atas; rilis awal 1.0.0 berada di bagian paling bawah.
 
+## Versi 1.26.0 - 24 Desember 2026
+- Perbaikan: error `Laporan.bangunSheetSiswa is not a function` saat menekan **Download Data Siswa** sudah diperbaiki dengan mengekspor fungsi `bangunSheetSiswa` (serta `pecahTanggal` dan `susunTanggal`) dari `assets/js/laporan-logic.js` ke `window.LaporanLogic`.
+- Fitur: semua tombol di seluruh halaman kini memberikan animasi umpan balik tepat pada elemen tombolnya sendiri saat diklik (efek tekan + kilau) lewat `assets/js/button-feedback.js` dan gaya di `assets/css/style.css`.
+- Fitur: halaman **Akun** kini memiliki panel **Riwayat Login Petugas** khusus **Admin** (tersembunyi untuk role Pengurus), dengan filter **Hari Ini**, **Jam Ini**, dan **Semua Waktu**, tampil sebagai tabel di laptop dan kartu di handphone. Waktu login dicatat otomatis saat petugas login atau membuka halaman, ditampilkan dalam format Indonesia `tanggal bulan tahun, jam.menit`; catatan tersimpan di perangkat dan opsional tersinkron ke Supabase lewat `tabel_login_log` (SQL manual tersedia di folder `sql/`).
+
 ## Versi 1.25.0 - 18 Desember 2026
 - Perbaikan: error tambah akun `email rate limit exceeded` / `429 Too Many Requests` sekarang ditangani dengan pesan yang jelas. Pesan menjelaskan bahwa batas kirim email Supabase tercapai dan memberi solusi: tunggu beberapa menit, matikan konfirmasi email untuk akun internal (Authentication > Providers > Email > Confirm email), atau buat akun lewat Dashboard Supabase > Authentication > Users > Add user.
 

@@ -46,6 +46,19 @@ function _konsumsiPenandaLogout() {
   return false;
 }
 
+/** Catat aktivitas login petugas untuk panel riwayat khusus admin. */
+function _catatAksesPetugas(session) {
+  if (typeof LoginLog === "undefined" || !LoginLog || typeof LoginLog.catatDiPerangkat !== "function") return;
+  const user = session && session.user ? session.user : null;
+  if (!user) return;
+  LoginLog.catatDiPerangkat({
+    user_id: user.id,
+    email: user.email || "",
+    nama_petugas: (user.user_metadata && user.user_metadata.nama_petugas) || "",
+    waktu: new Date().toISOString(),
+  });
+}
+
 /** Hapus semua kunci sesi supabase-js, termasuk fallback offline. */
 function _hapusSesiLokal() {
   try {
@@ -79,14 +92,20 @@ async function requireAuth() {
     const {
       data: { session },
     } = await supabase.auth.getSession();
-    if (session) return session;
+    if (session) {
+      _catatAksesPetugas(session);
+      return session;
+    }
   } catch (e) {
     // getSession bisa melempar error saat offline & butuh refresh ke server
   }
 
   if (!navigator.onLine) {
     const sesiOffline = _bacaSesiOfflineDariStorage();
-    if (sesiOffline) return sesiOffline;
+    if (sesiOffline) {
+      _catatAksesPetugas(sesiOffline);
+      return sesiOffline;
+    }
   }
 
   window.location.href = "/";

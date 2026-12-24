@@ -104,6 +104,40 @@
           <p class="text-center py-6 text-gray-400">Memuat akun...</p>
         </div>
       </div>
+
+      <!-- RIWAYAT LOGIN (KHUSUS ADMIN) -->
+      <div id="panel-log-login" class="hidden bg-white rounded-2xl shadow border border-gray-100 overflow-hidden mt-6">
+        <div class="p-4 border-b border-gray-100 flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h2 class="font-semibold text-gray-800">Riwayat Login Petugas</h2>
+            <p class="text-xs text-gray-500 mt-0.5">Catatan login kapan saja, hanya bisa dilihat admin.</p>
+          </div>
+          <select id="filter-log-login" class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+            <option value="hari_ini" selected>Hari Ini</option>
+            <option value="jam_ini">Jam Ini</option>
+            <option value="semua">Semua Waktu</option>
+          </select>
+        </div>
+
+        <div class="hidden sm:block overflow-x-auto">
+          <table class="w-full text-sm akun-tabel" id="tabel-log-login">
+            <thead class="bg-emerald-50 text-emerald-800">
+              <tr>
+                <th class="text-left px-4 py-3 font-semibold">Nama Petugas</th>
+                <th class="text-left px-4 py-3 font-semibold">Email Login</th>
+                <th class="text-left px-4 py-3 font-semibold">Waktu Login</th>
+              </tr>
+            </thead>
+            <tbody id="tabel-log-login-body" class="divide-y divide-gray-100">
+              <tr><td colspan="3" class="text-center py-6 text-gray-400">Memuat riwayat login...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="kartu-log-login" class="block sm:hidden space-y-3 p-4">
+          <p class="text-center py-6 text-gray-400">Memuat riwayat login...</p>
+        </div>
+      </div>
     </main>
 
     <!-- MODAL TAMBAH / EDIT AKUN -->
@@ -141,6 +175,8 @@
       </div>
     </div>
 
+    <script src="assets/js/button-feedback.js"></script>
+    <script src="assets/js/login-log.js"></script>
     <script src="assets/js/navbar.js"></script>
     <script src="assets/js/supabase-client.js"></script>
     <script src="assets/js/offline-store.js"></script>
@@ -150,6 +186,7 @@
       let sesiUser = null;
       let semuaAkunCache = [];
       let peranSaya = UsersLogic.PENGURUS;
+      let semuaLogLogin = [];
 
       async function init() {
         const session = await requireAuth();
@@ -160,6 +197,7 @@
 
         document.getElementById("form-profil").addEventListener("submit", simpanProfil);
         document.getElementById("form-akun").addEventListener("submit", simpanAkun);
+        document.getElementById("filter-log-login").addEventListener("change", renderRiwayatLogin);
         await muatDaftarAkun();
       }
 
@@ -200,10 +238,51 @@
         document.getElementById("avatar-akun").textContent = UsersLogic.inisial(info.nama);
         document.getElementById("total-akun").textContent = semuaAkunCache.length;
         document.getElementById("tombol-tambah-akun").classList.toggle("hidden", peranSaya !== UsersLogic.ADMIN);
+        document.getElementById("panel-log-login").classList.toggle("hidden", peranSaya !== UsersLogic.ADMIN);
 
         if (profilSaya) document.getElementById("nama_petugas").value = profilSaya.nama_petugas || "";
 
         renderDaftarAkun();
+        if (peranSaya === UsersLogic.ADMIN) await muatRiwayatLogin();
+      }
+
+      async function muatRiwayatLogin() {
+        const lokal = typeof LoginLog !== "undefined" && LoginLog ? LoginLog.bacaLokal() : [];
+        const server = typeof LoginLog !== "undefined" && LoginLog ? await LoginLog.muatDariServer() : [];
+        semuaLogLogin = LoginLog.gabungkanLogin(lokal, server);
+        renderRiwayatLogin();
+      }
+
+      function renderRiwayatLogin() {
+        const panel = document.getElementById("panel-log-login");
+        if (panel.classList.contains("hidden")) return;
+        const filter = document.getElementById("filter-log-login").value;
+        const terfilter = LoginLog.filterLogin(semuaLogLogin, filter);
+        const daftar = LoginLog.lengkapiNama(terfilter, semuaAkunCache);
+        const tbody = document.getElementById("tabel-log-login-body");
+        const kartu = document.getElementById("kartu-log-login");
+
+        if (daftar.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="3" class="text-center py-6 text-gray-400">Belum ada aktivitas login pada periode ini.</td></tr>';
+          kartu.innerHTML = '<p class="text-center py-6 text-gray-400">Belum ada aktivitas login pada periode ini.</p>';
+          return;
+        }
+
+        tbody.innerHTML = daftar.map((item) => `
+          <tr>
+            <td class="px-4 py-3 akun-nama font-semibold text-gray-800">${escapeHtml(item.nama_petugas)}</td>
+            <td class="px-4 py-3 break-all">${escapeHtml(item.email || "-")}</td>
+            <td class="px-4 py-3 whitespace-nowrap text-gray-600">${escapeHtml(item.waktu_tampil)}</td>
+          </tr>
+        `).join("");
+
+        kartu.innerHTML = daftar.map((item) => `
+          <div class="bg-emerald-50/40 border border-emerald-100 p-3 rounded-xl">
+            <p class="text-sm font-bold text-gray-800 break-words">${escapeHtml(item.nama_petugas)}</p>
+            <p class="text-xs text-gray-500 break-all mt-0.5">${escapeHtml(item.email || "-")}</p>
+            <p class="text-xs text-emerald-800 font-semibold mt-1">${escapeHtml(item.waktu_tampil)}</p>
+          </div>
+        `).join("");
       }
 
       function renderDaftarAkun() {

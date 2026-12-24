@@ -48,8 +48,8 @@ Tampilannya dioptimalkan untuk handphone. Pada layar sempit, navigasi berubah me
 ### Laporan dan ekspor
 - Filter bulan dan tahun statistik.
 - Kartu statistik dan siswa paling rajin untuk kelas **XI** dan **X** sesuai periode yang dipilih.
-- Ekspor Excel sekarang menghasilkan **dua sheet**: "Kehadiran Bulanan" berisi kolom `nama_siswa`, `kelas`, dan `kehadiran_<YYYY-MM>` per bulan yang difilter; serta sheet "Data Siswa" berisi daftar lengkap semua siswa beserta ID dan kelasnya (termasuk siswa tanpa catatan absensi pada bulan tersebut).
-- Filter bulan dan tahun statistik menentukan kolom kehadiran di sheet Kehadiran Bulanan.
+- Halaman **Export** menyediakan dua tombol terpisah: **Download Data Siswa** (sheet "Data Siswa": daftar lengkap semua siswa beserta ID dan kelasnya) dan **Download Data Absensi** (sheet "Kehadiran Bulanan": kolom `nama_siswa`, `kelas`, dan `kehadiran_<YYYY-MM>` per bulan yang difilter).
+- Filter bulan dan tahun statistik menentukan kolom kehadiran pada unduhan data absensi.
 
 ### Offline dan sinkronisasi
 - Setiap perubahan langsung tersimpan di `localStorage` dan tampil seketika di layar.
@@ -65,6 +65,7 @@ Tampilannya dioptimalkan untuk handphone. Pada layar sempit, navigasi berubah me
 - Daftar akun petugas tersaji sebagai tabel di laptop dan kartu di handphone, lengkap dengan kolom role serta tombol **Edit** dan **Hapus**.
 - Pengurus boleh mengedit pengurus lain, tetapi tidak bisa menghapus akun; tombol **Tambah Akun** dan **Hapus** hanya aktif untuk admin.
 - Tombol **Tambah Akun** menambah login baru lewat Supabase Auth dan menyimpan nama, email, serta role-nya sebagai profil.
+- Setiap login petugas dicatat waktunya. **Riwayat Login Petugas** (Hari Ini, Jam Ini, atau Semua Waktu) hanya tampil untuk **Admin**; SQL opsional untuk menyimpan catatan ini bersama di Supabase ada di folder `sql/`.
 - Akun yang dihapus admin benar-benar hilang: profil di `tabel_users`, login di Supabase Auth, dan salinan lokalnya ikut dihapus permanen.
 
 ### Dokumen
@@ -74,6 +75,7 @@ Tampilannya dioptimalkan untuk handphone. Pada layar sempit, navigasi berubah me
 
 ### Tampilan
 - Semua tanggal memakai urutan tanggal-bulan-tahun dalam bahasa Indonesia, misalnya `17 November 2026`; tanggal mentah `2026-11-17` dan cap waktu ISO tidak ditampilkan.
+- Setiap tombol di seluruh halaman memberikan animasi umpan balik (tekan + kilau) tepat pada elemen tombol saat diklik.
 - Responsif di layar handphone; teks panjang dibungkus dan lebar elemen dibatasi agar tidak keluar layar.
 - Tab bar bawah berisi **Dashboard**, **Siswa**, **Kegiatan**, **Export**, dan tombol **Lainnya** (Akun, Input Absensi, Rekap, Logout).
 - Dropdown **Lainnya** muncul ke atas, ditutup dengan klik di luar atau tombol `Escape`, dan tinggi tab bar ditambah agar mudah disentuh.
