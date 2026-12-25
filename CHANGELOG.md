@@ -2,6 +2,10 @@
 
 > Versi terbaru ditampilkan di atas; rilis awal 1.0.0 berada di bagian paling bawah.
 
+## Versi 1.31.0 - 25 Desember 2026
+- Perubahan: halaman **Export** dan **Dashboard** tidak lagi menampilkan tombol/pilihan unduh backup manual; keduanya hanya memuat **catatan backup otomatis bulanan** (tanggal 1 pukul 01.00 WIB langsung ke folder Google Drive) beserta tautan ke folder tujuan.
+- Penyesuaian: skrip Apps Script lokal kini memakai nilai bawaan `SUPABASE_URL` dan `FOLDER_ID` (`1nS7WqpzWy1jPIVQbDX4Df1yFyII_7llq`), sehingga cukup mengisi `SUPABASE_KEY` di **Project Settings → Script Properties**. `README.md` memuat tabel Property/Value, cara mengambil ID dari URL folder Drive, dan lokasi kunci Supabase.
+
 ## Versi 1.30.0 - 25 Desember 2026
 - Dokumentasi: panduan **backup otomatis ke Google Drive memakai Google Apps Script** ditambahkan di `README.md`. Skripnya berjalan terjadwal setiap tanggal 1 pukul 01.00 WIB, mengambil data absensi bulan sebelumnya dari Supabase, dan menyimpan file `Absen-NamaBulan-Tahun.xlsx` langsung ke folder Drive pilihan dengan konfigurasi di Script Properties.
 - Privasi: folder `apps-script/` dan berkas `.gs` sengaja dimasukkan ke `.gitignore` agar **App Script tidak pernah diunggah ke GitHub**; skrip hanya disimpan lokal / di akun Google Apps Script pemilik.

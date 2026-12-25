@@ -51,14 +51,24 @@ Tampilannya dioptimalkan untuk handphone. Pada layar sempit, navigasi berubah me
 - Halaman **Export** menyediakan dua tombol terpisah: **Download Data Siswa** (sheet "Data Siswa", kolom `Nama` dan `Kelas` tanpa ID, diurutkan dari kelas X sampai XII) dan **Download Data Absensi** (sheet "Rekap Absensi", rekap seluruh bulan dengan kolom `Nama`, `Kelas`, `Keterangan`, serta `Tanggal dan hari`).
 - Filter bulan dan tahun statistik tetap dipakai untuk ringkasan halaman; unduhan data absensi berisi seluruh rekap absensi agar lengkap per bulan.
 
-### Backup bulanan ke Google Drive
-- Setiap tanggal 1 muncul **Pengingat backup bulanan** di dashboard dan penanda **Jangan lupa backup hari ini** di halaman Export untuk bulan yang baru saja selesai.
-- Pilih bulan pada kolom **Bulan yang Di-backup** lalu klik **Unduh Backup Excel**. File yang dihasilkan berformat Excel dengan nama **`Absen-NamaBulan-Tahun.xlsx`** (misalnya `Absen-Desember-2026.xlsx`), berisi rekap absensi bulan tersebut dengan kolom `Nama`, `Kelas`, `Keterangan`, dan `Tanggal dan hari`.
-- Status **Sudah diunduh** dicatat di perangkat agar backup bulan itu tidak terlewat dua kali.
-- Cara menyimpan ke folder Google Drive sendiri:
-  1. Di handphone: buka aplikasi **Google Drive** &gt; masuk ke folder backup yang sudah dibuat &gt; **Upload** &gt; pilih file `Absen-NamaBulan-Tahun.xlsx` dari folder Unduhan.
-  2. Di laptop: pasang **Google Drive for Desktop**, atur agar folder Unduhan tersinkron ke Drive, maka setiap file backup yang diunduh langsung masuk ke folder Google Drive.
-  3. **Otomatis penuh lewat Google Apps Script:** skripnya disediakan terpisah di folder lokal `apps-script/` (sengaja **tidak diunggah ke repository/GitHub**). Skrip ini berjalan dengan *time-driven trigger* setiap tanggal 1 pukul 01.00 WIB, menarik `tabel_absensi` dan `tabel_siswa` lewat REST Supabase, lalu menyimpan `Absen-NamaBulan-Tahun.xlsx` langsung ke folder Drive milik Anda. Konfigurasinya (`SUPABASE_URL`, `SUPABASE_KEY`, `FOLDER_ID`) disimpan di **Script Properties** akun Google Anda, bukan di kode aplikasi.
+### Backup bulanan otomatis ke Google Drive
+- Backup **berjalan otomatis tanpa klik unduh** lewat Google Apps Script setiap **tanggal 1 pukul 01.00 WIB**. File Excel **`Absen-NamaBulan-Tahun.xlsx`** (misalnya `Absen-Desember-2026.xlsx`, kolom `Nama`, `Kelas`, `Keterangan`, `Tanggal dan hari`) langsung masuk ke folder Google Drive yang sudah disiapkan.
+- Halaman **Export** dan **Dashboard** hanya menampilkan **catatan** bahwa backup otomatis berjalan tiap bulan; tidak ada lagi tombol unduh backup manual.
+
+#### Cara mengisi Script Properties (sekali saja)
+1. Buka `https://script.google.com` → **New project**, lalu tempel skrip dari folder lokal `apps-script/backup_absen.gs` (file `.gs` sengaja **tidak diunggah ke GitHub**).
+2. Klik ikon **Project Settings** (roda gigi) → **Script Properties** → **Add script property**. Isi kolom **Property** dan **Value** sebagai berikut:
+
+   | Property | Value |
+   | --- | --- |
+   | `SUPABASE_URL` | `https://shbagbqrcmzqxdjcacsz.supabase.co` (sama seperti `SUPABASE_URL` di `assets/js/supabase-client.js`) |
+   | `SUPABASE_KEY` | **anon public key** dari Supabase Dashboard → **Project Settings → API → Project API keys** (bila RLS menolak, pakai `service_role`); jangan membagikan kunci ini |
+   | `FOLDER_ID` | `1nS7WqpzWy1jPIVQbDX4Df1yFyII_7llq` |
+
+   `SUPABASE_URL` dan `FOLDER_ID` juga sudah menjadi nilai bawaan di skrip, jadi bila ingin ringkas cukup isi `SUPABASE_KEY` saja.
+3. **Cara mendapatkan `FOLDER_ID` dari link folder:**
+   `https://drive.google.com/drive/folders/1nS7WqpzWy1jPIVQbDX4Df1yFyII_7llq?hl=ID` → ambil teks setelah `/folders/` sampai sebelum `?`, yaitu **`1nS7WqpzWy1jPIVQbDX4Df1yFyII_7llq`**.
+4. Di **Project Settings**, set **Time zone** ke `Asia/Jakarta`, lalu jalankan fungsi `pasangTriggerBulanan()` sekali untuk memasang jadwal otomatis. Jalankan `backupAbsenBulanan()` bila ingin uji coba sekarang.
 
 ### Offline dan sinkronisasi
 - Setiap perubahan langsung tersimpan di `localStorage` dan tampil seketika di layar.

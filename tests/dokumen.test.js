@@ -1015,29 +1015,42 @@ test("pengingat backup tanggal 1 menargetkan bulan yang baru selesai", () => {
   assert.equal(tanggalBiasa.kunci, "2026-11");
 });
 
-test("halaman Export menyediakan backup Excel bulanan dan panduan Google Drive", () => {
+test("halaman Export hanya memuat catatan backup otomatis tanpa unduh manual", () => {
   const html = bacaFile("export.html");
+  [
+    "Catatan Backup Otomatis Bulanan",
+    "tidak perlu menekan tombol unduh",
+    "tanggal 1 pukul 01.00 WIB",
+    "Absen-NamaBulan-Tahun.xlsx",
+    'id="jadwal-backup-berikutnya"',
+    "Laporan.bulanBackupTanggalSatu(now)",
+    "1nS7WqpzWy1jPIVQbDX4Df1yFyII_7llq",
+  ].forEach((bagian) => {
+    assert.equal(html.includes(bagian), true, "Catatan backup otomatis belum menyambung " + bagian);
+  });
+
   [
     'id="backup-bulan"',
     'id="btn-backup-bulanan"',
-    'id="status-backup-bulanan"',
-    'id="nama-file-backup"',
-    "Laporan.namaFileBackup(bulan)",
-    "Laporan.bulanBackupTanggalSatu(now)",
+    "Unduh Backup Excel",
     "irma_backup_bulanan",
     "simpanCatatanBackup(",
     "perbaruiStatusBackup()",
-    "Jangan lupa backup hari ini",
-    "Google Drive for Desktop",
-    "Upload",
   ].forEach((bagian) => {
-    assert.equal(html.includes(bagian), true, "Backup bulanan belum menyambung " + bagian);
+    assert.equal(html.includes(bagian), false, "Backup manual tidak boleh tetap ada: " + bagian);
   });
 
-  assert.equal(bacaFile("assets/js/dashboard-page.js").includes("tampilkanPengingatBackup"), true);
+  const dashboard = bacaFile("assets/js/dashboard-page.js");
+  assert.equal(dashboard.includes("tampilkanPengingatBackup"), true);
+  assert.equal(dashboard.includes("tidak perlu unduh manual"), true);
+  assert.equal(dashboard.includes("irma_backup_bulanan"), false);
+
   const readme = bacaFile("README.md");
   assert.equal(readme.includes("Absen-NamaBulan-Tahun.xlsx"), true);
-  assert.equal(readme.includes("Google Drive"), true);
+  assert.equal(readme.includes("1nS7WqpzWy1jPIVQbDX4Df1yFyII_7llq"), true);
+  assert.equal(readme.includes("Project Settings"), true);
+  assert.equal(readme.includes("Script Properties"), true);
+  assert.equal(readme.includes("SUPABASE_KEY"), true);
 });
 
 test("logo masjid memakai logo.png dan favicon memakai favicon.png di semua halaman", () => {
@@ -1113,7 +1126,7 @@ test("App Script backup otomatis tidak diunggah ke repository", () => {
 
   const readme = bacaFile("README.md");
   assert.equal(readme.includes("Google Apps Script"), true);
-  assert.equal(readme.includes("tidak diunggah ke repository/GitHub"), true);
+  assert.equal(readme.includes("tidak diunggah ke GitHub"), true);
   assert.equal(readme.includes("Script Properties"), true);
 
   // Tidak ada source App Script (.gs) yang ikut ter-commit di repository.
@@ -1125,7 +1138,11 @@ test("App Script backup otomatis tidak diunggah ke repository", () => {
   const lokal = path.join(akarProject, "apps-script", "backup_absen.gs");
   if (fs.existsSync(lokal)) {
     const skrip = fs.readFileSync(lokal, "utf8");
-    ["backupAbsenBulanan", "pasangTriggerBulanan", "onMonthDay(1)", "Absen-", ".xlsx", "FOLDER_ID"].forEach((bagian) => {
+    [
+      "backupAbsenBulanan", "pasangTriggerBulanan", "onMonthDay(1)", "Absen-", ".xlsx",
+      "FOLDER_ID", "SUPABASE_KEY", "SUPABASE_URL_DEFAULT", "FOLDER_ID_DEFAULT",
+      "1nS7WqpzWy1jPIVQbDX4Df1yFyII_7llq", "tampilkanPetunjuk", "Script Properties",
+    ].forEach((bagian) => {
       assert.equal(skrip.includes(bagian), true, "Skrip lokal belum menyambung " + bagian);
     });
   }

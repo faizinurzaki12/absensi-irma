@@ -61,28 +61,19 @@
       .join("");
   }
 
-  /** Pengingat backup absensi setiap tanggal 1 (bulan lalu). */
+  /** Catatan backup otomatis setiap tanggal 1 (bulan lalu). */
   function tampilkanPengingatBackup() {
     var notif = elemen("notifikasi-dashboard");
     if (!notif || !Laporan.bulanBackupTanggalSatu) return;
     var target = Laporan.bulanBackupTanggalSatu(new Date());
     if (!target.hariIniTanggalSatu) return;
 
-    var sudah = false;
-    try {
-      var catatan = JSON.parse(localStorage.getItem("irma_backup_bulanan") || "{}");
-      sudah = !!(catatan && catatan[target.kunci]);
-    } catch (e) {
-      sudah = false;
-    }
-    if (sudah) return;
-
     notif.hidden = false;
     notif.className = "kegiatan-notifikasi info";
     notif.innerHTML =
-      "Pengingat backup bulanan: jangan lupa unduh <strong>" +
+      "Catatan backup bulanan: file <strong>" +
       Laporan.escapeHtml(target.namaFile) +
-      '</strong> dan simpan ke folder Google Drive. <a href="/export" style="text-decoration:underline;font-weight:700;">Buka Export</a>';
+      "</strong> dikirim otomatis ke folder Google Drive setiap tanggal 1 pukul 01.00 WIB (tidak perlu unduh manual).";
   }
 
   /** Muat semua tabel lalu isi dashboard. */
