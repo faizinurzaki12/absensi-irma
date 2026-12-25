@@ -400,8 +400,48 @@
     };
   }
 
+  /**
+   * Nama file backup bulanan sesuai permintaan: "Absen-NamaBulan-Tahun.xlsx".
+   * Contoh: "Absen-November-2026.xlsx".
+   */
+  function namaFileBackup(bulanKunci) {
+    var bagian = pecahTanggal(teks(bulanKunci) + "-01");
+    if (!bagian) return "Absen-Bulan-Tahun.xlsx";
+    return "Absen-" + NAMA_BULAN[bagian.bulan] + "-" + bagian.tahun + ".xlsx";
+  }
+
+  /**
+   * Bulan yang wajib di-backup pada tanggal 1: bulan yang baru saja
+   * berlalu. Dipakai untuk pengingat backup bulanan rutin.
+   */
+  function bulanBackupTanggalSatu(sekarang) {
+    var acuan = sekarang instanceof Date ? sekarang : new Date();
+    var tahun = acuan.getFullYear();
+    var bulan = acuan.getMonth() - 1;
+    if (bulan < 0) {
+      bulan = 11;
+      tahun -= 1;
+    }
+    var kunci = tahun + "-" + duaAngkaBulan(bulan + 1);
+    return {
+      kunci: kunci,
+      bulan: bulan,
+      tahun: tahun,
+      nama: NAMA_BULAN[bulan],
+      label: NAMA_BULAN[bulan] + " " + tahun,
+      namaFile: namaFileBackup(kunci),
+      hariIniTanggalSatu: acuan.getDate() === 1,
+    };
+  }
+
+  function duaAngkaBulan(nilai) {
+    return String(nilai).padStart(2, "0");
+  }
+
   var api = {
     NAMA_BULAN: NAMA_BULAN,
+    namaFileBackup: namaFileBackup,
+    bulanBackupTanggalSatu: bulanBackupTanggalSatu,
     teks: teks,
     escapeHtml: escapeHtml,
     kelasTermasuk: kelasTermasuk,

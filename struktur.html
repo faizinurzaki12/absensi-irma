@@ -7,11 +7,12 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.8"></script>
     <link rel="stylesheet" href="assets/css/style.css" />
+    <link rel="icon" type="image/png" href="assets/img/favicon.png" />
   </head>
   <body class="bg-gray-50 min-h-screen halaman-tabbar">
     <header class="bg-emerald-600 text-white shadow-md">
       <div class="max-w-5xl mx-auto px-3 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between flex-wrap gap-2">
-        <div class="flex items-center gap-2 font-bold text-base sm:text-lg">🕌 Absensi IRMA</div>
+        <div class="flex items-center gap-2 font-bold text-base sm:text-lg"><img src="assets/img/logo.png" alt="Logo IRMA" class="w-7 h-7 rounded-full object-contain bg-white/10" />Absensi IRMA</div>
         <nav class="flex items-center gap-1 text-sm nav-scroll min-w-0 whitespace-nowrap pb-1">
           <a href="/dashboard" class="px-3 py-1.5 rounded-lg hover:bg-emerald-700 transisi">Dashboard</a>
           <a href="/users" class="px-3 py-1.5 rounded-lg hover:bg-emerald-700 transisi">Akun</a>
@@ -30,7 +31,7 @@
     <main class="max-w-5xl mx-auto px-3 py-5 sm:px-4 sm:py-8">
       <div class="flex items-center justify-between mb-1 flex-wrap gap-2">
         <h1 class="text-xl sm:text-2xl font-bold text-gray-800">Struktur Organisasi IRMA</h1>
-        <span id="status-jaringan" class="text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full whitespace-nowrap">🌐 Online</span>
+        <span id="status-jaringan" class="text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full whitespace-nowrap"><img src="assets/img/favicon.png" alt="Status" class="inline-block w-3.5 h-3.5 align-text-bottom mr-1 object-contain" />Online</span>
       </div>
       <p class="text-xs sm:text-sm text-gray-500 mb-4 leading-relaxed">
         Data struktur berlaku bersama untuk seluruh akun petugas. Jabatan Ketua IRMA, Wakil Ketua IRMA, Sekretaris, Bendahara, Dakwah dan Pendidikan, Media, Seni, dan Koordinator wajib diisi.
@@ -101,6 +102,7 @@
     <script src="assets/js/button-feedback.js"></script>
     <script src="assets/js/login-log.js"></script>
     <script src="assets/js/navbar.js"></script>
+    <script src="assets/js/presensi-aktif.js"></script>
     <script src="assets/js/supabase-client.js"></script>
     <script src="assets/js/offline-store.js"></script>
     <script src="assets/js/app.js"></script>

@@ -2,6 +2,11 @@
 
 > Versi terbaru ditampilkan di atas; rilis awal 1.0.0 berada di bagian paling bawah.
 
+## Versi 1.29.0 - 25 Desember 2026
+- Fitur: **Backup Bulanan** di halaman Export dengan pengingat otomatis setiap tanggal 1 (juga muncul di dashboard). Pilih bulan lalu klik **Unduh Backup Excel** untuk menghasilkan file `Absen-NamaBulan-Tahun.xlsx` berisi rekap absensi bulan tersebut, lalu simpan ke folder Google Drive milik sendiri; status "Sudah diunduh" dicatat per perangkat agar tidak lupa. Panduan lengkap penyimpanan ke Google Drive (HP, Google Drive for Desktop, dan opsi Google Apps Script terjadwal) ada di `README.md`.
+- Fitur: halaman **Akun** kini menampilkan panel **Petugas Sedang Login** khusus **Admin** secara realtime lewat Supabase Presence, sehingga dua HP dengan akun berbeda terpantau langsung (nama, email, dan waktu login), dilengkapi fallback 10 menit dari catatan login bila Realtime tidak aktif; kehadiran dihentikan saat logout.
+- Perubahan: seluruh logo masjid (halaman login dan header semua halaman) diganti dengan `assets/img/logo.png`, favicon serta ikon status jaringan memakai `assets/img/favicon.png`, menggantikan emoji masjid dan bola dunia.
+
 ## Versi 1.28.0 - 25 Desember 2026
 - Perubahan: unduhan **Data Siswa** kini diekspor tanpa kolom ID, memakai kolom `Nama` dan `Kelas`, serta diurutkan dari kelas X sampai XII (lalu nama).
 - Perubahan: unduhan **Data Absensi** kini mengekspor rekap seluruh bulan (bukan rekap perhitungan per bulan yang dipilih) dengan format kolom `Nama`, `Kelas`, `Keterangan`, dan `Tanggal dan hari` (contoh tanggal: `Senin, 17 November 2026`).

@@ -15,11 +15,12 @@
 
     <!-- Pustaka Supabase dan lapisan data offline -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.8"></script>
+    <link rel="icon" type="image/png" href="assets/img/favicon.png" />
   </head>
   <body class="halaman-kegiatan">
     <header class="kegiatan-header">
       <div class="kegiatan-header-inner">
-        <div class="kegiatan-brand">Absensi IRMA</div>
+        <div class="kegiatan-brand" style="display:flex;align-items:center;gap:8px;"><img src="assets/img/logo.png" alt="Logo IRMA" style="width:28px;height:28px;border-radius:999px;object-fit:contain;background:rgba(255,255,255,0.12);" />Absensi IRMA</div>
         <nav class="kegiatan-nav" aria-label="Navigasi utama">
           <a href="/dashboard" class="kegiatan-nav-link">Dashboard</a>
           <a href="/users" class="kegiatan-nav-link">Akun</a>
@@ -195,6 +196,7 @@
     <script src="assets/js/button-feedback.js"></script>
     <script src="assets/js/login-log.js"></script>
     <script src="assets/js/navbar.js"></script>
+    <script src="assets/js/presensi-aktif.js"></script>
     <script src="assets/js/supabase-client.js"></script>
     <script src="assets/js/offline-store.js"></script>
     <script src="assets/js/kegiatan-logic.js"></script>

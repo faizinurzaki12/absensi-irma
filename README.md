@@ -51,6 +51,15 @@ Tampilannya dioptimalkan untuk handphone. Pada layar sempit, navigasi berubah me
 - Halaman **Export** menyediakan dua tombol terpisah: **Download Data Siswa** (sheet "Data Siswa", kolom `Nama` dan `Kelas` tanpa ID, diurutkan dari kelas X sampai XII) dan **Download Data Absensi** (sheet "Rekap Absensi", rekap seluruh bulan dengan kolom `Nama`, `Kelas`, `Keterangan`, serta `Tanggal dan hari`).
 - Filter bulan dan tahun statistik tetap dipakai untuk ringkasan halaman; unduhan data absensi berisi seluruh rekap absensi agar lengkap per bulan.
 
+### Backup bulanan ke Google Drive
+- Setiap tanggal 1 muncul **Pengingat backup bulanan** di dashboard dan penanda **Jangan lupa backup hari ini** di halaman Export untuk bulan yang baru saja selesai.
+- Pilih bulan pada kolom **Bulan yang Di-backup** lalu klik **Unduh Backup Excel**. File yang dihasilkan berformat Excel dengan nama **`Absen-NamaBulan-Tahun.xlsx`** (misalnya `Absen-Desember-2026.xlsx`), berisi rekap absensi bulan tersebut dengan kolom `Nama`, `Kelas`, `Keterangan`, dan `Tanggal dan hari`.
+- Status **Sudah diunduh** dicatat di perangkat agar backup bulan itu tidak terlewat dua kali.
+- Cara menyimpan ke folder Google Drive sendiri:
+  1. Di handphone: buka aplikasi **Google Drive** &gt; masuk ke folder backup yang sudah dibuat &gt; **Upload** &gt; pilih file `Absen-NamaBulan-Tahun.xlsx` dari folder Unduhan.
+  2. Di laptop: pasang **Google Drive for Desktop**, atur agar folder Unduhan tersinkron ke Drive, maka setiap file backup yang diunduh langsung masuk ke folder Google Drive.
+  3. Untuk backup otomatis penuh tanpa mengunduh manual, jalankan **Google Apps Script** berbasis *time-driven trigger* setiap tanggal 1 yang menarik data `tabel_absensi` lewat REST Supabase lalu menulis file Excel ke folder Drive tertentu (memerlukan `Folder ID` dan otorisasi akun Google sendiri).
+
 ### Offline dan sinkronisasi
 - Setiap perubahan langsung tersimpan di `localStorage` dan tampil seketika di layar.
 - Antrean sinkronisasi mengirim perubahan ke Supabase saat koneksi kembali online.
@@ -66,6 +75,7 @@ Tampilannya dioptimalkan untuk handphone. Pada layar sempit, navigasi berubah me
 - Pengurus boleh mengedit pengurus lain, tetapi tidak bisa menghapus akun; tombol **Tambah Akun** dan **Hapus** hanya aktif untuk admin.
 - Tombol **Tambah Akun** menambah login baru lewat Supabase Auth dan menyimpan nama, email, serta role-nya sebagai profil.
 - Setiap login petugas dicatat waktunya. **Riwayat Login Petugas** (Hari Ini, Jam Ini, atau Semua Waktu) hanya tampil untuk **Admin**; SQL opsional untuk menyimpan catatan ini bersama di Supabase ada di folder `sql/`.
+- Panel **Petugas Sedang Login** khusus **Admin** menampilkan siapa saja petugas yang sedang membuka aplikasi secara **realtime** dari dua HP atau perangkat lain lewat Supabase Presence, lengkap dengan nama, email, dan waktu login; daftar ini diperbarui otomatis saat petugas lain masuk atau logout, dengan tambahan fallback catatan login terbaru 10 menit jika Realtime tidak aktif.
 - Akun yang dihapus admin benar-benar hilang: profil di `tabel_users`, login di Supabase Auth, dan salinan lokalnya ikut dihapus permanen.
 
 ### Dokumen
@@ -75,6 +85,7 @@ Tampilannya dioptimalkan untuk handphone. Pada layar sempit, navigasi berubah me
 
 ### Tampilan
 - Semua tanggal memakai urutan tanggal-bulan-tahun dalam bahasa Indonesia, misalnya `17 November 2026`; tanggal mentah `2026-11-17` dan cap waktu ISO tidak ditampilkan.
+- Logo masjid pada halaman login dan header seluruh halaman memakai `assets/img/logo.png`; ikon tab (favicon) dan penanda status memakai `assets/img/favicon.png`, menggantikan emoji masjid dan bola dunia.
 - Setiap tombol di seluruh halaman memberikan animasi umpan balik (tekan + kilau) tepat pada elemen tombol saat diklik.
 - Responsif di layar handphone; teks panjang dibungkus dan lebar elemen dibatasi agar tidak keluar layar.
 - Perapian UX mobile di seluruh halaman: ukuran huruf seragam, kolom isian 16px (mencegah zoom otomatis di iOS), tombol dan menu sentuh minimal 44px, kartu daftar yang lega, modal tampil sebagai panel bawah, serta tabel rekap yang tetap terbaca.

@@ -94,6 +94,7 @@ async function requireAuth() {
     } = await supabase.auth.getSession();
     if (session) {
       _catatAksesPetugas(session);
+      if (typeof PresensiAktif !== "undefined" && PresensiAktif) PresensiAktif.mulai(session);
       return session;
     }
   } catch (e) {
@@ -104,6 +105,7 @@ async function requireAuth() {
     const sesiOffline = _bacaSesiOfflineDariStorage();
     if (sesiOffline) {
       _catatAksesPetugas(sesiOffline);
+      if (typeof PresensiAktif !== "undefined" && PresensiAktif) PresensiAktif.mulai(sesiOffline);
       return sesiOffline;
     }
   }
@@ -146,6 +148,7 @@ async function logout() {
   } catch (e) {
     /* sessionStorage bisa diblokir; lanjut saja */
   }
+  if (typeof PresensiAktif !== "undefined" && PresensiAktif) PresensiAktif.hentikan();
   await supabase.auth.signOut();
   _hapusSesiLokal();
   window.location.href = "/"

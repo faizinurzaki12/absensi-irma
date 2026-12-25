@@ -988,3 +988,121 @@ test("Update 12 merapikan teks, elemen, dan ukuran sentuh di tampilan mobile", (
     assert.equal(login.includes(bagian), true, "Form login belum rapi di mobile: " + bagian);
   });
 });
+
+// ---------- BACKUP BULANAN & LOGO & REALTIME PRESENSI ----------
+
+test("nama file backup bulanan memakai format Absen-NamaBulan-Tahun", () => {
+  assert.equal(Laporan.namaFileBackup("2026-11"), "Absen-November-2026.xlsx");
+  assert.equal(Laporan.namaFileBackup("2026-01"), "Absen-Januari-2026.xlsx");
+  assert.equal(Laporan.namaFileBackup("2027-12"), "Absen-Desember-2027.xlsx");
+  assert.equal(Laporan.namaFileBackup(""), "Absen-Bulan-Tahun.xlsx");
+});
+
+test("pengingat backup tanggal 1 menargetkan bulan yang baru selesai", () => {
+  const awalDesember = Laporan.bulanBackupTanggalSatu(new Date(2026, 11, 1, 8, 0));
+  assert.equal(awalDesember.kunci, "2026-11");
+  assert.equal(awalDesember.nama, "November");
+  assert.equal(awalDesember.label, "November 2026");
+  assert.equal(awalDesember.namaFile, "Absen-November-2026.xlsx");
+  assert.equal(awalDesember.hariIniTanggalSatu, true);
+
+  const awalJanuari = Laporan.bulanBackupTanggalSatu(new Date(2027, 0, 1, 8, 0));
+  assert.equal(awalJanuari.kunci, "2026-12");
+  assert.equal(awalJanuari.namaFile, "Absen-Desember-2026.xlsx");
+
+  const tanggalBiasa = Laporan.bulanBackupTanggalSatu(new Date(2026, 11, 12, 8, 0));
+  assert.equal(tanggalBiasa.hariIniTanggalSatu, false);
+  assert.equal(tanggalBiasa.kunci, "2026-11");
+});
+
+test("halaman Export menyediakan backup Excel bulanan dan panduan Google Drive", () => {
+  const html = bacaFile("export.html");
+  [
+    'id="backup-bulan"',
+    'id="btn-backup-bulanan"',
+    'id="status-backup-bulanan"',
+    'id="nama-file-backup"',
+    "Laporan.namaFileBackup(bulan)",
+    "Laporan.bulanBackupTanggalSatu(now)",
+    "irma_backup_bulanan",
+    "simpanCatatanBackup(",
+    "perbaruiStatusBackup()",
+    "Jangan lupa backup hari ini",
+    "Google Drive for Desktop",
+    "Upload",
+  ].forEach((bagian) => {
+    assert.equal(html.includes(bagian), true, "Backup bulanan belum menyambung " + bagian);
+  });
+
+  assert.equal(bacaFile("assets/js/dashboard-page.js").includes("tampilkanPengingatBackup"), true);
+  const readme = bacaFile("README.md");
+  assert.equal(readme.includes("Absen-NamaBulan-Tahun.xlsx"), true);
+  assert.equal(readme.includes("Google Drive"), true);
+});
+
+test("logo masjid memakai logo.png dan favicon memakai favicon.png di semua halaman", () => {
+  const halaman = [
+    "index.html", "dashboard.html", "siswa.html", "tambah.html", "rekap.html",
+    "kegiatan.html", "export.html", "struktur.html", "dokumen.html", "users.html",
+  ];
+  halaman.forEach((nama) => {
+    const html = bacaFile(nama);
+    assert.equal(html.includes('src="assets/img/logo.png"'), true, nama + " belum memakai logo.png");
+    assert.equal(html.includes('href="assets/img/favicon.png"'), true, nama + " belum memakai favicon.png");
+    assert.equal(html.includes("🕌"), false, nama + " masih memakai emoji masjid");
+    assert.equal(html.includes("🌐"), false, nama + " masih memakai emoji bola dunia");
+  });
+});
+
+test("PresensiAktif menyatukan petugas aktif per akun dengan format Indonesia", () => {
+  const Presensi = require("../assets/js/presensi-aktif.js");
+  const akun = [
+    { id: "u1", nama_petugas: "Aisyah", email: "aisyah@irma.id" },
+    { id: "u2", nama_petugas: "Budi", email: "budi@irma.id" },
+    { id: "u3", nama_petugas: "Siti", email: "siti@irma.id" },
+  ];
+  const sekarang = new Date("2026-12-25T10:00:00.000Z");
+  const mentah = [
+    { user_id: "u2", nama_petugas: "Lama", online_sejak: "2026-12-25T09:00:00.000Z" },
+    { user_id: "u1", nama_petugas: "Aisyah", online_sejak: "2026-12-25T08:30:00.000Z" },
+    { user_id: "u1", nama_petugas: "Aisyah", online_sejak: "2026-12-25T08:45:00.000Z" },
+  ];
+  const aktif = Presensi.daftarPetugasAktif(mentah, akun, sekarang);
+  assert.equal(aktif.length, 2);
+  assert.deepEqual(aktif.map((item) => item.nama_petugas), ["Aisyah", "Budi"]);
+  assert.equal(aktif[0].email, "aisyah@irma.id");
+  assert.equal(aktif[1].online_sejak, "2026-12-25T09:00:00.000Z");
+
+  const log = [
+    { user_id: "u3", waktu: "2026-12-25T09:59:00.000Z" },
+    { user_id: "u2", waktu: "2026-12-24T09:00:00.000Z" },
+  ];
+  const gabungan = Presensi.gabungkanDenganLog(mentah, log, akun, sekarang, 10);
+  assert.deepEqual(gabungan.map((item) => item.nama_petugas), ["Aisyah", "Budi", "Siti"]);
+  assert.equal(Presensi.daftarPetugasAktif(log, akun, sekarang, 10).length, 1);
+});
+
+test("halaman Akun memantau petugas yang sedang login secara realtime", () => {
+  const html = bacaFile("users.html");
+  [
+    'id="panel-presensi-aktif"',
+    'id="tabel-presensi-aktif-body"',
+    'id="kartu-presensi-aktif"',
+    "PresensiAktif.mulai(session, renderPresensiAktif)",
+    "PresensiAktif.gabungkanDenganLog(",
+    "renderPresensiAktif()",
+  ].forEach((bagian) => {
+    assert.equal(html.includes(bagian), true, "Panel realtime belum menyambung " + bagian);
+  });
+
+  const klien = bacaFile("assets/js/supabase-client.js");
+  assert.equal(klien.includes("PresensiAktif.mulai(session)"), true);
+  assert.equal(klien.includes("PresensiAktif.hentikan()"), true);
+
+  [
+    "index.html", "dashboard.html", "siswa.html", "tambah.html", "rekap.html",
+    "kegiatan.html", "export.html", "struktur.html", "dokumen.html", "users.html",
+  ].forEach((nama) => {
+    assert.equal(bacaFile(nama).includes('src="assets/js/presensi-aktif.js"'), true, nama + " belum memuat presensi");
+  });
+});
