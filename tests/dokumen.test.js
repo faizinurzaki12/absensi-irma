@@ -76,30 +76,23 @@ test("hitungTerajin mengikuti filter bulan yang dipilih", () => {
 
 // ---------- EXCEL BULANAN ----------
 
-test("baris Excel memuat nama_siswa, kelas, dan kehadiran tiap bulan", () => {
+test("baris Excel absensi memuat Nama, Kelas, Keterangan, Tanggal dan hari untuk seluruh bulan", () => {
   const baris = Laporan.bangunBarisExcelKehadiran(absensiContoh, siswaContoh, "");
-  const budi = baris.find((item) => item.nama_siswa === "Budi");
-
-  assert.equal(baris.length, 3);
-  assert.equal(Object.keys(baris[0]).slice(0, 2).join(","), "nama_siswa,kelas");
-  assert.equal(budi["kehadiran_2026-10"], 1);
-  assert.equal(budi["kehadiran_2026-11"], 1);
-
-  // Status Alfa tidak boleh menambah jumlah hadir.
-  const siti = baris.find((item) => item.nama_siswa === "Siti");
-  assert.equal(siti["kehadiran_2026-11"], 2);
-  assert.equal(siti["kehadiran_2026-10"], 1);
-
-  const andi = baris.find((item) => item.nama_siswa === "Andi");
-  assert.equal(andi.kelas, "XI TJKT 1");
-  assert.equal(andi["kehadiran_2026-11"], 2);
+  assert.deepEqual(Object.keys(baris[0]), ["Nama", "Kelas", "Keterangan", "Tanggal dan hari"]);
+  // Semua catatan absensi (seluruh bulan) ikut diekspor, termasuk yang Alfa.
+  assert.equal(baris.length, 10);
+  assert.equal(baris.some((item) => item.Nama === "Budi" && item.Keterangan === "Hadir" && item["Tanggal dan hari"] === "Senin, 5 Oktober 2026"), true);
+  assert.equal(baris.some((item) => item.Nama === "Budi" && item.Keterangan === "Alfa" && item["Tanggal dan hari"] === "Sabtu, 7 November 2026"), true);
+  assert.equal(baris.some((item) => item["Tanggal dan hari"].includes("Oktober 2026")), true);
+  assert.equal(baris.some((item) => item["Tanggal dan hari"].includes("November 2026")), true);
+  // Urut terbaru dulu.
+  assert.equal(baris[0]["Tanggal dan hari"].includes("November 2026"), true);
 });
 
-test("baris Excel mengikuti filter bulan", () => {
+test("baris Excel absensi bisa difilter bulan dan tetap memakai format Indonesia", () => {
   const baris = Laporan.bangunBarisExcelKehadiran(absensiContoh, siswaContoh, "2026-10");
   assert.equal(baris.length, 3);
-  assert.equal("kehadiran_2026-10" in baris[0], true);
-  assert.equal("kehadiran_2026-11" in baris[0], false);
+  assert.equal(baris.every((item) => item["Tanggal dan hari"].includes("Oktober 2026")), true);
 });
 
 // ---------- DOKUMEN PROKER ----------
@@ -861,13 +854,24 @@ test("file baru tidak memakai emoji atau ikon", () => {
 test("LaporanLogic mengekspor bangunSheetSiswa untuk tombol download data siswa", () => {
   assert.equal(typeof Laporan.bangunSheetSiswa, "function");
   assert.deepEqual(
-    Laporan.bangunSheetSiswa([{ id: "u1", nama_siswa: "Aisyah", kelas: "XI" }, { kelas: "X" }]),
+    Laporan.bangunSheetSiswa([
+      { id: "u2", nama_siswa: "Budi", kelas: "XII" },
+      { id: "u1", nama_siswa: "Aisyah", kelas: "XI" },
+      { kelas: "X", nama_siswa: "Zidan" },
+      { kelas: "X", nama_siswa: "Ahmad" },
+    ]),
     [
-      { nama_siswa: "Aisyah", kelas: "XI", id: "u1" },
-      { nama_siswa: "Tanpa Nama", kelas: "X", id: "" },
+      { Nama: "Ahmad", Kelas: "X" },
+      { Nama: "Zidan", Kelas: "X" },
+      { Nama: "Aisyah", Kelas: "XI" },
+      { Nama: "Budi", Kelas: "XII" },
     ]
   );
-  assert.equal(bacaFile("export.html").includes("Laporan.bangunSheetSiswa(daftarSiswaMentah)"), true);
+  const html = bacaFile("export.html");
+  assert.equal(html.includes("Laporan.bangunSheetSiswa(daftarSiswaMentah)"), true);
+  assert.equal(html.includes("bangunBarisExcelKehadiran(daftarAbsensiMentah, daftarSiswaMentah, \"\")"), true);
+  assert.equal(html.includes("data_absensi_irma_semua_bulan_"), true);
+  assert.equal(html.includes("Rekap Absensi"), true);
 });
 
 test("semua halaman memasang animasi umpan balik pada tombol", () => {

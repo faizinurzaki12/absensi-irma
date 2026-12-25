@@ -48,8 +48,8 @@ Tampilannya dioptimalkan untuk handphone. Pada layar sempit, navigasi berubah me
 ### Laporan dan ekspor
 - Filter bulan dan tahun statistik.
 - Kartu statistik dan siswa paling rajin untuk kelas **XI** dan **X** sesuai periode yang dipilih.
-- Halaman **Export** menyediakan dua tombol terpisah: **Download Data Siswa** (sheet "Data Siswa": daftar lengkap semua siswa beserta ID dan kelasnya) dan **Download Data Absensi** (sheet "Kehadiran Bulanan": kolom `nama_siswa`, `kelas`, dan `kehadiran_<YYYY-MM>` per bulan yang difilter).
-- Filter bulan dan tahun statistik menentukan kolom kehadiran pada unduhan data absensi.
+- Halaman **Export** menyediakan dua tombol terpisah: **Download Data Siswa** (sheet "Data Siswa", kolom `Nama` dan `Kelas` tanpa ID, diurutkan dari kelas X sampai XII) dan **Download Data Absensi** (sheet "Rekap Absensi", rekap seluruh bulan dengan kolom `Nama`, `Kelas`, `Keterangan`, serta `Tanggal dan hari`).
+- Filter bulan dan tahun statistik tetap dipakai untuk ringkasan halaman; unduhan data absensi berisi seluruh rekap absensi agar lengkap per bulan.
 
 ### Offline dan sinkronisasi
 - Setiap perubahan langsung tersimpan di `localStorage` dan tampil seketika di layar.

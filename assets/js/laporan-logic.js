@@ -133,6 +133,41 @@
     return susunTanggal(bagian);
   }
 
+  var NAMA_HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+
+  /** Nama hari Indonesia dari tanggal. */
+  function namaHari(nilai) {
+    var sumber = teks(nilai);
+    if (!sumber) return "-";
+    var tanggal;
+    if (sumber.indexOf("T") !== -1) {
+      tanggal = new Date(sumber);
+    } else {
+      var bagian = sumber.slice(0, 10).split("-");
+      if (bagian.length !== 3) return "-";
+      tanggal = new Date(Number(bagian[0]), Number(bagian[1]) - 1, Number(bagian[2]));
+    }
+    if (isNaN(tanggal.getTime())) return "-";
+    return NAMA_HARI[tanggal.getDay()];
+  }
+
+  /** Format tanggal lengkap beserta nama hari, misalnya "Senin, 17 November 2026". */
+  function formatTanggalHari(nilai) {
+    var tanggal = formatTanggalIndonesia(nilai);
+    var hari = namaHari(nilai);
+    if (tanggal === "-" || hari === "-") return tanggal;
+    return hari + ", " + tanggal;
+  }
+
+  /** Urutan jenjang kelas agar X, XI, XII tersusun benar. */
+  function urutanJenjang(kelas) {
+    var nilai = teks(kelas).toUpperCase();
+    if (/^XII(\s|$|-)/.test(nilai)) return 3;
+    if (/^XI(\s|$|-)/.test(nilai)) return 2;
+    if (/^X(\s|$|-)/.test(nilai)) return 1;
+    return 9;
+  }
+
   /** Ambil daftar bulan yang ada pada data, atau bulan yang sedang difilter. */
   function daftarBulan(absensiList, siswaList, filterBulan) {
     if (filterBulan) return [{ kunci: filterBulan, label: labelBulan(filterBulan) }];
@@ -149,16 +184,23 @@
   }
 
   /**
-   * Bangun satu sheet Excel berisi daftar lengkap semua siswa beserta kelasnya.
-   * Digunakan bersama bangunBarisExcelKehadiran untuk dua sheet dalam satu file.
+   * Bangun satu sheet Excel berisi daftar lengkap semua siswa.
+   * Diurutkan dari kelas X, XI, lalu XII; kolom ID tidak disertakan.
    */
   function bangunSheetSiswa(siswaList) {
-    var data = Array.isArray(siswaList) ? siswaList : [];
+    var data = (Array.isArray(siswaList) ? siswaList : []).slice();
+    data.sort(function (a, b) {
+      var ja = urutanJenjang(a.kelas);
+      var jb = urutanJenjang(b.kelas);
+      if (ja !== jb) return ja - jb;
+      var ka = teks(a.kelas).localeCompare(teks(b.kelas), "id", { numeric: true, sensitivity: "base" });
+      if (ka !== 0) return ka;
+      return teks(a.nama_siswa).localeCompare(teks(b.nama_siswa), "id", { sensitivity: "base" });
+    });
     return data.map(function (s) {
       return {
-        nama_siswa: teks(s.nama_siswa) || "Tanpa Nama",
-        kelas: teks(s.kelas) || "-",
-        id: teks(s.id)
+        Nama: teks(s.nama_siswa) || "Tanpa Nama",
+        Kelas: teks(s.kelas) || "-"
       };
     });
   }
@@ -195,34 +237,42 @@
   }
 
   /**
-   * Baris Excel sesuai permintaan TASKS.md: kolom pertama nama_siswa dan
-   * kelas, berikutnya kehadiran_<YYYY-MM> untuk tiap bulan yang ada.
-   * Bulan diambil dari filter bila ada, kalau tidak dari data yang ada.
+   * Rekap seluruh absensi untuk Excel: satu baris per catatan absensi.
+   * Kolom: Nama, Kelas, Keterangan, Tanggal dan hari.
+   * Diurutkan berdasarkan tanggal (terbaru dulu), lalu kelas (X-XII), lalu nama.
    */
   function bangunBarisExcelKehadiran(absensiList, siswaList, filterBulan) {
-    var kolomBulan = daftarBulan(absensiList, siswaList, filterBulan).map(function (item) {
-      return "kehadiran_" + item.kunci;
-    });
-    var rekap = {};
+    var gabungan = gabungkanAbsensiSiswa(absensiList, siswaList);
+    var baris = [];
 
-    gabungkanAbsensiSiswa(absensiList, siswaList).forEach(function (row) {
+    gabungan.forEach(function (row) {
       if (!cocokBulan(row.tanggal_kegiatan, filterBulan)) return;
-
-      var kunci = row.nama_siswa + "|" + row.kelas;
-      if (!rekap[kunci]) {
-        rekap[kunci] = { nama_siswa: row.nama_siswa, kelas: row.kelas };
-        kolomBulan.forEach(function (kolom) { rekap[kunci][kolom] = 0; });
-      }
-
-      var kolom = "kehadiran_" + row.tanggal_kegiatan.slice(0, 7);
-      if (row.status_kehadiran.toLowerCase() === "hadir" && kolomBulan.indexOf(kolom) !== -1) {
-        rekap[kunci][kolom] += 1;
-      }
+      baris.push({
+        Nama: row.nama_siswa,
+        Kelas: row.kelas,
+        Keterangan: row.status_kehadiran || "-",
+        "Tanggal dan hari": formatTanggalHari(row.tanggal_kegiatan),
+        _tanggal: teks(row.tanggal_kegiatan),
+      });
     });
 
-    return Object.keys(rekap).map(function (kunci) { return rekap[kunci]; }).sort(function (a, b) {
-      if (a.nama_siswa !== b.nama_siswa) return a.nama_siswa.localeCompare(b.nama_siswa);
-      return String(a.kelas).localeCompare(String(b.kelas));
+    baris.sort(function (a, b) {
+      if (a._tanggal !== b._tanggal) return b._tanggal.localeCompare(a._tanggal);
+      var ja = urutanJenjang(a.Kelas);
+      var jb = urutanJenjang(b.Kelas);
+      if (ja !== jb) return ja - jb;
+      var ka = teks(a.Kelas).localeCompare(teks(b.Kelas), "id", { numeric: true, sensitivity: "base" });
+      if (ka !== 0) return ka;
+      return teks(a.Nama).localeCompare(teks(b.Nama), "id", { sensitivity: "base" });
+    });
+
+    return baris.map(function (row) {
+      return {
+        Nama: row.Nama,
+        Kelas: row.Kelas,
+        Keterangan: row.Keterangan,
+        "Tanggal dan hari": row["Tanggal dan hari"],
+      };
     });
   }
 
@@ -361,6 +411,7 @@
     pecahTanggal: pecahTanggal,
     susunTanggal: susunTanggal,
     formatTanggalIndonesia: formatTanggalIndonesia,
+    formatTanggalHari: formatTanggalHari,
     formatTanggalRingkas: formatTanggalRingkas,
     daftarBulan: daftarBulan,
     hitungTerajin: hitungTerajin,

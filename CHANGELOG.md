@@ -2,6 +2,10 @@
 
 > Versi terbaru ditampilkan di atas; rilis awal 1.0.0 berada di bagian paling bawah.
 
+## Versi 1.28.0 - 25 Desember 2026
+- Perubahan: unduhan **Data Siswa** kini diekspor tanpa kolom ID, memakai kolom `Nama` dan `Kelas`, serta diurutkan dari kelas X sampai XII (lalu nama).
+- Perubahan: unduhan **Data Absensi** kini mengekspor rekap seluruh bulan (bukan rekap perhitungan per bulan yang dipilih) dengan format kolom `Nama`, `Kelas`, `Keterangan`, dan `Tanggal dan hari` (contoh tanggal: `Senin, 17 November 2026`).
+
 ## Versi 1.27.0 - 24 Desember 2026
 - Perapian UX tampilan mobile di seluruh halaman: judul, deskripsi, lencana status, dan jarak kartu diseragamkan; kolom isian memakai ukuran 16px agar Safari iOS tidak melakukan zoom otomatis saat fokus; tombol utama serta item tab bar diperbesar minimal 44px agar mudah disentuh.
 - Perapian kartu daftar di halaman Siswa, Struktur, Dokumen, Akun, dan Riwayat Login serta kartu rekap di halaman Export: isi teks dibungkus rapi, tombol aksi tidak saling mendesak, dan tabel Rekap Absensi tetap terbaca di layar sempit dengan tombol aksi yang lebih mudah disentuh.

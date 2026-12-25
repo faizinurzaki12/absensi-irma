@@ -163,6 +163,7 @@
             Download Data Absensi
           </button>
         </div>
+        <p class="text-xs text-gray-500 mt-2 text-center">Data absensi diekspor sebagai rekap seluruh bulan dengan kolom Nama, Kelas, Keterangan, serta Tanggal dan hari.</p>
         <p id="pesan-export" class="text-sm text-emerald-600 font-medium mt-3 hidden text-center"></p>
       </div>
     </main>
@@ -493,7 +494,7 @@
         const tanggalSekarang = new Date().toISOString().slice(0, 10);
         const sheetSiswa = Laporan.bangunSheetSiswa(daftarSiswaMentah);
         unduhWorkbook(`data_siswa_irma_${tanggalSekarang}.xlsx`, [
-          { nama: "Data Siswa", baris: sheetSiswa, cols: [{ wch: 30 }, { wch: 12 }, { wch: 10 }] },
+          { nama: "Data Siswa", baris: sheetSiswa, cols: [{ wch: 30 }, { wch: 14 }] },
         ]);
       });
 
@@ -506,15 +507,18 @@
           alert("Belum ada data absensi untuk diekspor.");
           return;
         }
-        const filterBulan = document.getElementById("filter-bulan").value;
-        const barisExcel = Laporan.bangunBarisExcelKehadiran(daftarAbsensiMentah, daftarSiswaMentah, filterBulan);
+        const barisExcel = Laporan.bangunBarisExcelKehadiran(daftarAbsensiMentah, daftarSiswaMentah, "");
+        if (barisExcel.length === 0) {
+          alert("Belum ada data absensi untuk diekspor.");
+          return;
+        }
         const tanggalSekarang = new Date().toISOString().slice(0, 10);
-        const namaFile = `data_absensi_irma_${filterBulan || tanggalSekarang}.xlsx`;
+        const namaFile = `data_absensi_irma_semua_bulan_${tanggalSekarang}.xlsx`;
         unduhWorkbook(namaFile, [
           {
-            nama: "Kehadiran Bulanan",
+            nama: "Rekap Absensi",
             baris: barisExcel,
-            cols: [{ wch: 25 }, { wch: 14 }].concat(Object.keys(barisExcel[0] || {}).slice(2).map(() => ({ wch: 16 }))),
+            cols: [{ wch: 28 }, { wch: 14 }, { wch: 14 }, { wch: 28 }],
           },
         ]);
       });
