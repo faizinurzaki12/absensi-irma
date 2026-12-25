@@ -1106,3 +1106,27 @@ test("halaman Akun memantau petugas yang sedang login secara realtime", () => {
     assert.equal(bacaFile(nama).includes('src="assets/js/presensi-aktif.js"'), true, nama + " belum memuat presensi");
   });
 });
+
+test("App Script backup otomatis tidak diunggah ke repository", () => {
+  const ignore = bacaFile(".gitignore");
+  assert.equal(ignore.includes("apps-script/"), true, ".gitignore belum mengabaikan apps-script/");
+
+  const readme = bacaFile("README.md");
+  assert.equal(readme.includes("Google Apps Script"), true);
+  assert.equal(readme.includes("tidak diunggah ke repository/GitHub"), true);
+  assert.equal(readme.includes("Script Properties"), true);
+
+  // Tidak ada source App Script (.gs) yang ikut ter-commit di repository.
+  const { execFileSync } = require("node:child_process");
+  const terlacak = execFileSync("git", ["ls-files", "*.gs"], { cwd: akarProject, encoding: "utf8" }).trim();
+  assert.equal(terlacak, "", "Berkas .gs tidak boleh terlacak di git");
+
+  // Bila file lokal tersedia, pastikan isinya memuat fungsi jadwal dan format nama file.
+  const lokal = path.join(akarProject, "apps-script", "backup_absen.gs");
+  if (fs.existsSync(lokal)) {
+    const skrip = fs.readFileSync(lokal, "utf8");
+    ["backupAbsenBulanan", "pasangTriggerBulanan", "onMonthDay(1)", "Absen-", ".xlsx", "FOLDER_ID"].forEach((bagian) => {
+      assert.equal(skrip.includes(bagian), true, "Skrip lokal belum menyambung " + bagian);
+    });
+  }
+});

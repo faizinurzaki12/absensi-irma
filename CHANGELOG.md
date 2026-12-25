@@ -2,6 +2,10 @@
 
 > Versi terbaru ditampilkan di atas; rilis awal 1.0.0 berada di bagian paling bawah.
 
+## Versi 1.30.0 - 25 Desember 2026
+- Dokumentasi: panduan **backup otomatis ke Google Drive memakai Google Apps Script** ditambahkan di `README.md`. Skripnya berjalan terjadwal setiap tanggal 1 pukul 01.00 WIB, mengambil data absensi bulan sebelumnya dari Supabase, dan menyimpan file `Absen-NamaBulan-Tahun.xlsx` langsung ke folder Drive pilihan dengan konfigurasi di Script Properties.
+- Privasi: folder `apps-script/` dan berkas `.gs` sengaja dimasukkan ke `.gitignore` agar **App Script tidak pernah diunggah ke GitHub**; skrip hanya disimpan lokal / di akun Google Apps Script pemilik.
+
 ## Versi 1.29.0 - 25 Desember 2026
 - Fitur: **Backup Bulanan** di halaman Export dengan pengingat otomatis setiap tanggal 1 (juga muncul di dashboard). Pilih bulan lalu klik **Unduh Backup Excel** untuk menghasilkan file `Absen-NamaBulan-Tahun.xlsx` berisi rekap absensi bulan tersebut, lalu simpan ke folder Google Drive milik sendiri; status "Sudah diunduh" dicatat per perangkat agar tidak lupa. Panduan lengkap penyimpanan ke Google Drive (HP, Google Drive for Desktop, dan opsi Google Apps Script terjadwal) ada di `README.md`.
 - Fitur: halaman **Akun** kini menampilkan panel **Petugas Sedang Login** khusus **Admin** secara realtime lewat Supabase Presence, sehingga dua HP dengan akun berbeda terpantau langsung (nama, email, dan waktu login), dilengkapi fallback 10 menit dari catatan login bila Realtime tidak aktif; kehadiran dihentikan saat logout.

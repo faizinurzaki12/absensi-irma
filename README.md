@@ -58,7 +58,7 @@ Tampilannya dioptimalkan untuk handphone. Pada layar sempit, navigasi berubah me
 - Cara menyimpan ke folder Google Drive sendiri:
   1. Di handphone: buka aplikasi **Google Drive** &gt; masuk ke folder backup yang sudah dibuat &gt; **Upload** &gt; pilih file `Absen-NamaBulan-Tahun.xlsx` dari folder Unduhan.
   2. Di laptop: pasang **Google Drive for Desktop**, atur agar folder Unduhan tersinkron ke Drive, maka setiap file backup yang diunduh langsung masuk ke folder Google Drive.
-  3. Untuk backup otomatis penuh tanpa mengunduh manual, jalankan **Google Apps Script** berbasis *time-driven trigger* setiap tanggal 1 yang menarik data `tabel_absensi` lewat REST Supabase lalu menulis file Excel ke folder Drive tertentu (memerlukan `Folder ID` dan otorisasi akun Google sendiri).
+  3. **Otomatis penuh lewat Google Apps Script:** skripnya disediakan terpisah di folder lokal `apps-script/` (sengaja **tidak diunggah ke repository/GitHub**). Skrip ini berjalan dengan *time-driven trigger* setiap tanggal 1 pukul 01.00 WIB, menarik `tabel_absensi` dan `tabel_siswa` lewat REST Supabase, lalu menyimpan `Absen-NamaBulan-Tahun.xlsx` langsung ke folder Drive milik Anda. Konfigurasinya (`SUPABASE_URL`, `SUPABASE_KEY`, `FOLDER_ID`) disimpan di **Script Properties** akun Google Anda, bukan di kode aplikasi.
 
 ### Offline dan sinkronisasi
 - Setiap perubahan langsung tersimpan di `localStorage` dan tampil seketika di layar.
