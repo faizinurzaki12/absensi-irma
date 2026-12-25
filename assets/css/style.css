@@ -1212,6 +1212,24 @@ input[type="file"]:focus {
   flex-wrap: wrap;
 }
 
+/* Titik status login petugas: hijau = sedang login, merah = sudah logout */
+.titik-status {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  flex: 0 0 auto;
+  vertical-align: middle;
+}
+.titik-status.online {
+  background: #10b981;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.18);
+}
+.titik-status.logout {
+  background: #ef4444;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.15);
+}
+
 .akun-avatar {
   width: 44px;
   height: 44px;

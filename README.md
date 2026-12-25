@@ -85,7 +85,7 @@ Tampilannya dioptimalkan untuk handphone. Pada layar sempit, navigasi berubah me
 - Pengurus boleh mengedit pengurus lain, tetapi tidak bisa menghapus akun; tombol **Tambah Akun** dan **Hapus** hanya aktif untuk admin.
 - Tombol **Tambah Akun** menambah login baru lewat Supabase Auth dan menyimpan nama, email, serta role-nya sebagai profil.
 - Setiap login petugas dicatat waktunya. **Riwayat Login Petugas** (Hari Ini, Jam Ini, atau Semua Waktu) hanya tampil untuk **Admin**; SQL opsional untuk menyimpan catatan ini bersama di Supabase ada di folder `sql/`.
-- Panel **Petugas Sedang Login** khusus **Admin** menampilkan siapa saja petugas yang sedang membuka aplikasi secara **realtime** dari dua HP atau perangkat lain lewat Supabase Presence, lengkap dengan nama, email, dan waktu login; daftar ini diperbarui otomatis saat petugas lain masuk atau logout, dengan tambahan fallback catatan login terbaru 10 menit jika Realtime tidak aktif.
+- Panel **Status Login Petugas** khusus **Admin** memantau siapa saja petugas yang sedang membuka aplikasi secara **realtime** dari dua HP atau perangkat lain lewat Supabase Presence: **titik hijau** berarti sedang login, dan saat petugas logout titiknya **berubah menjadi merah** ("Sudah logout") tanpa menghilang. Indikator titik hijau/merah juga tampil pada **Daftar Akun Petugas** (tabel maupun kartu), dengan tambahan fallback catatan login terbaru 10 menit jika Realtime tidak aktif.
 - Akun yang dihapus admin benar-benar hilang: profil di `tabel_users`, login di Supabase Auth, dan salinan lokalnya ikut dihapus permanen.
 
 ### Dokumen

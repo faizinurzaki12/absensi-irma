@@ -2,6 +2,9 @@
 
 > Versi terbaru ditampilkan di atas; rilis awal 1.0.0 berada di bagian paling bawah.
 
+## Versi 1.32.0 - 25 Desember 2026
+- Perubahan: pada halaman **Akun**, titik **hijau** petugas yang sedang login kini **berubah menjadi merah** ("Sudah logout") secara realtime saat akun tersebut logout, bukan menghilang dari daftar. Panel **Status Login Petugas** serta **Daftar Akun Petugas** (tabel desktop dan kartu handphone) menampilkan titik hijau/merah dan keterangan statusnya; `assets/js/presensi-aktif.js` menyimpan riwayat kehadiran terakhir agar perubahan warna titik langsung tersinkron ke admin.
+
 ## Versi 1.31.0 - 25 Desember 2026
 - Perubahan: halaman **Export** dan **Dashboard** tidak lagi menampilkan tombol/pilihan unduh backup manual; keduanya hanya memuat **catatan backup otomatis bulanan** (tanggal 1 pukul 01.00 WIB langsung ke folder Google Drive) beserta tautan ke folder tujuan.
 - Penyesuaian: skrip Apps Script lokal kini memakai nilai bawaan `SUPABASE_URL` dan `FOLDER_ID` (`1nS7WqpzWy1jPIVQbDX4Df1yFyII_7llq`), sehingga cukup mengisi `SUPABASE_KEY` di **Project Settings → Script Properties**. `README.md` memuat tabel Property/Value, cara mengambil ID dari URL folder Drive, dan lokasi kunci Supabase.

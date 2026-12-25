@@ -1095,18 +1095,57 @@ test("PresensiAktif menyatukan petugas aktif per akun dengan format Indonesia", 
   assert.equal(Presensi.daftarPetugasAktif(log, akun, sekarang, 10).length, 1);
 });
 
-test("halaman Akun memantau petugas yang sedang login secara realtime", () => {
+test("status titik login berubah dari hijau ke merah saat petugas logout", () => {
+  const Presensi = require("../assets/js/presensi-aktif.js");
+  const akun = [
+    { id: "u1", nama_petugas: "Aisyah", email: "aisyah@irma.id" },
+    { id: "u2", nama_petugas: "Budi", email: "budi@irma.id" },
+  ];
+  const sekarang = new Date("2026-12-25T10:00:00.000Z");
+  const aktif = [{ user_id: "u1", online_sejak: "2026-12-25T09:00:00.000Z" }];
+  const terakhir = {
+    u1: { user_id: "u1", online_sejak: "2026-12-25T09:00:00.000Z", terakhir_dilihat: "2026-12-25T09:59:00.000Z" },
+    u2: { user_id: "u2", online_sejak: "2026-12-25T09:10:00.000Z", terakhir_dilihat: "2026-12-25T09:55:00.000Z" },
+  };
+
+  const status = Presensi.susunStatusLogin(aktif, terakhir, akun, sekarang);
+  assert.equal(status.length, 2);
+  assert.equal(Presensi.statusUntuk("u1", status), "online");
+  assert.equal(Presensi.statusUntuk("u2", status), "logout");
+  assert.equal(status.find((s) => s.user_id === "u1").titik, "hijau");
+  assert.equal(status.find((s) => s.user_id === "u1").label_status, "Sedang login");
+  assert.equal(status.find((s) => s.user_id === "u2").titik, "merah");
+  assert.equal(status.find((s) => s.user_id === "u2").label_status, "Sudah logout");
+  assert.equal(status[0].user_id, "u1"); // yang online tampil lebih dulu
+
+  const denganLog = Presensi.gabungkanStatusDenganLog(status, [
+    { user_id: "u2", waktu: "2026-12-25T09:56:00.000Z" },
+    { user_id: "u3", waktu: "2026-12-25T09:58:00.000Z" },
+  ], akun.concat({ id: "u3", nama_petugas: "Siti", email: "siti@irma.id" }), sekarang, 10);
+  assert.equal(Presensi.statusUntuk("u2", denganLog), "logout", "log login terbaru tidak boleh mengubah status logout");
+  assert.equal(Presensi.statusUntuk("u3", denganLog), "online");
+});
+
+test("halaman Akun memantau status login petugas secara realtime dengan titik hijau/merah", () => {
   const html = bacaFile("users.html");
   [
     'id="panel-presensi-aktif"',
     'id="tabel-presensi-aktif-body"',
     'id="kartu-presensi-aktif"',
-    "PresensiAktif.mulai(session, renderPresensiAktif)",
-    "PresensiAktif.gabungkanDenganLog(",
+    "PresensiAktif.mulai(session, () =>",
+    "PresensiAktif.daftarStatus(semuaAkunCache)",
+    "PresensiAktif.gabungkanStatusDenganLog(",
+    "PresensiAktif.statusUntuk(akun.id, statusDaftar)",
+    "Sudah logout",
+    "titik-status",
     "renderPresensiAktif()",
   ].forEach((bagian) => {
     assert.equal(html.includes(bagian), true, "Panel realtime belum menyambung " + bagian);
   });
+
+  const css = bacaFile("assets/css/style.css");
+  assert.equal(css.includes(".titik-status.online"), true);
+  assert.equal(css.includes(".titik-status.logout"), true);
 
   const klien = bacaFile("assets/js/supabase-client.js");
   assert.equal(klien.includes("PresensiAktif.mulai(session)"), true);

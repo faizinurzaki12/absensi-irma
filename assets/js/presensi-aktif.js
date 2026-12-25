@@ -21,6 +21,10 @@
   var penggunaChannel = null;
   var dataPresensi = [];
   var pendengar = [];
+  // Simpan petugas yang pernah terdeteksi online agar ketika logout,
+  // titiknya berubah dari hijau menjadi merah (bukan menghilang).
+  var terakhirTerlihat = {};
+  var statusTersimpan = [];
 
   function teks(nilai) {
     return nilai === null || nilai === undefined ? "" : String(nilai).trim();
@@ -113,6 +117,103 @@
       });
   }
 
+  /**
+   * Susun status titik setiap petugas: hijau ("online") bila sedang login,
+   * merah ("logout") bila sudah logout atau belum login.
+   * daftarTerakhir boleh berupa objek berindeks user_id atau array.
+   */
+  function susunStatusLogin(daftarAktif, daftarTerakhir, daftarAkun, sekarang) {
+    var acuan = keTanggal(sekarang) || new Date();
+    var peta = petaAkun(daftarAkun);
+    var aktifMap = {};
+
+    daftarPetugasAktif(daftarAktif, daftarAkun, acuan).forEach(function (item) {
+      aktifMap[item.user_id] = item;
+    });
+
+    var riwayat = {};
+    if (Array.isArray(daftarTerakhir)) {
+      daftarTerakhir.forEach(function (item) {
+        if (item && item.user_id) riwayat[String(item.user_id)] = item;
+      });
+    } else if (daftarTerakhir && typeof daftarTerakhir === "object") {
+      Object.keys(daftarTerakhir).forEach(function (id) {
+        riwayat[String(id)] = daftarTerakhir[id];
+      });
+    }
+
+    var semuaId = Object.keys(riwayat);
+    Object.keys(aktifMap).forEach(function (id) {
+      if (semuaId.indexOf(id) === -1) semuaId.push(id);
+    });
+    (Array.isArray(daftarAkun) ? daftarAkun : []).forEach(function (akun) {
+      if (akun && akun.id !== undefined && akun.id !== null) {
+        var id = String(akun.id);
+        if (semuaId.indexOf(id) === -1) semuaId.push(id);
+      }
+    });
+
+    return semuaId.map(function (id) {
+      var aktif = aktifMap[id] || null;
+      var sebelum = riwayat[id] || {};
+      var akun = peta[id] || {};
+      var online = !!aktif;
+      var waktu = (aktif && aktif.online_sejak) || sebelum.online_sejak || "";
+      return {
+        user_id: id,
+        nama_petugas: teks(akun.nama_petugas || (aktif || sebelum).nama_petugas) || "Petugas",
+        email: teks(akun.email || (aktif || sebelum).email),
+        status: online ? "online" : "logout",
+        titik: online ? "hijau" : "merah",
+        label_status: online ? "Sedang login" : "Sudah logout",
+        online_sejak: waktu,
+        online_sejak_tampil: online ? formatWaktu(waktu) : "-",
+        terakhir_dilihat: aktif ? (sebelum.terakhir_dilihat || waktu) : (sebelum.terakhir_dilihat || sebelum.online_sejak || ""),
+        terakhir_dilihat_tampil: aktif ? "-" : formatWaktu(sebelum.terakhir_dilihat || sebelum.online_sejak),
+      };
+    }).sort(function (a, b) {
+      if (a.status !== b.status) return a.status === "online" ? -1 : 1;
+      return a.nama_petugas.localeCompare(b.nama_petugas, "id", { sensitivity: "base" });
+    });
+  }
+
+  /** Ambil status ("online" / "logout") untuk satu akun. */
+  function statusUntuk(userId, daftar) {
+    var daftarStatus = Array.isArray(daftar) ? daftar : statusTersimpan;
+    for (var i = 0; i < daftarStatus.length; i++) {
+      if (String(daftarStatus[i].user_id) === String(userId)) return daftarStatus[i].status;
+    }
+    return "logout";
+  }
+
+  /** Gabungkan status Presence/Tersimpan dengan fallback log login terbaru. */
+  function gabungkanStatusDenganLog(daftarStatus, daftarLog, daftarAkun, sekarang, batasMenit) {
+    var sudah = {};
+    (Array.isArray(daftarStatus) ? daftarStatus : []).forEach(function (item) {
+      sudah[String(item.user_id)] = true;
+    });
+    var tambahan = daftarPetugasAktif(daftarLog, daftarAkun, sekarang, batasMenit)
+      .filter(function (item) { return !sudah[String(item.user_id)]; })
+      .map(function (item) {
+        return {
+          user_id: item.user_id,
+          nama_petugas: item.nama_petugas,
+          email: item.email,
+          status: "online",
+          titik: "hijau",
+          label_status: "Sedang login",
+          online_sejak: item.online_sejak,
+          online_sejak_tampil: item.online_sejak_tampil,
+          terakhir_dilihat: item.online_sejak,
+          terakhir_dilihat_tampil: "-",
+        };
+      });
+    return (Array.isArray(daftarStatus) ? daftarStatus : []).concat(tambahan).sort(function (a, b) {
+      if (a.status !== b.status) return a.status === "online" ? -1 : 1;
+      return a.nama_petugas.localeCompare(b.nama_petugas, "id", { sensitivity: "base" });
+    });
+  }
+
   // ---------- Bagian browser (Supabase Realtime Presence) ----------
   function ambilStatePresensi() {
     if (!kanal || typeof kanal.presenceState !== "function") return [];
@@ -123,14 +224,34 @@
   }
 
   function bicara() {
-    var daftar = daftarPetugasAktif(dataPresensi);
+    statusTersimpan = susunStatusLogin(daftarPetugasAktif(dataPresensi), terakhirTerlihat, [], new Date());
     pendengar.slice().forEach(function (cb) {
-      try { cb(daftar); } catch (e) { /* abaikan listener rusak */ }
+      try { cb(statusTersimpan); } catch (e) { /* abaikan listener rusak */ }
     });
   }
 
   function perbaruiDariPresensi() {
     dataPresensi = ambilStatePresensi();
+    var aktif = daftarPetugasAktif(dataPresensi);
+    var sekarang = new Date().toISOString();
+    var aktifIds = {};
+    aktif.forEach(function (item) {
+      aktifIds[item.user_id] = true;
+      var lama = terakhirTerlihat[item.user_id];
+      terakhirTerlihat[item.user_id] = {
+        user_id: item.user_id,
+        email: item.email || (lama && lama.email) || "",
+        nama_petugas: item.nama_petugas || (lama && lama.nama_petugas) || "",
+        online_sejak: (lama && lama.online_sejak) || item.online_sejak || sekarang,
+        terakhir_dilihat: sekarang,
+      };
+    });
+    // Petugas yang keluar tetap disimpan; statusnya jadi "logout" (titik merah).
+    Object.keys(terakhirTerlihat).forEach(function (id) {
+      if (!aktifIds[id] && !terakhirTerlihat[id].waktu_logout) {
+        terakhirTerlihat[id].waktu_logout = sekarang;
+      }
+    });
     bicara();
   }
 
@@ -138,7 +259,7 @@
   function mulai(session, onPerubahan) {
     if (typeof onPerubahan === "function") {
       pendengar.push(onPerubahan);
-      onPerubahan(daftarPetugasAktif(dataPresensi));
+      onPerubahan(susunStatusLogin(daftarPetugasAktif(dataPresensi), terakhirTerlihat, [], new Date()));
     }
     if (!session || !session.user) return;
     if (typeof supabase === "undefined" || !supabase || typeof supabase.channel !== "function") return;
@@ -191,15 +312,24 @@
     return daftarPetugasAktif(dataPresensi, daftarAkun, sekarang);
   }
 
+  /** Daftar status titik (hijau = login, merah = logout) untuk seluruh akun. */
+  function daftarStatus(daftarAkun, sekarang) {
+    return susunStatusLogin(daftarPetugasAktif(dataPresensi, daftarAkun, sekarang), terakhirTerlihat, daftarAkun, sekarang);
+  }
+
   var api = {
     NAMA_CHANNEL: NAMA_CHANNEL,
     BATAS_AKTIF_MENIT: BATAS_AKTIF_MENIT,
     formatWaktu: formatWaktu,
     daftarPetugasAktif: daftarPetugasAktif,
     gabungkanDenganLog: gabungkanDenganLog,
+    susunStatusLogin: susunStatusLogin,
+    gabungkanStatusDenganLog: gabungkanStatusDenganLog,
+    statusUntuk: statusUntuk,
     mulai: mulai,
     hentikan: hentikan,
     daftarHadir: daftarHadir,
+    daftarStatus: daftarStatus,
   };
 
   if (typeof module !== "undefined" && module.exports) {

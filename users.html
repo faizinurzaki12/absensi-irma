@@ -106,14 +106,17 @@
         </div>
       </div>
 
-      <!-- PETUGAS SEDANG LOGIN (REALTIME, KHUSUS ADMIN) -->
+      <!-- STATUS LOGIN PETUGAS (REALTIME, KHUSUS ADMIN) -->
       <div id="panel-presensi-aktif" class="hidden bg-white rounded-2xl shadow border border-gray-100 overflow-hidden mt-6">
         <div class="p-4 border-b border-gray-100 flex items-center justify-between flex-wrap gap-2">
           <div>
-            <h2 class="font-semibold text-gray-800">Petugas Sedang Login</h2>
-            <p class="text-xs text-gray-500 mt-0.5">Terpantau realtime dari semua perangkat yang sedang membuka aplikasi.</p>
+            <h2 class="font-semibold text-gray-800">Status Login Petugas</h2>
+            <p class="text-xs text-gray-500 mt-0.5">
+              <span class="titik-status online"></span> hijau = sedang login &nbsp;
+              <span class="titik-status logout"></span> merah = sudah logout. Berubah realtime dari semua perangkat.
+            </p>
           </div>
-          <span id="jumlah-presensi-aktif" class="text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-full px-2.5 py-1 whitespace-nowrap">0 petugas</span>
+          <span id="jumlah-presensi-aktif" class="text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-full px-2.5 py-1 whitespace-nowrap">Memuat...</span>
         </div>
         <div class="hidden sm:block overflow-x-auto">
           <table class="w-full text-sm akun-tabel" id="tabel-presensi-aktif">
@@ -121,16 +124,17 @@
               <tr>
                 <th class="text-left px-4 py-3 font-semibold">Nama Petugas</th>
                 <th class="text-left px-4 py-3 font-semibold">Email Login</th>
-                <th class="text-left px-4 py-3 font-semibold">Login Sejak</th>
+                <th class="text-left px-4 py-3 font-semibold">Login Sejak / Terakhir</th>
+                <th class="text-left px-4 py-3 font-semibold">Status</th>
               </tr>
             </thead>
             <tbody id="tabel-presensi-aktif-body" class="divide-y divide-gray-100">
-              <tr><td colspan="3" class="text-center py-6 text-gray-400">Memuat petugas aktif...</td></tr>
+              <tr><td colspan="4" class="text-center py-6 text-gray-400">Memuat status login...</td></tr>
             </tbody>
           </table>
         </div>
         <div id="kartu-presensi-aktif" class="block sm:hidden daftar-kartu p-4">
-          <p class="text-center py-6 text-gray-400">Memuat petugas aktif...</p>
+          <p class="text-center py-6 text-gray-400">Memuat status login...</p>
         </div>
       </div>
 
@@ -227,7 +231,10 @@
         perbaruiInfoAntrean();
 
         if (typeof PresensiAktif !== "undefined" && PresensiAktif) {
-          PresensiAktif.mulai(session, renderPresensiAktif);
+          PresensiAktif.mulai(session, () => {
+            renderPresensiAktif();
+            if (semuaAkunCache.length > 0) renderDaftarAkun();
+          });
           window.addEventListener("beforeunload", () => PresensiAktif.hentikan());
         }
 
@@ -302,39 +309,51 @@
         renderPresensiAktif();
       }
 
+      function daftarStatusLogin() {
+        if (typeof PresensiAktif === "undefined" || !PresensiAktif) return [];
+        const statusRealtime = PresensiAktif.daftarStatus(semuaAkunCache);
+        return PresensiAktif.gabungkanStatusDenganLog(
+          statusRealtime, serverLogCache, semuaAkunCache, new Date(), PresensiAktif.BATAS_AKTIF_MENIT
+        );
+      }
+
+      function titikStatusHtml(item) {
+        return `<span class="titik-status ${item.status === "online" ? "online" : "logout"}" title="${escapeHtml(item.label_status)}"></span>`;
+      }
+
       function renderPresensiAktif() {
         const panel = document.getElementById("panel-presensi-aktif");
         if (!panel || panel.classList.contains("hidden")) return;
-        const hadir = typeof PresensiAktif !== "undefined" && PresensiAktif
-          ? PresensiAktif.gabungkanDenganLog(PresensiAktif.daftarHadir(semuaAkunCache), serverLogCache, semuaAkunCache)
-          : [];
-        document.getElementById("jumlah-presensi-aktif").textContent = hadir.length + " petugas";
+        const daftar = daftarStatusLogin();
+        const jumlahOnline = daftar.filter((item) => item.status === "online").length;
+        const jumlahLogout = daftar.length - jumlahOnline;
+        document.getElementById("jumlah-presensi-aktif").textContent = jumlahOnline + " login · " + jumlahLogout + " logout";
         const tbody = document.getElementById("tabel-presensi-aktif-body");
         const kartu = document.getElementById("kartu-presensi-aktif");
 
-        if (hadir.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="3" class="text-center py-6 text-gray-400">Belum ada petugas yang terdeteksi sedang login.</td></tr>';
-          kartu.innerHTML = '<p class="text-center py-6 text-gray-400">Belum ada petugas yang terdeteksi sedang login.</p>';
+        if (daftar.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" class="text-center py-6 text-gray-400">Belum ada petugas yang tercatat.</td></tr>';
+          kartu.innerHTML = '<p class="text-center py-6 text-gray-400">Belum ada petugas yang tercatat.</p>';
           return;
         }
 
-        tbody.innerHTML = hadir.map((item) => `
+        tbody.innerHTML = daftar.map((item) => `
           <tr>
-            <td class="px-4 py-3 akun-nama font-semibold text-gray-800">
-              ${escapeHtml(item.nama_petugas)}
-              <span class="ml-1.5 inline-block w-2 h-2 rounded-full bg-emerald-500 align-middle" title="Sedang online"></span>
-            </td>
+            <td class="px-4 py-3 akun-nama font-semibold text-gray-800">${titikStatusHtml(item)} <span class="ml-1.5">${escapeHtml(item.nama_petugas)}</span></td>
             <td class="px-4 py-3 break-all">${escapeHtml(item.email || "-")}</td>
-            <td class="px-4 py-3 whitespace-nowrap text-gray-600">${escapeHtml(item.online_sejak_tampil)}</td>
+            <td class="px-4 py-3 whitespace-nowrap text-gray-600">${escapeHtml(item.status === "online" ? "Login sejak " + item.online_sejak_tampil : (item.terakhir_dilihat_tampil !== "-" ? "Terakhir " + item.terakhir_dilihat_tampil : "-"))}</td>
+            <td class="px-4 py-3 whitespace-nowrap">
+              <span class="text-xs font-semibold ${item.status === "online" ? "text-emerald-700 bg-emerald-50" : "text-red-600 bg-red-50"} px-2.5 py-1 rounded-full">${escapeHtml(item.label_status)}</span>
+            </td>
           </tr>
         `).join("");
 
-        kartu.innerHTML = hadir.map((item) => `
-          <div class="bg-emerald-50/40 border border-emerald-100 p-3 rounded-xl">
+        kartu.innerHTML = daftar.map((item) => `
+          <div class="${item.status === "online" ? "bg-emerald-50/40 border border-emerald-100" : "bg-red-50/40 border border-red-100"} p-3 rounded-xl">
             <div class="kartu-isi">
-              <p class="kartu-judul font-bold text-gray-800">${escapeHtml(item.nama_petugas)}</p>
+              <p class="kartu-judul font-bold text-gray-800">${titikStatusHtml(item)} <span class="ml-1">${escapeHtml(item.nama_petugas)}</span></p>
               <p class="kartu-ket text-gray-500 break-all">${escapeHtml(item.email || "-")}</p>
-              <p class="kartu-ket text-emerald-800 font-semibold">Login sejak ${escapeHtml(item.online_sejak_tampil)}</p>
+              <p class="kartu-ket ${item.status === "online" ? "text-emerald-800" : "text-red-700"} font-semibold">${escapeHtml(item.label_status)}${item.status === "online" ? " sejak " + escapeHtml(item.online_sejak_tampil) : ""}</p>
             </div>
           </div>
         `).join("");
@@ -376,6 +395,7 @@
 
       function renderDaftarAkun() {
         const data = UsersLogic.urutkanAkun(semuaAkunCache, sesiUser.id);
+        const statusDaftar = daftarStatusLogin();
         const tbody = document.getElementById("tabel-akun-body");
         const kartu = document.getElementById("kartu-akun");
 
@@ -391,6 +411,9 @@
             const email = UsersLogic.emailTampil(akun, sesiUser);
             const peran = UsersLogic.peranTampil(akun.role);
             const saya = String(akun.id) === String(sesiUser.id);
+            const statusMasuk = (typeof PresensiAktif !== "undefined" && PresensiAktif && PresensiAktif.statusUntuk(akun.id, statusDaftar) === "online") ? "online" : "logout";
+            const labelMasuk = statusMasuk === "online" ? "Sedang login" : "Sudah logout";
+            const titikMasuk = `<span class="titik-status ${statusMasuk}" title="${labelMasuk}"></span> `;
             const edit = UsersLogic.bolehEdit(peranSaya, akun)
               ? `<button type="button" onclick="bukaModalAkun('${escapeHtml(akun.id)}')" class="text-emerald-700 font-semibold hover:underline">Edit</button>`
               : '<span class="text-gray-400" title="Hanya admin yang bisa mengedit admin">Edit</span>';
@@ -402,7 +425,7 @@
           <td class="px-4 py-3 akun-nama font-semibold text-gray-800">${escapeHtml(nama)}${saya ? ' <span class="text-xs text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Akun saya</span>' : ""}</td>
           <td class="px-4 py-3 break-all">${escapeHtml(email)}</td>
           <td class="px-4 py-3">${peran}</td>
-          <td class="px-4 py-3">${saya ? "Sedang login" : "Petugas"}</td>
+          <td class="px-4 py-3 whitespace-nowrap ${statusMasuk === "online" ? "text-emerald-700 font-semibold" : "text-red-600"}">${titikMasuk}${labelMasuk}</td>
           <td class="px-4 py-3 text-right whitespace-nowrap space-x-2 akun-aksi">
             ${edit}
             ${hapus}
@@ -417,6 +440,9 @@
             const email = UsersLogic.emailTampil(akun, sesiUser);
             const peran = UsersLogic.peranTampil(akun.role);
             const saya = String(akun.id) === String(sesiUser.id);
+            const statusMasuk = (typeof PresensiAktif !== "undefined" && PresensiAktif && PresensiAktif.statusUntuk(akun.id, statusDaftar) === "online") ? "online" : "logout";
+            const labelMasuk = statusMasuk === "online" ? "Sedang login" : "Sudah logout";
+            const titikMasuk = `<span class="titik-status ${statusMasuk}" title="${labelMasuk}"></span> `;
             const edit = UsersLogic.bolehEdit(peranSaya, akun)
               ? `<button type="button" onclick="bukaModalAkun('${escapeHtml(akun.id)}')" class="text-emerald-700 bg-emerald-50 rounded-md border border-emerald-200">Edit</button>`
               : '<span class="text-gray-400 bg-gray-100 rounded-md border border-gray-200">Edit</span>';
@@ -428,7 +454,7 @@
           <div class="kartu-isi">
             <p class="kartu-judul font-bold text-gray-800">${escapeHtml(nama)}${saya ? ' <span class="text-xs text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full whitespace-nowrap">Akun saya</span>' : ""}</p>
             <p class="kartu-ket text-gray-500 break-all">${escapeHtml(email)}</p>
-            <p class="kartu-ket text-gray-500">${peran} ${saya ? "- Sedang login" : ""}</p>
+            <p class="kartu-ket ${statusMasuk === "online" ? "text-emerald-700 font-semibold" : "text-red-600"}">${titikMasuk}${labelMasuk} &middot; ${peran}</p>
           </div>
           <div class="kartu-aksi text-xs font-semibold">
             ${edit}
