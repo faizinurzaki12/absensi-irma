@@ -1,0 +1,24 @@
+{
+  "name": "absensi-irma",
+  "version": "2.7.0",
+  "private": true,
+  "type": "module",
+  "description": "Aplikasi absensi dan kegiatan IRMA berbasis Bun, Vue 3, dan Supabase",
+  "scripts": {
+    "dev": "bun --bun vite",
+    "build": "bun --bun vite build",
+    "start": "bun run server.js",
+    "preview": "bun run build && bun run start",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1",
+    "vue": "^3.5.13",
+    "vue-router": "^4.5.0",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.1",
+    "vite": "^6.1.0"
+  }
+}

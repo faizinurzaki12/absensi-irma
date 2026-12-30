@@ -5,3 +5,12 @@ sql/
 doks/
 apps-script/
 /image.png
+
+# Konfigurasi rahasia & hasil build
+.env
+.env.local
+.env.*.local
+node_modules/
+dist/
+.vite/
+*.log

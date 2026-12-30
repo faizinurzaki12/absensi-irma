@@ -6,7 +6,9 @@ Aplikasi web untuk mengelola absensi dan kegiatan ekstrakurikuler **Ikatan Remaj
 
 Absensi IRMA adalah aplikasi berbasis web yang dipakai petugas untuk mencatat kehadiran siswa, mengelola data siswa dan akun, merencanakan serta mendokumentasikan kegiatan kumpulan, dan menghasilkan laporan. Data disimpan di Supabase, tetapi aplikasi tetap bisa dipakai saat koneksi terputus: perubahan disimpan lebih dulu di perangkat, lalu dikirim otomatis ketika jaringan kembali online.
 
-Tampilannya dioptimalkan untuk handphone. Pada layar sempit, navigasi berubah menjadi tab bar bawah yang tetap berada di posisinya, memakai empat menu utama dan satu tombol **Lainnya** berupa dropdown ke atas, tanpa geser kiri-kanan.
+Sejak versi 2.0.0, aplikasi berjalan di atas **Bun + Vue 3 + Vue Router** dengan Vite sebagai bundler dan server produksi `Bun.serve`. Kredensial Supabase tidak lagi ditanam di kode sumber, melainkan dibaca dari berkas `.env` lokal.
+
+Tampilannya dioptimalkan untuk handphone. Pada layar sempit, navigasi berubah menjadi tab bar bawah yang tetap berada di posisinya, memakai lima menu utama (**Dashboard**, **Siswa**, **Input Absensi**, **Kegiatan**, **Export**) dan satu tombol **Lainnya** berupa dropdown ke atas, tanpa geser kiri-kanan. Seluruh sembilan halaman petugas memiliki entri menu.
 
 ## Tujuan
 
@@ -16,12 +18,25 @@ Tampilannya dioptimalkan untuk handphone. Pada layar sempit, navigasi berubah me
 - Memberikan gambaran menyeluruh tentang kondisi ekstrakurikuler melalui dashboard.
 - Memberikan pengalaman pakai yang nyaman di handphone maupun laptop.
 
+## Menjalankan aplikasi
+
+1. Pastikan **Bun** sudah terpasang, lalu jalankan `bun install`.
+2. Salin `.env.example` menjadi `.env` dan isi:
+   - `VITE_SUPABASE_URL`: URL proyek Supabase.
+   - `VITE_SUPABASE_ANON_KEY`: anon public key dari Supabase Dashboard → **Project Settings → API → Project API keys**.
+   - `PORT` (opsional, bawaan `3000`).
+3. Pengembangan: `bun run dev`.
+4. Produksi: `bun run build` lalu `bun run start` (melayani folder `dist/` dengan SPA fallback lewat `server.js`).
+5. Pengujian otomatis: `bun test`.
+
+Berkas `.env` sengaja diabaikan git agar kunci Supabase tidak pernah ikut terunggah.
+
 ## Fitur
 
 ### Autentikasi dan akses
-- Login memakai akun petugas melalui Supabase Auth.
+- Login memakai akun petugas melalui Supabase Auth; memakai bentuk kartu login bawaan tanpa catatan "login pertama wajib online", dan di bawah form ditampilkan nomor versi **major.minor** (misalnya `Versi 2.7`).
 - Sesi tetap aktif saat offline selama pengguna pernah login minimal sekali saat online.
-- Setiap halaman petugas memerlukan login; setelah login pengguna diarahkan ke dashboard.
+- Setiap halaman petugas memerlukan login lewat guard router; setelah login pengguna diarahkan ke dashboard.
 
 ### Dashboard
 - Ringkasan jumlah siswa, absensi, kehadiran, kegiatan, dan petugas.
@@ -31,7 +46,7 @@ Tampilannya dioptimalkan untuk handphone. Pada layar sempit, navigasi berubah me
 
 ### Data siswa dan absensi
 - Manajemen data siswa: tambah, ubah, dan hapus.
-- Input absensi harian beserta status kehadiran.
+- Input absensi harian beserta status kehadiran, memakai **combobox siswa** yang bisa dicari berdasarkan nama atau kelas serta mendukung navigasi papan ketik (ArrowUp/ArrowDown/Enter/Escape).
 - Rekap absensi yang tetap memakai tabel di laptop maupun handphone; di handphone tabel diperkecil agar semua kolom tetap terlihat.
 - Pencarian rekap berdasarkan tanggal, nama siswa, kelas, atau status kehadiran; beberapa kata kunci bisa digabung.
 
@@ -61,7 +76,7 @@ Tampilannya dioptimalkan untuk handphone. Pada layar sempit, navigasi berubah me
 
    | Property | Value |
    | --- | --- |
-   | `SUPABASE_URL` | `https://shbagbqrcmzqxdjcacsz.supabase.co` (sama seperti `SUPABASE_URL` di `assets/js/supabase-client.js`) |
+   | `SUPABASE_URL` | sama seperti `VITE_SUPABASE_URL` di `.env` |
    | `SUPABASE_KEY` | **anon public key** dari Supabase Dashboard → **Project Settings → API → Project API keys** (bila RLS menolak, pakai `service_role`); jangan membagikan kunci ini |
    | `FOLDER_ID` | `1nS7WqpzWy1jPIVQbDX4Df1yFyII_7llq` |
 
@@ -74,7 +89,7 @@ Tampilannya dioptimalkan untuk handphone. Pada layar sempit, navigasi berubah me
 - Setiap perubahan langsung tersimpan di `localStorage` dan tampil seketika di layar.
 - Antrean sinkronisasi mengirim perubahan ke Supabase saat koneksi kembali online.
 - ID sementara pada data yang dibuat offline diganti otomatis dengan ID dari server, termasuk perbaikan referensi antartdata.
-- Indikator status jaringan dan jumlah perubahan yang masih menunggu disinkronkan.
+- Indikator status jaringan, jumlah perubahan yang masih menunggu disinkronkan, dan notifikasi saat sinkronisasi berhasil/gagal.
 
 ### Struktur organisasi dan akses bersama
 - Halaman **Struktur** berisi input jabatan wajib: Ketua IRMA, Wakil Ketua IRMA, Sekretaris, Bendahara, Dakwah dan Pendidikan, Media, Seni, dan Koordinator. Pengurus bisa diedit atau dihapus.
@@ -84,46 +99,63 @@ Tampilannya dioptimalkan untuk handphone. Pada layar sempit, navigasi berubah me
 - Daftar akun petugas tersaji sebagai tabel di laptop dan kartu di handphone, lengkap dengan kolom role serta tombol **Edit** dan **Hapus**.
 - Pengurus boleh mengedit pengurus lain, tetapi tidak bisa menghapus akun; tombol **Tambah Akun** dan **Hapus** hanya aktif untuk admin.
 - Tombol **Tambah Akun** menambah login baru lewat Supabase Auth dan menyimpan nama, email, serta role-nya sebagai profil.
-- Setiap login petugas dicatat waktunya. **Riwayat Login Petugas** (Hari Ini, Jam Ini, atau Semua Waktu) hanya tampil untuk **Admin**; SQL opsional untuk menyimpan catatan ini bersama di Supabase ada di folder `sql/`.
+- Setiap login petugas dicatat waktunya. **Riwayat Login Petugas** hanya tampil untuk **Admin** dan memakai filter bawaan **Semua Waktu** (catatan hari kemarin dan sebelumnya tetap tampil), dengan pilihan **Hari Ini** dan **Jam Ini**; SQL opsional untuk menyimpan catatan ini bersama di Supabase ada di folder `sql/`.
 - Panel **Status Login Petugas** khusus **Admin** memantau siapa saja petugas yang sedang membuka aplikasi secara **realtime** dari dua HP atau perangkat lain lewat Supabase Presence: **titik hijau** berarti sedang login, dan saat petugas logout titiknya **berubah menjadi merah** ("Sudah logout") tanpa menghilang. Indikator titik hijau/merah juga tampil pada **Daftar Akun Petugas** (tabel maupun kartu), dengan tambahan fallback catatan login terbaru 10 menit jika Realtime tidak aktif.
 - Akun yang dihapus admin benar-benar hilang: profil di `tabel_users`, login di Supabase Auth, dan salinan lokalnya ikut dihapus permanen.
 
 ### Dokumen
 - Halaman **Dokumen** cukup mengunggah berkas; nama dokumen diambil dari nama berkas tersebut.
 - Daftar dokumen bersifat bersama untuk seluruh akun petugas, bisa dicari, berkasnya bisa diedit langsung lewat aksi **Edit**, diunduh kembali, dan dihapus.
+- Setelah berkas dipilih, **animasi progress ring fill** naik **sekali hingga 100% lalu berhenti** (tidak kembali/berulang) sebagai tanda berkas ditahan di memori; tombol **Unggah Dokumen** aktif setelah progress 100%. Berkas baru dikirim ke Supabase Storage saat tombol diklik, dengan progres naik hingga **100%** lalu ditahan sebentar dengan status **"Selesai 100% — unggah berhasil"** sebelum direset. Alur **Edit** mengikuti pola sama: pilih berkas pengganti → progress sekali ke 100% → klik **Simpan Perubahan** → status **100%** → modal tertutup otomatis. Bila gagal, berkas tetap disimpan di memori dan pesan error ditampilkan untuk dicoba lagi.
 - Berkas disimpan di Supabase Storage; SQL untuk menyiapkan tabel dan bucket ada di folder `sql/` dan sengaja tidak dicantumkan di sini.
 
 ### Tampilan
 - Semua tanggal memakai urutan tanggal-bulan-tahun dalam bahasa Indonesia, misalnya `17 November 2026`; tanggal mentah `2026-11-17` dan cap waktu ISO tidak ditampilkan.
-- Logo masjid pada halaman login dan header seluruh halaman memakai `assets/img/logo.png`; ikon tab (favicon) dan penanda status memakai `assets/img/favicon.png`, menggantikan emoji masjid dan bola dunia.
+- Logo masjid pada halaman login dan header seluruh halaman memakai `public/img/logo.png` (`/img/logo.png`); ikon tab (favicon) dan penanda status memakai `public/img/favicon.png` (`/img/favicon.png`), menggantikan emoji masjid dan bola dunia.
 - Setiap tombol di seluruh halaman memberikan animasi umpan balik (tekan + kilau) tepat pada elemen tombol saat diklik.
 - Responsif di layar handphone; teks panjang dibungkus dan lebar elemen dibatasi agar tidak keluar layar.
 - Perapian UX mobile di seluruh halaman: ukuran huruf seragam, kolom isian 16px (mencegah zoom otomatis di iOS), tombol dan menu sentuh minimal 44px, kartu daftar yang lega, modal tampil sebagai panel bawah, serta tabel rekap yang tetap terbaca.
-- Tab bar bawah berisi **Dashboard**, **Siswa**, **Kegiatan**, **Export**, dan tombol **Lainnya** (Akun, Input Absensi, Rekap, Struktur, Dokumen, Logout).
+- Tab bar bawah berisi **Dashboard**, **Siswa**, **Input Absensi**, **Kegiatan**, **Export**, dan tombol **Lainnya** (Akun, Rekap, Struktur, Dokumen, Logout).
 - Dropdown **Lainnya** muncul ke atas, ditutup dengan klik di luar atau tombol `Escape`, dan tinggi tab bar ditambah agar mudah disentuh.
+- Saat data masih dimuat, seluruh halaman menampilkan **animasi skeleton shimmer** sebagai placeholder.
 
 ## Teknologi yang dipakai
 
-- HTML, CSS, dan JavaScript murni tanpa framework serta tanpa proses build.
-- Tailwind CSS melalui CDN pada sebagian halaman; gaya tambahan ada di `assets/css/style.css`.
-- Supabase JS v2 untuk autentikasi dan database.
-- SheetJS (XLSX) untuk mengekspor laporan ke Excel.
-- Node.js test runner bawaan untuk pengujian otomatis.
+- **Bun** sebagai runtime, package manager, server produksi (`Bun.serve`), dan test runner (`bun test`).
+- **Vue 3** + **Vue Router 4** untuk seluruh halaman dan navigasi; **Vite 6** + `@vitejs/plugin-vue` untuk pengembangan dan build.
+- **Tailwind CSS lewat CDN** (`https://cdn.tailwindcss.com`) di `index.html` dan CSS tambahan (skeleton shimmer, progress ring, combobox, penyesuaian mobile) di `src/styles/style.css`.
+- **Supabase JS v2** untuk autentikasi, database, Storage, Realtime, dan Presence; URL serta anon key dibaca dari `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`).
+- **SheetJS (XLSX)** untuk mengekspor laporan ke Excel.
+- Logika murni dipisahkan di `src/scripts/*.js` sebagai modul ESM agar tetap teruji langsung dengan `bun test`.
+
+### Struktur folder
+
+| Folder / berkas | Isi |
+| --- | --- |
+| `src/views/` | 10 halaman Vue (Login, Dashboard, Siswa, Input Absensi, Rekap, Kegiatan, Export, Akun, Struktur, Dokumen) |
+| `src/components/` | Header/tab bar, status jaringan, info antrean, notifikasi sinkron, skeleton shimmer, progress ring |
+| `src/router/index.js` | Daftar route dan guard autentikasi |
+| `src/composables/useAplikasi.js` | State bersama (sesi, koneksi, antrean, status Presence) |
+| `src/scripts/` | Logika bisnis, klien Supabase, cache offline, dan utilitas ESM |
+| `src/styles/style.css` | Gaya global dan penyesuaian mobile |
+| `public/img/` | Logo dan favicon |
+| `tests/` | Pengujian otomatis (`bun test`) |
+| `server.js` | Server produksi Bun untuk `dist/` |
 
 ## Daftar halaman
 
-| Halaman | File | Fungsi utama |
-| --- | --- | --- |
-| Login | `index.html` | Masuk sebagai petugas |
-| Dashboard | `dashboard.html` | Ringkasan data dan akses cepat |
-| Siswa | `siswa.html` | Kelola data siswa |
-| Input Absensi | `tambah.html` | Catat kehadiran harian |
-| Rekap | `rekap.html` | Lihat rekap absensi |
-| Kegiatan | `kegiatan.html` | Input, kelola, dan export kegiatan |
-| Export | `export.html` | Laporan dan unduh Excel bulanan |
-| Akun | `users.html` | Profil dan akun petugas |
-| Struktur | `struktur.html` | Input dan kelola struktur organisasi |
-| Dokumen | `dokumen.html` | Unggah, ganti nama, dan unduh dokumen |
+| Halaman | Route | File | Fungsi utama |
+| --- | --- | --- | --- |
+| Login | `/` | `src/views/LoginView.vue` | Masuk sebagai petugas |
+| Dashboard | `/dashboard` | `src/views/DashboardView.vue` | Ringkasan data dan akses cepat |
+| Siswa | `/siswa` | `src/views/SiswaView.vue` | Kelola data siswa |
+| Input Absensi | `/tambah` | `src/views/TambahAbsensiView.vue` | Catat kehadiran harian |
+| Rekap | `/rekap` | `src/views/RekapView.vue` | Lihat rekap absensi |
+| Kegiatan | `/kegiatan` | `src/views/KegiatanView.vue` | Input, kelola, dan export kegiatan |
+| Export | `/export` | `src/views/ExportView.vue` | Laporan dan unduh Excel bulanan |
+| Akun | `/users` | `src/views/UsersView.vue` | Profil, akun petugas, status login, riwayat login |
+| Struktur | `/struktur` | `src/views/StrukturView.vue` | Input dan kelola struktur organisasi |
+| Dokumen | `/dokumen` | `src/views/DokumenView.vue` | Unggah, edit berkas, dan unduh dokumen |
 
 ## Jenjang yang dipakai
 
@@ -131,7 +163,7 @@ Rekap dan statistik memakai jenjang **XI** dan **X**. Fungsi pencocokan kelas me
 
 ## Catatan
 
-- Konfigurasi URL dan kunci Supabase berada di `assets/js/supabase-client.js`.
+- Konfigurasi URL dan kunci Supabase berada di `.env` (`VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY`); contoh ada di `.env.example`.
 - Tabel yang dipakai: `tabel_siswa`, `tabel_absensi`, `tabel_kegiatan`, dan `tabel_users`.
-- File `Agent.md`, `TASKS.md`, folder `sql/`, dan folder `doks/` sengaja tidak disertakan dalam repository dan sudah dicegah oleh `.gitignore`.
+- File `Agent.md`, `TASKS.md`, folder `sql/`, folder `doks/`, dan folder `apps-script/` sengaja tidak disertakan dalam repository dan sudah dicegah oleh `.gitignore`.
 - Riwayat perubahan tercatat di [CHANGELOG.md](CHANGELOG.md).

@@ -2,18 +2,23 @@
 // tests/dokumen.test.js
 // Pengujian untuk fitur dokumen, dashboard, export Excel,
 // dan perbaikan kelas XI, aktivitas, loading, serta redirect.
-// Dijalankan dengan: node --test tests/dokumen.test.js
+// Dijalankan dengan: bun test
 // ==========================================================
 
-const test = require("node:test");
-const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const path = require("node:path");
+import { test } from "bun:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { execFileSync, execSync } from "node:child_process";
 
-const Laporan = require("../assets/js/laporan-logic.js");
-const Logic = require("../assets/js/kegiatan-logic.js");
-const App = require("../assets/js/app.js");
-const akarProject = path.join(__dirname, "..");
+import * as Laporan from "../src/scripts/laporan-logic.js";
+import * as Logic from "../src/scripts/kegiatan-logic.js";
+import * as App from "../src/scripts/app-utils.js";
+import * as Users from "../src/scripts/users-logic.js";
+import * as LoginLog from "../src/scripts/login-log.js";
+import * as Presensi from "../src/scripts/presensi-aktif.js";
+
+const akarProject = path.join(import.meta.dir, "..");
 
 function bacaFile(relativePath) {
   return fs.readFileSync(path.join(akarProject, relativePath), "utf8");
@@ -38,7 +43,22 @@ const absensiContoh = [
   { id: 10, siswa_id: 3, tanggal_kegiatan: "2026-11-09", status_kehadiran: "Alfa" },
 ];
 
-// ---------- KLASIFIKASI KELAS ----------
+const rekapCariContoh = [
+  {
+    id: 1,
+    tanggal_kegiatan: "2026-11-17",
+    status_kehadiran: "Hadir",
+    tabel_siswa: { nama_siswa: "Budi", kelas: "XI RPL 1" },
+  },
+  {
+    id: 2,
+    tanggal_kegiatan: "2026-11-16",
+    status_kehadiran: "Alfa",
+    tabel_siswa: { nama_siswa: "Siti", kelas: "X PPLG 1" },
+  },
+];
+
+
 
 test("kelasTermasuk membedakan X, XI, dan XII dengan benar", () => {
   assert.equal(Laporan.kelasTermasuk("X PPLG 1", "X"), true);
@@ -209,10 +229,9 @@ test("tanggal aktivitas hari ini ditampilkan sebagai Hari ini", () => {
 });
 
 test("konversi tanggal ISO aman untuk timezone Indonesia", () => {
-  const { execFileSync } = require("node:child_process");
-  const berkasLogika = path.join(akarProject, "assets/js/laporan-logic.js");
+  const berkasLogika = path.join(akarProject, "src/scripts/laporan-logic.js");
   const skrip =
-    "var L=require(" + JSON.stringify(berkasLogika) + ");" +
+    "import * as L from " + JSON.stringify("file://" + berkasLogika) + ";" +
     "process.stdout.write(L.formatTanggalRingkas('2026-11-08T17:30:00Z'));";
 
   const hasil = execFileSync(process.execPath, ["-e", skrip], {
@@ -221,11 +240,8 @@ test("konversi tanggal ISO aman untuk timezone Indonesia", () => {
     encoding: "utf8",
   });
 
-  // 17:30 UTC = 00:30 hari berikutnya di Indonesia.
   assert.equal(hasil, "9 November 2026");
 });
-
-// ---------- FORMAT TANGGAL ----------
 
 test("formatTanggalIndonesia selalu memakai urutan tanggal bulan tahun", () => {
   assert.equal(Laporan.formatTanggalIndonesia("2026-11-17"), "17 November 2026");
@@ -249,30 +265,15 @@ test("formatTanggalRingkas tetap memakai Hari ini hanya untuk hari ini", () => {
 });
 
 test("tabel rekap dan export Excel menampilkan tanggal Indonesia", () => {
-  const rekap = bacaFile("rekap.html");
-  const app = bacaFile("assets/js/app.js");
+  const rekap = bacaFile("src/views/RekapView.vue");
+  const utils = bacaFile("src/scripts/app-utils.js");
+  const exportView = bacaFile("src/views/ExportView.vue");
 
   assert.equal(rekap.includes("formatTanggalIndonesiaRekap(a.tanggal_kegiatan)"), true);
   assert.equal(rekap.includes('class="px-4 py-3">${a.tanggal_kegiatan}'), false);
-  assert.equal(app.includes("Tanggal: formatTanggalIndonesiaRekap(item.tanggal_kegiatan) || \"-\""), true);
+  assert.equal(utils.includes('Tanggal: formatTanggalIndonesiaRekap(item.tanggal_kegiatan) || "-"'), true);
+  assert.equal(exportView.includes("formatTanggalIndonesiaRekap"), true);
 });
-
-// ---------- PENCARIAN REKAP ----------
-
-const rekapCariContoh = [
-  {
-    id: 1,
-    tanggal_kegiatan: "2026-11-17",
-    status_kehadiran: "Hadir",
-    tabel_siswa: { nama_siswa: "Budi", kelas: "XI RPL 1" },
-  },
-  {
-    id: 2,
-    tanggal_kegiatan: "2026-11-16",
-    status_kehadiran: "Alfa",
-    tabel_siswa: { nama_siswa: "Siti", kelas: "X PPLG 1" },
-  },
-];
 
 test("cariRekapAbsensi mencocokkan tanggal, nama, kelas, dan status", () => {
   const cari = (kata) => App.cariRekapAbsensi(rekapCariContoh, kata).map((item) => item.id);
@@ -305,98 +306,87 @@ test("cariRekapAbsensi aman untuk data kosong dan tanpa kata kunci", () => {
 });
 
 test("halaman rekap menghubungkan kolom pencarian ke logika filter", () => {
-  const html = bacaFile("rekap.html");
-  const css = bacaFile("assets/css/style.css");
+  const vue = bacaFile("src/views/RekapView.vue");
+  const css = bacaFile("src/styles/style.css");
 
-  assert.equal(html.includes('id="cari-rekap"'), true);
-  assert.equal(html.includes('id="info-pencarian-rekap"'), true);
-  assert.equal(html.includes('type="search"'), true);
-  assert.equal(html.includes('addEventListener("input", renderRekap)'), true);
-  assert.equal(html.includes("cariRekapAbsensi(semuaRekapCache, kata)"), true);
-  assert.equal(html.includes("semuaRekapCache = absensi.map"), true);
+  assert.equal(vue.includes('id="cari-rekap"'), true);
+  assert.equal(vue.includes('class="rekap-cari-info"'), true);
+  assert.equal(vue.includes('type="search"'), true);
+  assert.equal(vue.includes("cariRekapAbsensi(semuaRekap.value, kataCari.value)"), true);
   assert.equal(css.includes(".kegiatan-cari,\n.rekap-cari,\n.siswa-cari,\n.dokumen-cari {"), true);
   assert.equal(css.includes(".kegiatan-input-cari,\n.rekap-cari input,\n.siswa-cari input,\n.dokumen-cari input {"), true);
 });
 
-// ---------- STRUKTUR ANTARMUKA ----------
-
 test("halaman kegiatan memiliki aksi lihat, edit, hapus, dan modal", () => {
-  const html = bacaFile("kegiatan.html");
+  const vue = bacaFile("src/views/KegiatanView.vue");
   const baris = Logic.renderTabelKegiatan([{ id: "1", judul_kumpulan: "Judul", tanggal_kegiatan: "2026-11-17", isi_kegiatan: "Isi" }]);
 
-  assert.equal(html.includes('id="modal-lihat"'), true);
-  assert.equal(html.includes('id="modal-edit"'), true);
-  assert.equal(html.includes('id="tombol-export-dokumen"'), true);
-  assert.equal(html.includes('id="tombol-google-docs"'), true);
-  assert.equal(html.includes('id="tombol-unduh-doc"'), true);
+  assert.equal(vue.includes('v-if="modalLihat"'), true);
+  assert.equal(vue.includes('v-if="modalEdit"'), true);
+  assert.equal(vue.includes('v-if="modalHapus"'), true);
+  assert.equal(vue.includes("unduhDokumenDoc"), true);
+  assert.equal(vue.includes("exportKeGoogleDokumen"), true);
   assert.equal(baris.includes("data-lihat-kegiatan"), true);
   assert.equal(baris.includes("data-edit-kegiatan"), true);
   assert.equal(baris.includes("data-hapus-kegiatan"), true);
 });
 
 test("tombol kirim kegiatan menampilkan spinner dan teks tunggu saat mengirim", () => {
-  const html = bacaFile("kegiatan.html");
-  const js = bacaFile("assets/js/kegiatan-page.js");
-  const css = bacaFile("assets/css/style.css");
+  const vue = bacaFile("src/views/KegiatanView.vue");
+  const css = bacaFile("src/styles/style.css");
 
-  assert.equal(html.includes('id="tombol-kirim"'), true);
-  assert.equal(js.includes("aturTombolKirim(true)"), true);
-  assert.equal(js.includes("tombol.disabled = true"), true);
-  assert.equal(/Tunggu bentar\.\.\.\./i.test(js), true);
-  assert.equal(js.includes("kegiatan-spinner"), true);
-  assert.equal(js.includes("finally"), true);
+  assert.equal(vue.includes('class="kegiatan-tombol-kirim"'), true);
+  assert.equal(vue.includes(':disabled="mengirim"'), true);
+  assert.equal(/Tunggu bentar\.\.\.\./i.test(vue), true);
+  assert.equal(vue.includes("kegiatan-spinner"), true);
+  assert.equal(vue.includes("finally"), true);
   assert.equal(css.includes(".kegiatan-spinner"), true);
 });
 
 test("halaman export memakai dua kolom dan terajin XI serta X", () => {
-  const html = bacaFile("export.html");
-  assert.equal(html.includes("lg:grid-cols-2"), true);
-  assert.equal(html.includes('id="top-siswa-xi"'), true);
-  assert.equal(html.includes('id="top-siswa-x"'), true);
-  assert.equal(html.includes('id="top-siswa-xii"'), false);
-  assert.equal(html.includes("TERAJIN KELAS XI"), true);
-  assert.equal(html.includes("bangunBarisExcelKehadiran"), true);
+  const vue = bacaFile("src/views/ExportView.vue");
+  assert.equal(vue.includes("lg:grid-cols-2"), true);
+  assert.equal(vue.includes("TERAJIN KELAS XI"), true);
+  assert.equal(vue.includes("TERAJIN KELAS X"), true);
+  assert.equal(vue.includes("TERAJIN KELAS XII"), false);
+  assert.equal(vue.includes("topXiPeriode"), true);
+  assert.equal(vue.includes("topXPeriode"), true);
+  assert.equal(vue.includes("Laporan.bangunBarisExcelKehadiran"), true);
 });
 
 test("halaman dashboard tersedia dan tautannya ada di semua halaman", () => {
-  const dashboard = bacaFile("dashboard.html");
-  assert.equal(dashboard.includes('id="angka-siswa"'), true);
-  assert.equal(dashboard.includes('id="dashboard-top-xi"'), true);
-  assert.equal(dashboard.includes('id="dashboard-top-x"'), true);
-  assert.equal(dashboard.includes('id="dashboard-top-xii"'), false);
-  assert.equal(dashboard.includes('id="dashboard-aktivitas"'), true);
+  const dashboard = bacaFile("src/views/DashboardView.vue");
+  const header = bacaFile("src/components/AppHeader.vue");
 
-  ["kegiatan.html", "export.html", "siswa.html", "tambah.html", "rekap.html", "users.html", "struktur.html", "dokumen.html"].forEach((nama) => {
-    assert.equal(bacaFile(nama).includes('href="/dashboard"'), true, nama + " belum punya menu Dashboard");
-  });
+  assert.equal(dashboard.includes("ringkas.totalSiswa"), true);
+  assert.equal(dashboard.includes("Paling Rajin Kelas XI"), true);
+  assert.equal(dashboard.includes("Paling Rajin Kelas X"), true);
+  assert.equal(dashboard.includes("Paling Rajin Kelas XII"), false);
+  assert.equal(dashboard.includes("Aktivitas Terbaru"), true);
+  assert.equal(header.includes('{ label: "Dashboard", to: "/dashboard" }'), true);
 });
 
 test("setelah login pengguna diarahkan ke dashboard", () => {
-  const index = bacaFile("index.html");
-  const klien = bacaFile("assets/js/supabase-client.js");
+  const login = bacaFile("src/views/LoginView.vue");
+  const router = bacaFile("src/router/index.js");
 
-  assert.equal(index.includes('window.location.href = "/dashboard"'), true);
-  assert.equal(index.includes('window.location.href = "/siswa"'), false);
-  assert.equal(klien.includes('window.location.href = "/dashboard"'), true);
-  assert.equal(klien.includes('window.location.href = "/siswa"'), false);
+  assert.equal(login.includes('await router.replace("/dashboard")'), true);
+  assert.equal(login.includes('router.replace("/siswa")'), false);
+  assert.equal(router.includes('if (to.meta.tamu && aktif) return { name: "dashboard" };'), true);
+  assert.equal(router.includes('"dashboard"'), true);
 });
 
 test("navigasi halaman Tailwind menyiapkan tab bar tanpa scroll horizontal", () => {
-  const css = bacaFile("assets/css/style.css");
-  const halaman = ["export.html", "siswa.html", "tambah.html", "rekap.html", "users.html", "struktur.html", "dokumen.html"];
+  const css = bacaFile("src/styles/style.css");
+  const header = bacaFile("src/components/AppHeader.vue");
 
   assert.equal(css.includes(".nav-scroll > a"), true);
-
-  halaman.forEach((nama) => {
-    const html = bacaFile(nama);
-    const tagNav = html.match(/<nav\b[^>]*>/);
-    assert.equal(html.includes("nav-scroll min-w-0 whitespace-nowrap"), true, nama + " belum siap memakai tab bar");
-    assert.equal(tagNav && tagNav[0].includes("overflow-x-auto"), false, nama + " navbar masih memakai scroll horizontal");
-  });
+  assert.equal(header.includes("nav-scroll min-w-0 whitespace-nowrap"), true);
+  assert.equal(header.includes("overflow-x-auto"), false);
 });
 
 test("CSS menata modal dan dashboard untuk layar HP", () => {
-  const css = bacaFile("assets/css/style.css");
+  const css = bacaFile("src/styles/style.css");
 
   assert.equal(css.includes("flex-wrap: nowrap"), true);
   assert.equal(css.includes("align-items: flex-end"), true);
@@ -407,63 +397,58 @@ test("CSS menata modal dan dashboard untuk layar HP", () => {
 });
 
 test("tampilan aktivitas dashboard memakai penanda status kehadiran", () => {
-  const js = bacaFile("assets/js/dashboard-page.js");
+  const vue = bacaFile("src/views/DashboardView.vue");
 
-  assert.equal(js.includes("dashboard-item-status"), true);
-  assert.equal(js.includes("item.status"), true);
-  assert.equal(js.includes("item.tanggal"), true);
+  assert.equal(vue.includes("dashboard-item-status"), true);
+  assert.equal(vue.includes("item.status"), true);
+  assert.equal(vue.includes("item.tanggal"), true);
 });
 
 test("layout tidak offset dan rekap kegiatan memakai kartu di HP", () => {
-  const css = bacaFile("assets/css/style.css");
+  const css = bacaFile("src/styles/style.css");
+  const vue = bacaFile("src/views/KegiatanView.vue");
 
   assert.equal(css.includes("box-sizing: border-box"), true);
   assert.equal(css.includes(".dashboard-card {\n  min-width: 0;"), true);
   assert.equal(css.includes(".dashboard-cepat .kegiatan-tombol-export {\n  min-width: 0;"), true);
   assert.equal(css.includes("@media (min-width: 641px)"), true);
   assert.equal(css.includes(".kegiatan-item-atas {\n    flex-wrap: wrap;"), true);
-
-  const kegiatan = bacaFile("kegiatan.html");
-  assert.equal(kegiatan.includes('class="kegiatan-tabel-wrap"'), true);
-  assert.equal(kegiatan.includes('id="kartu-kegiatan" class="kegiatan-kartu-list"'), true);
+  assert.equal(vue.includes('class="kegiatan-tabel-wrap"'), true);
+  assert.equal(vue.includes('class="kegiatan-kartu-list"'), true);
 });
 
 test("teks rekap panjang tidak keluar dari kartu export", () => {
-  const html = bacaFile("export.html");
-  assert.equal(html.includes('id="top-siswa-xi" class="text-sm font-bold text-gray-800 break-words"'), true);
-  assert.equal(html.includes('id="top-siswa-x-periode" class="text-xs text-gray-500 mt-1 break-words"'), true);
+  const vue = bacaFile("src/views/ExportView.vue");
+  assert.equal(vue.includes('class="text-sm font-bold text-gray-800 break-words"'), true);
+  assert.equal(vue.includes('class="text-xs text-gray-500 mt-1 break-words"'), true);
 });
 
 test("navbar HP memakai tab bar bawah di seluruh halaman", () => {
-  const css = bacaFile("assets/css/style.css");
+  const css = bacaFile("src/styles/style.css");
+  const app = bacaFile("src/App.vue");
+  const header = bacaFile("src/components/AppHeader.vue");
 
   assert.equal(css.includes(".kegiatan-nav {"), true);
   assert.equal(css.includes("nav.nav-scroll {"), true);
   assert.equal(css.includes(".halaman-tabbar {"), true);
   assert.equal(css.includes("bottom: 0;"), true);
   assert.equal(css.includes("env(safe-area-inset-bottom)"), true);
-
-  ["export.html", "siswa.html", "tambah.html", "rekap.html", "users.html"].forEach((nama) => {
-    assert.equal(bacaFile(nama).includes("halaman-tabbar"), true, nama + " belum memakai tab bar bawah");
-  });
-
-  ["kegiatan.html", "dashboard.html"].forEach((nama) => {
-    assert.equal(bacaFile(nama).includes('class="halaman-kegiatan"'), true, nama + " belum memakai gaya tab bar");
-  });
+  assert.equal(app.includes("halaman-kegiatan"), true);
+  assert.equal(app.includes("halaman-tabbar"), true);
+  assert.equal(header.includes('class="kegiatan-nav"'), true);
 });
 
 test("file dan folder terlarang diabaikan git", () => {
   const ignore = bacaFile(".gitignore");
-  ["Agent.md", "TASKS.md", "sql/", "doks/"].forEach((nama) => {
+  ["Agent.md", "TASKS.md", "sql/", "doks/", "apps-script/", ".env"].forEach((nama) => {
     assert.equal(ignore.includes(nama), true, nama + " belum ada di .gitignore");
   });
 
-  const { execSync } = require("node:child_process");
   const terlacak = execSync("git ls-files", { cwd: akarProject, encoding: "utf8" })
     .split("\n")
     .filter(Boolean);
 
-  ["Agent.md", "TASKS.md", "sql/", "doks/"].forEach((nama) => {
+  ["Agent.md", "TASKS.md", "sql/", "doks/", "apps-script/", ".env"].forEach((nama) => {
     assert.equal(
       terlacak.some((item) => item === nama || item.startsWith(nama)),
       false,
@@ -473,37 +458,31 @@ test("file dan folder terlarang diabaikan git", () => {
 });
 
 test("modul navbar.js dimuat di seluruh halaman petugas", () => {
-  const halaman = [
-    "dashboard.html",
-    "kegiatan.html",
-    "export.html",
-    "siswa.html",
-    "tambah.html",
-    "rekap.html",
-    "users.html",
-    "struktur.html",
-    "dokumen.html",
-  ];
+  const router = bacaFile("src/router/index.js");
+  const app = bacaFile("src/App.vue");
 
-  halaman.forEach((nama) => {
-    assert.equal(bacaFile(nama).includes('src="assets/js/navbar.js"'), true, nama + " belum memuat navbar.js");
-  });
+  assert.equal(router.includes('path: "/dashboard"'), true);
+  assert.equal(router.includes('path: "/kegiatan"'), true);
+  assert.equal(router.includes('path: "/export"'), true);
+  assert.equal(router.includes('path: "/siswa"'), true);
+  assert.equal(router.includes('path: "/tambah"'), true);
+  assert.equal(router.includes('path: "/rekap"'), true);
+  assert.equal(router.includes('path: "/users"'), true);
+  assert.equal(router.includes('path: "/struktur"'), true);
+  assert.equal(router.includes('path: "/dokumen"'), true);
+  assert.equal(app.includes('<AppHeader v-if="butuhHeader"'), true);
 });
 
 test("tab bar memakai menu utama dan tombol Lainnya tanpa scroll horizontal", () => {
-  const js = bacaFile("assets/js/navbar.js");
-  const css = bacaFile("assets/css/style.css");
+  const header = bacaFile("src/components/AppHeader.vue");
+  const css = bacaFile("src/styles/style.css");
 
-  // Empat menu utama yang selalu terlihat di tab bar.
-  assert.equal(js.includes('"Dashboard", "Siswa", "Kegiatan", "Export"'), true);
-
-  // Tombol hamburger dan panel dropdown dibuat saat halaman dimuat.
-  assert.equal(js.includes('className = "tabbar-menu"'), true);
-  assert.equal(js.includes('className = "tabbar-dropdown"'), true);
-  assert.equal(js.includes('setAttribute("aria-expanded"'), true);
-  assert.equal(js.includes("Escape"), true);
-
-  // Navbar fixed, tinggi ditambah, dan tidak bisa digeser kiri-kanan.
+  assert.equal(header.includes('const MENU_UTAMA = ["Dashboard", "Siswa", "Input Absensi", "Kegiatan", "Export"];'), true);
+  assert.equal(header.includes('className'), false);
+  assert.equal(header.includes('class="tabbar-menu"'), true);
+  assert.equal(header.includes('class="tabbar-dropdown"'), true);
+  assert.equal(header.includes(':aria-expanded="bukaDropdown ? \'true\' : \'false\'"'), true);
+  assert.equal(header.includes('event.key === "Escape"'), true);
   assert.equal(css.includes("min-height: 72px"), true);
   assert.equal(css.includes("overflow: visible"), true);
   assert.equal(css.includes(".tabbar-menu-ikon"), true);
@@ -512,7 +491,7 @@ test("tab bar memakai menu utama dan tombol Lainnya tanpa scroll horizontal", ()
 });
 
 test("semua elemen dibuat responsif untuk tampilan HP", () => {
-  const css = bacaFile("assets/css/style.css");
+  const css = bacaFile("src/styles/style.css");
 
   assert.equal(css.includes("overflow-x: hidden"), true);
   assert.equal(css.includes("overflow-wrap: break-word"), true);
@@ -521,130 +500,93 @@ test("semua elemen dibuat responsif untuk tampilan HP", () => {
 });
 
 test("modal hapus kegiatan menyediakan export dokumen untuk seluruh rekap", () => {
-  const html = bacaFile("kegiatan.html");
-  const js = bacaFile("assets/js/kegiatan-page.js");
+  const vue = bacaFile("src/views/KegiatanView.vue");
 
-  assert.equal(html.includes('id="modal-hapus"'), true);
-  assert.equal(html.includes('id="hapus-judul"'), true);
-  assert.equal(html.includes('id="tombol-export-dokumen-hapus"'), true);
-  assert.equal(html.includes('id="tombol-konfirmasi-hapus"'), true);
-  assert.equal(html.includes('id="tombol-unduh-doc" class="kegiatan-tombol-export sekunder">Export Dokumen'), true);
-
-  assert.equal(js.includes("modal-hapus"), true);
-  assert.equal(js.includes("tombol-export-dokumen-hapus"), true);
-  assert.equal(js.includes("unduhDokumenDoc"), true);
-  assert.equal(js.includes("window.confirm"), false);
+  assert.equal(vue.includes('v-if="modalHapus"'), true);
+  assert.equal(vue.includes("judulHapus"), true);
+  assert.equal(vue.includes("dokumenDariSemuaKegiatan"), true);
+  assert.equal(vue.includes("Laporan.bangunDokumenProker(semuaKegiatan.value"), true);
+  assert.equal(vue.includes("unduhDokumenDoc"), true);
+  assert.equal(vue.includes("window.confirm"), false);
 });
 
 test("halaman rekap memakai satu tabel responsif di semua layar", () => {
-  const html = bacaFile("rekap.html");
-  const css = bacaFile("assets/css/style.css");
+  const vue = bacaFile("src/views/RekapView.vue");
+  const css = bacaFile("src/styles/style.css");
 
-  assert.equal(html.includes('class="rekap-tabel w-full text-sm"'), true);
-  assert.equal(html.includes("card-tabel-rekap"), false);
-  assert.equal(html.includes('class="hidden sm:block overflow-x-auto"'), false);
-  assert.equal(html.includes("rekap-status"), true);
-
+  assert.equal(vue.includes('class="rekap-tabel w-full text-sm"'), true);
+  assert.equal(vue.includes("card-tabel-rekap"), false);
+  assert.equal(vue.includes('class="hidden sm:block overflow-x-auto"'), false);
+  assert.equal(vue.includes("rekap-status"), true);
   assert.equal(css.includes(".rekap-tabel {"), true);
   assert.equal(css.includes(".rekap-tabel th,\n  .rekap-tabel td {"), true);
   assert.equal(css.includes("padding: 6px 4px;"), true);
 });
 
 test("halaman struktur organisasi tersedia dan semua halaman punya menunya", () => {
-  const halaman = [
-    "dashboard.html",
-    "siswa.html",
-    "tambah.html",
-    "rekap.html",
-    "kegiatan.html",
-    "export.html",
-    "users.html",
-    "struktur.html",
-    "dokumen.html",
-  ];
+  const header = bacaFile("src/components/AppHeader.vue");
+  const vue = bacaFile("src/views/StrukturView.vue");
+  const logika = bacaFile("src/scripts/struktur-logic.js");
 
-  halaman.forEach((nama) => {
-    assert.equal(bacaFile(nama).includes('href="/struktur"'), true, nama + " belum punya menu Struktur");
+  assert.equal(header.includes('{ label: "Struktur", to: "/struktur" }'), true);
+  ['id="jabatan"', 'id="nama_pengurus"', "Daftar Pengurus", "Total jabatan terisi", "daftar-kartu"].forEach((bagian) => {
+    assert.equal(vue.includes(bagian), true, "Struktur tidak punya " + bagian);
   });
-
-  const struktur = bacaFile("struktur.html");
-  ["id=\"jabatan\"", "id=\"nama_pengurus\"", "id=\"edit_id\"", "id=\"tabel-struktur\"", "id=\"kartu-struktur\"", "id=\"jumlah-struktur\"", "id=\"tombol-batal-edit\""].forEach((bagian) => {
-    assert.equal(struktur.includes(bagian), true, "Struktur tidak punya " + bagian);
+  ["isiFormEdit(", "async function hapus(", "resetForm"].forEach((bagian) => {
+    assert.equal(vue.includes(bagian), true, "Struktur belum mendukung edit/hapus: " + bagian);
   });
-  ["isiFormEdit(", "hapusPengurus(", "dataEditStruktur"].forEach((bagian) => {
-    assert.equal(struktur.includes(bagian), true, "Struktur belum mendukung edit/hapus: " + bagian);
-  });
-  const logika = bacaFile("assets/js/struktur-logic.js");
   ["Ketua IRMA", "Wakil Ketua IRMA", "Sekretaris", "Bendahara", "Dakwah dan Pendidikan", "Media", "Seni", "Koordinator"].forEach((jabatan) => {
     assert.equal(logika.includes(jabatan), true, "Logika struktur tidak menyebut " + jabatan);
   });
 });
 
 test("semua halaman petugas memiliki menu Dokumen", () => {
-  const halaman = [
-    "dashboard.html",
-    "siswa.html",
-    "tambah.html",
-    "rekap.html",
-    "kegiatan.html",
-    "export.html",
-    "users.html",
-    "struktur.html",
-    "dokumen.html",
-  ];
-
-  halaman.forEach((nama) => {
-    assert.equal(bacaFile(nama).includes('href="/dokumen"'), true, nama + " belum punya menu Dokumen");
-  });
+  const header = bacaFile("src/components/AppHeader.vue");
+  assert.equal(header.includes('{ label: "Dokumen", to: "/dokumen" }'), true);
 });
 
 test("halaman dokumen mendukung unggah, edit berkas, pencarian, dan unduh", () => {
-  const html = bacaFile("dokumen.html");
+  const vue = bacaFile("src/views/DokumenView.vue");
 
   [
-    'id="form-dokumen"',
     'id="file-dokumen"',
     'id="cari-dokumen"',
-    'id="info-pencarian-dokumen"',
-    'id="tabel-dokumen"',
-    'id="kartu-dokumen"',
-    'id="modal-edit-dokumen"',
     'id="file-edit"',
-    'id="edit_id_dokumen"',
-    'id="jumlah-dokumen"',
-    'src="assets/js/dokumen-logic.js"',
-    'src="assets/js/navbar.js"',
+    'class="dokumen-cari',
+    'class="w-full text-sm dokumen-tabel"',
+    "daftar-kartu",
+    "DokumenLogic.NAMA_BUCKET",
+    "async function unggah(",
+    "async function simpanEdit(",
+    "async function hapus(",
+    ':download="DokumenLogic.namaTampil(d)"',
+    "DokumenLogic.cariDokumen",
   ].forEach((bagian) => {
-    assert.equal(html.includes(bagian), true, "Dokumen tidak punya " + bagian);
+    assert.equal(vue.includes(bagian), true, "Dokumen tidak punya " + bagian);
   });
 
-  assert.equal(html.includes('id="nama-dokumen"'), false);
-  assert.equal(html.includes("simpanRename("), false);
-  assert.equal(html.includes("Ganti Nama"), false);
+  assert.equal(vue.includes('id="nama-dokumen"'), false);
+  assert.equal(vue.includes("simpanRename("), false);
+  assert.equal(vue.includes("Ganti Nama"), false);
 
-  ["unggahDokumen(", "bukaEdit(", "simpanEdit(", "renderDaftarDokumen(", "hapusDokumen(", "download=", "cariDokumen(", "DokumenLogic.NAMA_BUCKET"].forEach((bagian) => {
-    assert.equal(html.includes(bagian), true, "Dokumen belum menyambung " + bagian);
-  });
-
-  const css = bacaFile("assets/css/style.css");
+  const css = bacaFile("src/styles/style.css");
   assert.equal(css.includes(".dokumen-tabel {"), true);
   assert.equal(css.includes(".dokumen-aksi {"), true);
   assert.equal(css.includes(".dokumen-cari {"), true);
 });
 
 test("form unggah dokumen menumpuk input file di atas tombol", () => {
-  const html = bacaFile("dokumen.html");
-  const form = html.match(/<form id="form-dokumen"[^>]*>/);
+  const vue = bacaFile("src/views/DokumenView.vue");
+  const form = vue.match(/<form class="flex flex-col gap-3"[^>]*>/);
 
   assert.equal(form && form[0].includes("flex flex-col gap-3"), true);
   assert.equal(form && form[0].includes("sm:grid-cols-2"), false);
-  assert.equal(html.indexOf('id="file-dokumen"') < html.indexOf('id="tombol-unggah"'), true);
-  assert.equal(html.includes('id="tombol-unggah" class="w-full'), true);
-  assert.equal(html.includes('id="file-edit" class="w-full'), true);
+  assert.equal(vue.indexOf('id="file-dokumen"') < vue.indexOf('{{ selesaiUnggah ? "Selesai 100% ✓"'), true);
+  assert.equal(vue.includes('id="file-edit" type="file" class="w-full"'), true);
 });
 
 test("input file memiliki gaya khusus yang responsif", () => {
-  const css = bacaFile("assets/css/style.css");
+  const css = bacaFile("src/styles/style.css");
 
   ['input[type="file"] {', 'input[type="file"]::file-selector-button {', 'input[type="file"]:focus {'].forEach((bagian) => {
     assert.equal(css.includes(bagian), true, "CSS belum menata " + bagian);
@@ -655,96 +597,80 @@ test("input file memiliki gaya khusus yang responsif", () => {
 });
 
 test("halaman siswa memiliki kolom pencarian yang responsif", () => {
-  const html = bacaFile("siswa.html");
+  const vue = bacaFile("src/views/SiswaView.vue");
 
-  ["id=\"cari-siswa\"", "id=\"jumlah-siswa\"", "class=\"siswa-cari", "cariSiswa(", "semuaSiswaCache", "renderDaftarSiswa("].forEach((bagian) => {
-    assert.equal(html.includes(bagian), true, "Siswa tidak punya " + bagian);
+  ["id=\"cari-siswa\"", "infoCari", 'class="siswa-cari', "cariSiswa(", "semuaSiswa", "daftarTampil"].forEach((bagian) => {
+    assert.equal(vue.includes(bagian), true, "Siswa tidak punya " + bagian);
   });
 
-  const app = bacaFile("assets/js/app.js");
-  assert.equal(app.includes("function cariSiswa("), true);
-  assert.equal(app.includes("cariSiswa: cariSiswa"), true);
+  assert.equal(App.cariSiswa([{ nama_siswa: "Budi", kelas: "XI RPL 1" }], "budi").length, 1);
 });
 
 test("halaman akun menampilkan total akun petugas", () => {
-  const html = bacaFile("users.html");
-  assert.equal(html.includes('id="total-akun"'), true);
-  assert.equal(html.includes('document.getElementById("total-akun").textContent = semuaAkunCache.length'), true);
+  const vue = bacaFile("src/views/UsersView.vue");
+  assert.equal(vue.includes("Total Akun Petugas"), true);
+  assert.equal(vue.includes("{{ semuaAkun.length }}"), true);
 });
 
 test("halaman akun menampilkan daftar akun, sesi login, dan tombol tambah", () => {
-  const html = bacaFile("users.html");
+  const vue = bacaFile("src/views/UsersView.vue");
 
   [
-    'id="info-akun-aktif"',
-    'id="info-email"',
-    'id="avatar-akun"',
-    'id="total-akun"',
-    'id="tabel-akun"',
-    'id="tabel-akun-body"',
-    'id="kartu-akun"',
-    'id="tombol-tambah-akun"',
-    'id="modal-akun"',
-    'id="form-akun"',
-    'id="akun_id"',
+    "infoAkun.nama",
+    "infoAkun.email",
+    'class="akun-avatar"',
+    "Total Akun Petugas",
+    'class="w-full text-sm akun-tabel"',
+    "akun-aksi",
+    "daftar-kartu",
+    "bukaTambahAkun",
+    "v-if=\"modalAkun\"",
     'id="akun_email"',
     'id="akun_password"',
     'id="akun_nama"',
     'id="akun_role"',
-    'id="grup-role"',
-    'id="info-peran"',
-    'src="assets/js/users-logic.js"',
-  ].forEach((bagian) => {
-    assert.equal(html.includes(bagian), true, "Akun tidak punya " + bagian);
-  });
-
-  [
-    "bukaTambahAkun(",
-    "bukaModalAkun(",
-    "simpanAkun(",
-    "hapusAkun(",
-    "renderDaftarAkun(",
-    "auth.signUp(",
-    "persistSession: false",
-    "tempClient",
-    'dbUpsert("tabel_users"',
-    'dbUpdate("tabel_users"',
-    'dbDeleteHard("tabel_users"',
-    'supabase.rpc("hapus_akun"',
     "UsersLogic.bolehHapus(",
     "UsersLogic.bolehEdit(",
     "UsersLogic.roleValue(",
   ].forEach((bagian) => {
-    assert.equal(html.includes(bagian), true, "Akun belum menyambung " + bagian);
+    assert.equal(vue.includes(bagian), true, "Akun tidak punya " + bagian);
   });
 
-  const css = bacaFile("assets/css/style.css");
+  [
+    "buatKlienSementara(",
+    "dbUpsert(\"tabel_users\"",
+    "dbUpdate(\"tabel_users\"",
+    "supabase.rpc(\"hapus_akun\"",
+  ].forEach((bagian) => {
+    assert.equal(vue.includes(bagian), true, "Akun belum menyambung " + bagian);
+  });
+
+  const css = bacaFile("src/styles/style.css");
   assert.equal(css.includes(".akun-tabel {"), true);
   assert.equal(css.includes(".akun-aksi {"), true);
   assert.equal(css.includes(".akun-avatar {"), true);
 
-  const store = bacaFile("assets/js/offline-store.js");
-  assert.equal(store.includes("async function dbDeleteHard("), true);
+  const store = bacaFile("src/scripts/offline-store.js");
+  assert.equal(store.includes("export async function dbDeleteHard("), true);
   assert.equal(
-    /async function dbDeleteHard\([\s\S]*?_deleted/.test(store),
+    /export async function dbDeleteHard\([\s\S]*?_deleted/.test(store),
     false,
     "dbDeleteHard tidak boleh memakai penanda _deleted"
   );
 });
 
 test("hapus akun permanen memakai RPC dan membersihkan cache lokal", () => {
-  const html = bacaFile("users.html");
-  const store = bacaFile("assets/js/offline-store.js");
+  const vue = bacaFile("src/views/UsersView.vue");
+  const store = bacaFile("src/scripts/offline-store.js");
 
-  assert.equal(html.includes('supabase.rpc("hapus_akun", { target: akun.id })'), true);
-  assert.equal(html.includes('await dbDeleteHard("tabel_users", akun.id)'), true);
-  assert.equal(html.includes("Akun dan profilnya berhasil dihapus permanen."), true);
-  assert.equal(store.includes("const tersisa = cache.filter((r) => String(r.id) !== String(id));"), true);
+  assert.equal(vue.includes('supabase.rpc("hapus_akun", { target: akun.id })'), true);
+  assert.equal(vue.includes('await OfflineStore.dbDeleteHard("tabel_users", akun.id)'), true);
+  assert.equal(vue.includes("Akun dan profilnya berhasil dihapus permanen."), true);
+  assert.equal(store.includes("setCache(table, cache.filter((r) => String(r.id) !== String(id)));"), true);
+  assert.equal(bacaFile("src/scripts/supabase-client.js").includes("persistSession: false"), true);
 });
 
 test("logika akun memvalidasi tambah dan edit serta menyiapkan tampilan", () => {
-  const Users = require("../assets/js/users-logic.js");
-
   const tambahKosong = Users.validasiAkun({}, "tambah");
   assert.equal(tambahKosong.valid, false);
   assert.ok(tambahKosong.errors.email);
@@ -834,15 +760,14 @@ test("README menjelaskan proyek beserta bagian yang diminta", () => {
 
 test("file baru tidak memakai emoji atau ikon", () => {
   const daftar = [
-    "dashboard.html",
-    "assets/js/laporan-logic.js",
-    "assets/js/dashboard-page.js",
-    "assets/js/kegiatan-page.js",
-    "kegiatan.html",
-    "export.html",
-    "assets/js/dokumen-logic.js",
-    "assets/js/users-logic.js",
-    "users.html",
+    "src/views/DashboardView.vue",
+    "src/scripts/laporan-logic.js",
+    "src/views/KegiatanView.vue",
+    "src/views/ExportView.vue",
+    "src/scripts/dokumen-logic.js",
+    "src/scripts/users-logic.js",
+    "src/views/UsersView.vue",
+    "src/components/AppHeader.vue",
   ];
   const polaEmoji = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
 
@@ -867,32 +792,26 @@ test("LaporanLogic mengekspor bangunSheetSiswa untuk tombol download data siswa"
       { Nama: "Budi", Kelas: "XII" },
     ]
   );
-  const html = bacaFile("export.html");
-  assert.equal(html.includes("Laporan.bangunSheetSiswa(daftarSiswaMentah)"), true);
-  assert.equal(html.includes("bangunBarisExcelKehadiran(daftarAbsensiMentah, daftarSiswaMentah, \"\")"), true);
-  assert.equal(html.includes("data_absensi_irma_semua_bulan_"), true);
-  assert.equal(html.includes("Rekap Absensi"), true);
+  const vue = bacaFile("src/views/ExportView.vue");
+  assert.equal(vue.includes("Laporan.bangunSheetSiswa(daftarSiswaMentah.value)"), true);
+  assert.equal(vue.includes('Laporan.bangunBarisExcelKehadiran(\n'), true);
+  assert.equal(vue.includes("data_absensi_irma_semua_bulan_"), true);
+  assert.equal(vue.includes("Rekap Absensi"), true);
 });
 
 test("semua halaman memasang animasi umpan balik pada tombol", () => {
-  const js = bacaFile("assets/js/button-feedback.js");
-  const css = bacaFile("assets/css/style.css");
+  const js = bacaFile("src/scripts/button-feedback.js");
+  const css = bacaFile("src/styles/style.css");
+  const main = bacaFile("src/main.js");
   assert.equal(js.includes('"tombol-klik-animasi"'), true);
   assert.equal(js.includes('target.closest("button")'), true);
   assert.equal(css.includes("button.tombol-klik-animasi"), true);
   assert.equal(css.includes("@keyframes tombolKlikTekan"), true);
   assert.equal(css.includes("@keyframes tombolKlikKilau"), true);
-
-  [
-    "index.html", "dashboard.html", "siswa.html", "tambah.html", "rekap.html",
-    "kegiatan.html", "export.html", "users.html", "struktur.html", "dokumen.html",
-  ].forEach((nama) => {
-    assert.equal(bacaFile(nama).includes('src="assets/js/button-feedback.js"'), true, nama + " belum memasang animasi tombol");
-  });
+  assert.equal(main.includes('import "./scripts/button-feedback.js";'), true);
 });
 
 test("logika catatan login mendukung filter jam ini, hari ini, dan format Indonesia", () => {
-  const LoginLog = require("../assets/js/login-log.js");
   const sekarang = "2026-12-24T10:30:00.000Z";
   const awal = { daftar: [], baru: true };
   const masuk = LoginLog.catatLogin(
@@ -928,26 +847,24 @@ test("logika catatan login mendukung filter jam ini, hari ini, dan format Indone
 });
 
 test("riwayat login hanya ditampilkan untuk admin di halaman akun", () => {
-  const html = bacaFile("users.html");
+  const vue = bacaFile("src/views/UsersView.vue");
   [
-    'id="panel-log-login"',
-    'id="filter-log-login"',
-    'id="tabel-log-login-body"',
-    'id="kartu-log-login"',
-    "muatRiwayatLogin()",
-    "renderRiwayatLogin()",
-    'classList.toggle("hidden", peranSaya !== UsersLogic.ADMIN)',
+    'v-if="apakahAdmin"',
+    "Riwayat Login Petugas",
+    "filterLog",
+    "daftarRiwayatLogin",
     "LoginLog.muatDariServer()",
+    "LoginLog.filterLogin(",
   ].forEach((bagian) => {
-    assert.equal(html.includes(bagian), true, "Panel riwayat login tidak lengkap: " + bagian);
+    assert.equal(vue.includes(bagian), true, "Panel riwayat login tidak lengkap: " + bagian);
   });
 
-  assert.equal(bacaFile("assets/js/supabase-client.js").includes("_catatAksesPetugas(session)"), true);
-  assert.equal(bacaFile("index.html").includes("LoginLog.catatDiPerangkat("), true);
+  assert.equal(bacaFile("src/scripts/supabase-client.js").includes("catatAksesPetugas(session)"), true);
+  assert.equal(bacaFile("src/views/LoginView.vue").includes("LoginLog.catatDiPerangkat("), true);
 });
 
 test("Update 12 merapikan teks, elemen, dan ukuran sentuh di tampilan mobile", () => {
-  const css = bacaFile("assets/css/style.css");
+  const css = bacaFile("src/styles/style.css");
   [
     "-webkit-text-size-adjust: 100%;",
     "font-size: 16px;",
@@ -956,40 +873,42 @@ test("Update 12 merapikan teks, elemen, dan ukuran sentuh di tampilan mobile", (
     "92dvh",
     "grid-column: 1 / -1;",
     ".daftar-kartu {",
-    ".kartu-isi {",
-    ".kartu-ket {",
-    ".kartu-aksi {",
-    ".kegiatan-item .kegiatan-aksi button {",
+    ".daftar-kartu .kartu-isi {",
+    ".daftar-kartu .kartu-ket {",
+    ".daftar-kartu .kartu-aksi {",
     ".halaman-tabbar .rekap-tabel .rekap-aksi button {",
   ].forEach((bagian) => {
     assert.equal(css.includes(bagian), true, "Perapian mobile CSS belum ada: " + bagian);
   });
 
   [
-    "siswa.html", "tambah.html", "rekap.html",
-    "users.html", "struktur.html", "dokumen.html", "export.html",
+    "src/views/SiswaView.vue",
+    "src/views/TambahAbsensiView.vue",
+    "src/views/RekapView.vue",
+    "src/views/UsersView.vue",
+    "src/views/StrukturView.vue",
+    "src/views/DokumenView.vue",
+    "src/views/ExportView.vue",
   ].forEach((nama) => {
-    const html = bacaFile(nama);
-    assert.equal(html.includes("px-3 py-5 sm:px-4 sm:py-8"), true, nama + " belum merapikan padding mobile");
-    assert.match(html, /min-h-\[(44|46|48)px\]/, nama + " belum memperbesar tombol sentuh mobile");
-    assert.equal(html.includes("text-base sm:text-lg"), true, nama + " belum merapikan ukuran brand mobile");
+    const vue = bacaFile(nama);
+    assert.equal(vue.includes("px-3 py-5 sm:px-4 sm:py-8"), true, nama + " belum merapikan padding mobile");
+    assert.match(vue, /min-h-\[(44|46|48)px\]/, nama + " belum memperbesar tombol sentuh mobile");
+    assert.equal(vue.includes("text-xl sm:text-2xl font-bold"), true, nama + " belum merapikan ukuran brand mobile");
   });
 
-  ["siswa.html", "rekap.html", "users.html", "dokumen.html"].forEach((nama) => {
+  ["src/views/SiswaView.vue", "src/views/RekapView.vue", "src/views/UsersView.vue", "src/views/DokumenView.vue"].forEach((nama) => {
     assert.equal(bacaFile(nama).includes("p-5 sm:p-6"), true, nama + " belum merapikan padding modal mobile");
   });
 
-  ["siswa.html", "struktur.html", "dokumen.html", "users.html", "export.html"].forEach((nama) => {
+  ["src/views/SiswaView.vue", "src/views/StrukturView.vue", "src/views/DokumenView.vue", "src/views/UsersView.vue", "src/views/ExportView.vue"].forEach((nama) => {
     assert.equal(bacaFile(nama).includes("daftar-kartu"), true, nama + " belum memakai kartu mobile yang rapi");
   });
 
-  const login = bacaFile("index.html");
-  ["p-5 sm:p-8", "autocomplete=\"email\"", "autocomplete=\"current-password\"", "min-h-[46px]"].forEach((bagian) => {
+  const login = bacaFile("src/views/LoginView.vue");
+  ["p-5 sm:p-8", 'autocomplete="email"', 'autocomplete="current-password"', "min-h-[46px]"].forEach((bagian) => {
     assert.equal(login.includes(bagian), true, "Form login belum rapi di mobile: " + bagian);
   });
 });
-
-// ---------- BACKUP BULANAN & LOGO & REALTIME PRESENSI ----------
 
 test("nama file backup bulanan memakai format Absen-NamaBulan-Tahun", () => {
   assert.equal(Laporan.namaFileBackup("2026-11"), "Absen-November-2026.xlsx");
@@ -1016,17 +935,16 @@ test("pengingat backup tanggal 1 menargetkan bulan yang baru selesai", () => {
 });
 
 test("halaman Export hanya memuat catatan backup otomatis tanpa unduh manual", () => {
-  const html = bacaFile("export.html");
+  const vue = bacaFile("src/views/ExportView.vue");
   [
     "Catatan Backup Otomatis Bulanan",
     "tidak perlu menekan tombol unduh",
     "tanggal 1 pukul 01.00 WIB",
     "Absen-NamaBulan-Tahun.xlsx",
-    'id="jadwal-backup-berikutnya"',
-    "Laporan.bulanBackupTanggalSatu(now)",
+    "Laporan.bulanBackupTanggalSatu",
     "1nS7WqpzWy1jPIVQbDX4Df1yFyII_7llq",
   ].forEach((bagian) => {
-    assert.equal(html.includes(bagian), true, "Catatan backup otomatis belum menyambung " + bagian);
+    assert.equal(vue.includes(bagian), true, "Catatan backup otomatis belum menyambung " + bagian);
   });
 
   [
@@ -1037,11 +955,11 @@ test("halaman Export hanya memuat catatan backup otomatis tanpa unduh manual", (
     "simpanCatatanBackup(",
     "perbaruiStatusBackup()",
   ].forEach((bagian) => {
-    assert.equal(html.includes(bagian), false, "Backup manual tidak boleh tetap ada: " + bagian);
+    assert.equal(vue.includes(bagian), false, "Backup manual tidak boleh tetap ada: " + bagian);
   });
 
-  const dashboard = bacaFile("assets/js/dashboard-page.js");
-  assert.equal(dashboard.includes("tampilkanPengingatBackup"), true);
+  const dashboard = bacaFile("src/views/DashboardView.vue");
+  assert.equal(dashboard.includes("Laporan.bulanBackupTanggalSatu"), true);
   assert.equal(dashboard.includes("tidak perlu unduh manual"), true);
   assert.equal(dashboard.includes("irma_backup_bulanan"), false);
 
@@ -1054,21 +972,22 @@ test("halaman Export hanya memuat catatan backup otomatis tanpa unduh manual", (
 });
 
 test("logo masjid memakai logo.png dan favicon memakai favicon.png di semua halaman", () => {
-  const halaman = [
-    "index.html", "dashboard.html", "siswa.html", "tambah.html", "rekap.html",
-    "kegiatan.html", "export.html", "struktur.html", "dokumen.html", "users.html",
-  ];
-  halaman.forEach((nama) => {
-    const html = bacaFile(nama);
-    assert.equal(html.includes('src="assets/img/logo.png"'), true, nama + " belum memakai logo.png");
-    assert.equal(html.includes('href="assets/img/favicon.png"'), true, nama + " belum memakai favicon.png");
-    assert.equal(html.includes("🕌"), false, nama + " masih memakai emoji masjid");
-    assert.equal(html.includes("🌐"), false, nama + " masih memakai emoji bola dunia");
+  const index = bacaFile("index.html");
+  assert.equal(index.includes('href="/img/favicon.png"'), true);
+  assert.equal(index.includes("/img/favicon.png"), true);
+
+  ["src/components/AppHeader.vue", "src/views/LoginView.vue"].forEach((nama) => {
+    const vue = bacaFile(nama);
+    assert.equal(vue.includes('src="/img/logo.png"'), true, nama + " belum memakai logo.png");
+    assert.equal(vue.includes("🕌"), false, nama + " masih memakai emoji masjid");
+    assert.equal(vue.includes("🌐"), false, nama + " masih memakai emoji bola dunia");
   });
+
+  assert.equal(fs.existsSync(path.join(akarProject, "public/img/logo.png")), true);
+  assert.equal(fs.existsSync(path.join(akarProject, "public/img/favicon.png")), true);
 });
 
 test("PresensiAktif menyatukan petugas aktif per akun dengan format Indonesia", () => {
-  const Presensi = require("../assets/js/presensi-aktif.js");
   const akun = [
     { id: "u1", nama_petugas: "Aisyah", email: "aisyah@irma.id" },
     { id: "u2", nama_petugas: "Budi", email: "budi@irma.id" },
@@ -1096,7 +1015,6 @@ test("PresensiAktif menyatukan petugas aktif per akun dengan format Indonesia", 
 });
 
 test("status titik login berubah dari hijau ke merah saat petugas logout", () => {
-  const Presensi = require("../assets/js/presensi-aktif.js");
   const akun = [
     { id: "u1", nama_petugas: "Aisyah", email: "aisyah@irma.id" },
     { id: "u2", nama_petugas: "Budi", email: "budi@irma.id" },
@@ -1116,7 +1034,7 @@ test("status titik login berubah dari hijau ke merah saat petugas logout", () =>
   assert.equal(status.find((s) => s.user_id === "u1").label_status, "Sedang login");
   assert.equal(status.find((s) => s.user_id === "u2").titik, "merah");
   assert.equal(status.find((s) => s.user_id === "u2").label_status, "Sudah logout");
-  assert.equal(status[0].user_id, "u1"); // yang online tampil lebih dulu
+  assert.equal(status[0].user_id, "u1");
 
   const denganLog = Presensi.gabungkanStatusDenganLog(status, [
     { user_id: "u2", waktu: "2026-12-25T09:56:00.000Z" },
@@ -1127,36 +1045,28 @@ test("status titik login berubah dari hijau ke merah saat petugas logout", () =>
 });
 
 test("halaman Akun memantau status login petugas secara realtime dengan titik hijau/merah", () => {
-  const html = bacaFile("users.html");
+  const vue = bacaFile("src/views/UsersView.vue");
   [
-    'id="panel-presensi-aktif"',
-    'id="tabel-presensi-aktif-body"',
-    'id="kartu-presensi-aktif"',
-    "PresensiAktif.mulai(session, () =>",
-    "PresensiAktif.daftarStatus(semuaAkunCache)",
+    "Status Login Petugas",
+    "PresensiAktif.daftarStatus(semuaAkun.value)",
     "PresensiAktif.gabungkanStatusDenganLog(",
-    "PresensiAktif.statusUntuk(akun.id, statusDaftar)",
+    "PresensiAktif.statusUntuk(akun.id, daftarStatusLogin.value)",
     "Sudah logout",
-    "titik-status",
-    "renderPresensiAktif()",
+    'class="titik-status"',
+    "daftarStatusLogin",
   ].forEach((bagian) => {
-    assert.equal(html.includes(bagian), true, "Panel realtime belum menyambung " + bagian);
+    assert.equal(vue.includes(bagian), true, "Panel realtime belum menyambung " + bagian);
   });
 
-  const css = bacaFile("assets/css/style.css");
+  const css = bacaFile("src/styles/style.css");
   assert.equal(css.includes(".titik-status.online"), true);
   assert.equal(css.includes(".titik-status.logout"), true);
 
-  const klien = bacaFile("assets/js/supabase-client.js");
+  const klien = bacaFile("src/scripts/supabase-client.js");
+  assert.equal(klien.includes("PresensiAktif.pasangKlien(supabase)"), true);
   assert.equal(klien.includes("PresensiAktif.mulai(session)"), true);
   assert.equal(klien.includes("PresensiAktif.hentikan()"), true);
-
-  [
-    "index.html", "dashboard.html", "siswa.html", "tambah.html", "rekap.html",
-    "kegiatan.html", "export.html", "struktur.html", "dokumen.html", "users.html",
-  ].forEach((nama) => {
-    assert.equal(bacaFile(nama).includes('src="assets/js/presensi-aktif.js"'), true, nama + " belum memuat presensi");
-  });
+  assert.equal(vue.includes("PresensiAktif.mulai(sesi.value)"), true);
 });
 
 test("App Script backup otomatis tidak diunggah ke repository", () => {
@@ -1168,12 +1078,9 @@ test("App Script backup otomatis tidak diunggah ke repository", () => {
   assert.equal(readme.includes("tidak diunggah ke GitHub"), true);
   assert.equal(readme.includes("Script Properties"), true);
 
-  // Tidak ada source App Script (.gs) yang ikut ter-commit di repository.
-  const { execFileSync } = require("node:child_process");
   const terlacak = execFileSync("git", ["ls-files", "*.gs"], { cwd: akarProject, encoding: "utf8" }).trim();
   assert.equal(terlacak, "", "Berkas .gs tidak boleh terlacak di git");
 
-  // Bila file lokal tersedia, pastikan isinya memuat fungsi jadwal dan format nama file.
   const lokal = path.join(akarProject, "apps-script", "backup_absen.gs");
   if (fs.existsSync(lokal)) {
     const skrip = fs.readFileSync(lokal, "utf8");
@@ -1185,4 +1092,262 @@ test("App Script backup otomatis tidak diunggah ke repository", () => {
       assert.equal(skrip.includes(bagian), true, "Skrip lokal belum menyambung " + bagian);
     });
   }
+});
+
+test("Update 15 memakai Tailwind CDN tanpa paket Tailwind lokal", () => {
+  const index = bacaFile("index.html");
+  const css = bacaFile("src/styles/style.css");
+  const pkg = JSON.parse(bacaFile("package.json"));
+
+  assert.equal(index.includes('<script src="https://cdn.tailwindcss.com"></script>'), true);
+  assert.equal(css.includes("@tailwind"), false);
+  assert.equal(pkg.devDependencies.tailwindcss, undefined);
+  assert.equal(pkg.devDependencies.postcss, undefined);
+  assert.equal(pkg.devDependencies.autoprefixer, undefined);
+  assert.equal(fs.existsSync(path.join(akarProject, "tailwind.config.js")), false);
+  assert.equal(fs.existsSync(path.join(akarProject, "postcss.config.js")), false);
+});
+
+test("animasi skeleton shimmer dipakai saat memuat data di seluruh halaman", () => {
+  const css = bacaFile("src/styles/style.css");
+  const komponen = bacaFile("src/components/SkeletonShimmer.vue");
+
+  ["@keyframes skeletonShimmer", ".skeleton-shimmer", ".skeleton-kartu", ".skeleton-baris"].forEach((bagian) => {
+    assert.equal(css.includes(bagian), true, "CSS skeleton belum menyambung " + bagian);
+  });
+  assert.equal(komponen.includes('aria-busy="true"'), true);
+
+  [
+    "DashboardView.vue",
+    "SiswaView.vue",
+    "TambahAbsensiView.vue",
+    "RekapView.vue",
+    "KegiatanView.vue",
+    "ExportView.vue",
+    "UsersView.vue",
+    "StrukturView.vue",
+    "DokumenView.vue",
+  ].forEach((nama) => {
+    const vue = bacaFile("src/views/" + nama);
+    assert.equal(vue.includes('import SkeletonShimmer from "../components/SkeletonShimmer.vue"'), true, nama + " belum memasang skeleton");
+    assert.equal(vue.includes("<SkeletonShimmer"), true, nama + " belum memakai skeleton shimmer");
+    assert.equal(vue.includes("memuat = ref(true)"), true, nama + " belum punya status memuat");
+    assert.equal(vue.includes("memuat.value = false"), true, nama + " belum mengakhiri status memuat");
+  });
+});
+
+test("halaman Dokumen menampilkan progress ring fill segera setelah berkas dipilih", () => {
+  const css = bacaFile("src/styles/style.css");
+  const ring = bacaFile("src/components/ProgressRing.vue");
+  const vue = bacaFile("src/views/DokumenView.vue");
+
+  ["@keyframes progressRingFill", ".progress-ring", ".progress-ring-isian", ".progress-ring-teks"].forEach((bagian) => {
+    assert.equal(css.includes(bagian), true, "CSS progress ring belum menyambung " + bagian);
+  });
+  assert.equal(ring.includes('role="progressbar"'), true);
+  assert.equal(ring.includes(":stroke-dashoffset=\"potongan\""), true);
+
+  [
+    'import ProgressRing from "../components/ProgressRing.vue"',
+    "persenSiap = ref(0)",
+    "persenUnggah = ref(0)",
+    "namaUnggah = ref(\"\")",
+    '@change="pilihBerkas"',
+    'const files = Array.from(event.target.files || [])',
+    "event.target.value = \"\"",
+    "timerSiap = animasiSiap(persenSiap, () => { timerSiap = null; })",
+    '<ProgressRing :persen="persenSiap" gaya="panel" :selesai="persenSiap >= 100" />',
+    '<ProgressRing :persen="persenUnggah" gaya="panel" :selesai="selesaiUnggah" />',
+    "setInterval(",
+    "clearInterval(timer)",
+    "persenUnggah.value = 100",
+  ].forEach((bagian) => {
+    assert.equal(vue.includes(bagian), true, "Dokumen belum menyambung " + bagian);
+  });
+
+  assert.equal(vue.includes('<ProgressRing v-if="mengunggah"'), false);
+  assert.equal(vue.includes('<ProgressRing v-if="menyimpanEdit"'), false);
+  assert.equal(vue.indexOf('id="file-dokumen"') < vue.indexOf('<ProgressRing :persen="persenSiap" gaya="panel" :selesai="persenSiap >= 100" />'), true);
+});
+
+test("berkas ditahan di memori setelah dipilih dan baru terunggah saat tombol Unggah Dokumen diklik", () => {
+  const vue = bacaFile("src/views/DokumenView.vue");
+
+  [
+    'const siapUnggah = ref(false)',
+    'const berkasTerpilih = ref([])',
+    "if (files.length > 0) unggah();",
+    "if (berkas) simpanEdit();",
+    '<form class="flex flex-col gap-3" @submit.prevent="unggah">',
+    ':disabled="mengunggah || selesaiUnggah || berkasTerpilih.length === 0 || persenSiap < 100"',
+    "hentikanSiapUnggah();",
+    "hentikanSiapEdit();",
+    "onUnmounted(",
+    "persenSiapEdit = ref(0)",
+    "timerSiapEdit = animasiSiap(persenSiapEdit, () => { timerSiapEdit = null; })",
+    '<ProgressRing :persen="persenSiapEdit" gaya="panel" :selesai="persenSiapEdit >= 100" />',
+  ].forEach((bagian) => {
+    if (bagian.includes("if (files.length > 0) unggah();") || bagian.includes("if (berkas) simpanEdit();")) {
+      assert.equal(vue.includes(bagian), false, "Unggah masih berjalan otomatis: " + bagian);
+    } else {
+      assert.equal(vue.includes(bagian), true, "Alur tahan di memori belum menyambung " + bagian);
+    }
+  });
+
+  const fungsiPilih = vue.slice(vue.indexOf("function pilihBerkas("), vue.indexOf("async function unggah("));
+  assert.equal(fungsiPilih.includes("unggah("), false);
+  const fungsiPilihEdit = vue.slice(vue.indexOf("function pilihBerkasEdit("), vue.indexOf("async function unggah("));
+  assert.equal(fungsiPilihEdit.includes("simpanEdit("), false);
+});
+
+test("halaman Input Absensi memakai combobox pencarian siswa", () => {
+  const vue = bacaFile("src/views/TambahAbsensiView.vue");
+  const css = bacaFile("src/styles/style.css");
+
+  [
+    'id="cari-siswa-combobox"',
+    'role="combobox"',
+    'aria-controls="combobox-siswa"',
+    'id="combobox-siswa"',
+    'role="listbox"',
+    'role="option"',
+    "cariSiswa(daftarSiswa.value, kataCariSiswa.value)",
+    "function bukaCombobox(",
+    "function tekanTombol(",
+    'event.key === "ArrowDown"',
+    'event.key === "Escape"',
+    'event.key === "Enter"',
+    "function pilihSiswa(",
+  ].forEach((bagian) => {
+    assert.equal(vue.includes(bagian), true, "Combobox belum menyambung " + bagian);
+  });
+  assert.equal(css.includes(".combobox-daftar {"), true);
+});
+
+test("setiap route halaman petugas punya menu di header", () => {
+  const router = bacaFile("src/router/index.js");
+  const header = bacaFile("src/components/AppHeader.vue");
+
+  const rute = [...router.matchAll(/path: "(\/[a-z]+)"/g)].map((m) => m[1]);
+  const menu = [...header.matchAll(/to: "(\/[a-z]+)"/g)].map((m) => m[1]);
+
+  assert.equal(rute.length, 9);
+  rute.forEach((path) => {
+    assert.equal(menu.includes(path), true, path + " tidak punya menu di header");
+  });
+  assert.equal(header.includes('{ label: "Input Absensi", to: "/tambah" }'), true);
+});
+
+test("halaman login menampilkan nomor versi major dan minor saja", () => {
+  const vue = bacaFile("src/views/LoginView.vue");
+  const pkg = JSON.parse(bacaFile("package.json"));
+  const versi = pkg.version.split(".").slice(0, 2).join(".");
+
+  assert.equal(vue.includes('import pkg from "../../package.json"'), true);
+  assert.equal(vue.includes('pkg.version.split(".").slice(0, 2).join(".")'), true);
+  assert.equal(vue.includes("Versi {{ versiAplikasi }}"), true);
+  assert.match(versi, /^\d+\.\d+$/);
+  assert.equal(versi.includes("." + pkg.version.split(".")[2]), false);
+});
+
+test("riwayat login petugas tampil semua waktu secara bawaan termasuk catatan kemarin", () => {
+  const vue = bacaFile("src/views/UsersView.vue");
+
+  assert.equal(vue.includes('const filterLog = ref("semua");'), true);
+  assert.equal(vue.includes('LoginLog.filterLogin(semuaLogLogin.value, filterLog.value)'), true);
+  assert.equal(vue.includes('LoginLog.gabungkanLogin(lokal, serverLogCache.value)'), true);
+  assert.equal(vue.indexOf('<option value="semua">Semua Waktu</option>') < vue.indexOf('<option value="hari_ini">Hari Ini</option>'), true);
+
+  const kemarin = "2026-12-29T08:15:00.000Z";
+  const hariIni = "2026-12-30T10:30:00.000Z";
+  const daftar = LoginLog.gabungkanLogin(
+    [{ id: "l1", user_id: "u1", nama_petugas: "Aisyah", waktu: kemarin }],
+    [{ id: "l2", user_id: "u2", nama_petugas: "Budi", waktu: hariIni }],
+  );
+  const semua = LoginLog.filterLogin(daftar, "semua", hariIni);
+  assert.equal(semua.length, 2);
+  assert.equal(semua.some((item) => item.waktu === kemarin), true);
+  assert.equal(LoginLog.filterLogin(daftar, "hari_ini", hariIni).length, 1);
+});
+
+test("Perbaikan unggah memperlihatkan progress sampai 100% dan status selesai sebelum direset", () => {
+  const vue = bacaFile("src/views/DokumenView.vue");
+  const ring = bacaFile("src/components/ProgressRing.vue");
+  const css = bacaFile("src/styles/style.css");
+
+  [
+    'const selesaiUnggah = ref(false)',
+    'const jumlahSelesaiUnggah = ref(0)',
+    "persenUnggah.value = 100",
+    "selesaiUnggah.value = true",
+    "jumlahSelesaiUnggah.value = daftarHasil.length",
+    "Selesai 100% — unggah berhasil",
+    "Selesai 100% ✓",
+    `:selesai="selesaiUnggah"`,
+    "timerSelesai = setTimeout(",
+    "hentikanSelesaiUnggah();",
+    "hentikanSelesaiEdit();",
+    "role=\"status\" aria-live=\"polite\"",
+    'const selesaiEdit = ref(false)',
+    'const pesanEdit = ref("")',
+    "selesaiEdit.value = true",
+    "Selesai 100% — perubahan tersimpan",
+    ":selesai=\"selesaiEdit\"",
+    "function tutupEdit()",
+  ].forEach((bagian) => {
+    assert.equal(vue.includes(bagian), true, "Status selesai 100% belum menyambung " + bagian);
+  });
+
+  assert.equal(ring.includes('selesai: { type: Boolean, default: false }'), true);
+  assert.equal(ring.includes(':class="{ panel: gaya === \'panel\', selesai }"'), true);
+  assert.equal(css.includes(".progress-ring.panel.selesai .progress-ring-isian {\n  animation: none;"), true);
+  assert.equal(vue.indexOf("persenUnggah.value = 100") < vue.indexOf("selesaiUnggah.value = true"), true);
+  assert.equal(vue.indexOf("selesaiUnggah.value = true") < vue.indexOf("timerSelesai = setTimeout("), true);
+});
+
+test("Perbaikan unggah 1 progress saat memilih berkas naik sekali sampai 100% tanpa kembali", () => {
+  const vue = bacaFile("src/views/DokumenView.vue");
+
+  [
+    "pasang.value = 5;",
+    "pasang.value = Math.min(100, pasang.value + 5);",
+    "if (pasang.value >= 100) {",
+    "clearInterval(timer);",
+    "if (saatSelesai) saatSelesai();",
+    '{{ persenSiap >= 100 ? `${berkasTerpilih.length} berkas siap diunggah 100%` : `Menyiapkan berkas... ${Math.round(persenSiap)}%` }}',
+    '|| persenSiap < 100"',
+    ':selesai="persenSiap >= 100"',
+    '{{ persenSiapEdit >= 100 ? `${berkasPengganti?.name} siap disimpan 100%` : `Menyiapkan berkas... ${Math.round(persenSiapEdit)}%` }}',
+    '|| persenSiapEdit < 100"',
+    ':selesai="persenSiapEdit >= 100"',
+  ].forEach((bagian) => {
+    assert.equal(vue.includes(bagian), true, "Progress sekali jalan ke 100% belum menyambung " + bagian);
+  });
+
+  assert.equal(vue.includes("pasang.value >= 92 ? 8"), false);
+  assert.equal(vue.includes("persenSiap.value = Math.min(92"), false);
+});
+
+test("halaman login memakai kembali card bawaan tanpa teks login pertama wajib online", () => {
+  const vue = bacaFile("src/views/LoginView.vue");
+
+  assert.equal(vue.includes("Login pertama wajib online"), false);
+  assert.equal(vue.includes("sesi tetap aktif walau offline"), false);
+  assert.equal(vue.includes("Versi {{ versiAplikasi }}"), true);
+  assert.equal(vue.includes('class="w-full max-w-sm bg-white rounded-2xl shadow-xl border-t-4 border-emerald-600 p-5 sm:p-8"'), true);
+  assert.equal(vue.includes('class="text-center mb-6"'), true);
+  assert.equal(vue.includes('class="w-16 h-16 bg-white border border-emerald-100 rounded-full flex items-center justify-center mx-auto mb-3 shadow-sm overflow-hidden"'), true);
+  assert.equal(vue.includes('class="w-12 h-12 object-contain"'), true);
+  assert.equal(vue.includes('class="text-xl font-bold text-gray-800"'), true);
+  assert.equal(vue.includes('class="block text-sm font-medium text-gray-700 mb-1"'), true);
+  assert.equal(vue.includes('class="w-full min-h-[46px] text-base border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600 transisi"'), true);
+  assert.equal(vue.includes('class="text-xs text-gray-400 text-center mt-3"'), true);
+  assert.equal(vue.includes("rounded-xl"), false);
+
+  const template = vue.slice(vue.indexOf("<template>"));
+  const paragraf = [...template.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map((m) => m[1].trim());
+  assert.equal(paragraf.length, 3);
+  assert.equal(paragraf[0], "Ikatan Remaja Masjid");
+  assert.equal(paragraf[1].includes("{{ pesanError }}"), true);
+  assert.equal(paragraf[2], "Versi {{ versiAplikasi }}");
 });

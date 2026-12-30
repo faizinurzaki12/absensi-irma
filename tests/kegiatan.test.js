@@ -1,25 +1,24 @@
 // ==========================================================
 // tests/kegiatan.test.js
 // Pengujian otomatis untuk fitur kegiatan kumpulan IRMA.
-// Dijalankan dengan: node --test tests/kegiatan.test.js
+// Dijalankan dengan: bun test
 // ==========================================================
 
-const test = require("node:test");
-const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const path = require("node:path");
+import { test } from "bun:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 
-const Logic = require("../assets/js/kegiatan-logic.js");
-const Struktur = require("../assets/js/struktur-logic.js");
-const Dokumen = require("../assets/js/dokumen-logic.js");
-const App = require("../assets/js/app.js");
-const akarProject = path.join(__dirname, "..");
+import * as Logic from "../src/scripts/kegiatan-logic.js";
+import * as Struktur from "../src/scripts/struktur-logic.js";
+import * as Dokumen from "../src/scripts/dokumen-logic.js";
+import * as App from "../src/scripts/app-utils.js";
+
+const akarProject = path.join(import.meta.dir, "..");
 
 function bacaFile(relativePath) {
   return fs.readFileSync(path.join(akarProject, relativePath), "utf8");
 }
-
-// ---------- VALIDASI FORM ----------
 
 test("validasi menerima data lengkap dan memangkas spasi", () => {
   const hasil = Logic.validasiKegiatan({
@@ -185,26 +184,6 @@ test("cariKegiatan tanpa kata kunci mengembalikan semua data terurut", () => {
   assert.deepEqual(Logic.cariKegiatan(null, ""), []);
 });
 
-test("halaman kegiatan menghubungkan kolom pencarian ke logika dan export penuh", () => {
-  const html = bacaFile("kegiatan.html");
-  const js = bacaFile("assets/js/kegiatan-page.js");
-  const css = bacaFile("assets/css/style.css");
-
-  assert.equal(html.includes('id="cari-kegiatan"'), true);
-  assert.equal(html.includes('id="info-pencarian-kegiatan"'), true);
-  assert.equal(html.includes('type="search"'), true);
-
-  assert.equal(js.includes("semuaKegiatanCache"), true);
-  assert.equal(js.includes("Logic.cariKegiatan(semuaKegiatanCache, kata)"), true);
-  assert.equal(js.includes('elemen("cari-kegiatan").addEventListener("input", renderDaftarKegiatan)'), true);
-  assert.equal(js.includes("Laporan.bangunDokumenProker(semuaKegiatanCache"), true);
-
-  assert.equal(css.includes(".kegiatan-cari,\n.rekap-cari,\n.siswa-cari,\n.dokumen-cari {"), true);
-  assert.equal(css.includes(".kegiatan-input-cari,\n.rekap-cari input,\n.siswa-cari input,\n.dokumen-cari input {"), true);
-});
-
-// ---------- STRUKTUR ORGANISASI & AKSES BERSAMA ----------
-
 test("jabatan struktur organisasi lengkap dan terurut", () => {
   const daftar = Struktur.daftarJabatan();
 
@@ -361,33 +340,56 @@ test("cariDokumen mencari nama, berkas, dan jenis dengan beberapa kata kunci", (
 
 // ---------- STRUKTUR FILE & ANTARMUKA ----------
 
-test("halaman kegiatan tersedia tanpa Tailwind dan memuat field yang diminta", () => {
-  const halaman = bacaFile("kegiatan.html");
+// ---------- STRUKTUR FILE & ANTARMUKA VUE ----------
 
-  assert.equal(halaman.includes("cdn.tailwindcss"), false);
-  assert.equal(halaman.includes("id=\"judul_kumpulan\""), true);
-  assert.equal(halaman.includes("id=\"tanggal_kegiatan\""), true);
-  assert.equal(halaman.includes("id=\"isi_kegiatan\""), true);
-  assert.equal(halaman.includes("id=\"tabel-kegiatan-body\""), true);
-  assert.equal(halaman.includes("id=\"kartu-kegiatan\""), true);
-  assert.equal(halaman.includes("tombol-kirim"), true);
+test("view kegiatan menghubungkan kolom pencarian ke logika dan export penuh", () => {
+  const vue = bacaFile("src/views/KegiatanView.vue");
+  const css = bacaFile("src/styles/style.css");
+
+  assert.equal(vue.includes('id="cari-kegiatan"'), true);
+  assert.equal(vue.includes('type="search"'), true);
+  assert.equal(vue.includes("KegiatanLogic.cariKegiatan(semuaKegiatan.value, kataCari.value)"), true);
+  assert.equal(vue.includes("Laporan.bangunDokumenProker(semuaKegiatan.value"), true);
+  assert.equal(vue.includes("unduhDokumenDoc"), true);
+  assert.equal(vue.includes("exportKeGoogleDokumen"), true);
+
+  assert.equal(css.includes(".kegiatan-cari,\n.rekap-cari,\n.siswa-cari,\n.dokumen-cari {"), true);
+  assert.equal(css.includes(".kegiatan-input-cari,\n.rekap-cari input,\n.siswa-cari input,\n.dokumen-cari input {"), true);
 });
 
-test("semua halaman petugas memiliki tautan menu Kegiatan", () => {
-  const halaman = ["dashboard.html", "siswa.html", "tambah.html", "rekap.html", "users.html", "export.html", "struktur.html", "dokumen.html"];
-  halaman.forEach((nama) => {
-    assert.equal(bacaFile(nama).includes('href="/kegiatan"'), true, nama + " belum punya menu Kegiatan");
-  });
+test("aplikasi Vue memakai Tailwind CDN dan memuat field kegiatan yang diminta", () => {
+  const index = bacaFile("index.html");
+  const vue = bacaFile("src/views/KegiatanView.vue");
+  const css = bacaFile("src/styles/style.css");
+
+  assert.equal(index.includes("cdn.tailwindcss"), true);
+  assert.equal(css.includes("@tailwind"), false);
+  assert.equal(index.includes("/src/main.js"), true);
+  assert.equal(vue.includes('id="judul_kumpulan"'), true);
+  assert.equal(vue.includes('id="tanggal_kegiatan"'), true);
+  assert.equal(vue.includes('id="isi_kegiatan"'), true);
+  assert.equal(vue.includes('class="kegiatan-tabel-wrap"'), true);
+  assert.equal(vue.includes('class="kegiatan-kartu-list"'), true);
 });
 
-test("file baru tidak memakai emoji atau ikon", () => {
+test("router dan header menyediakan menu Kegiatan untuk seluruh halaman petugas", () => {
+  const router = bacaFile("src/router/index.js");
+  const header = bacaFile("src/components/AppHeader.vue");
+
+  assert.equal(router.includes('path: "/kegiatan"'), true);
+  assert.equal(header.includes('{ label: "Kegiatan", to: "/kegiatan" }'), true);
+});
+
+test("source Vue dan HTML tidak memakai emoji atau ikon", () => {
   const daftar = [
-    "kegiatan.html",
-    "assets/js/kegiatan-logic.js",
-    "assets/js/kegiatan-page.js",
-    "assets/js/users-logic.js",
-    "users.html",
-    "assets/css/style.css",
+    "index.html",
+    "src/App.vue",
+    "src/components/AppHeader.vue",
+    "src/views/KegiatanView.vue",
+    "src/views/UsersView.vue",
+    "src/scripts/kegiatan-logic.js",
+    "src/scripts/users-logic.js",
+    "src/styles/style.css",
   ];
   const polaEmoji = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
 
@@ -395,4 +397,3 @@ test("file baru tidak memakai emoji atau ikon", () => {
     assert.equal(polaEmoji.test(bacaFile(nama)), false, nama + " masih mengandung emoji");
   });
 });
-

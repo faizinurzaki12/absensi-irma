@@ -2,6 +2,53 @@
 
 > Versi terbaru ditampilkan di atas; rilis awal 1.0.0 berada di bagian paling bawah.
 
+## Versi 2.7.0 - 30 Desember 2026
+- Perbaikan: layout kartu **Login** dikembalikan ke bentuk card bawaan semula (`max-w-sm`, `rounded-2xl shadow-xl border-t-4 border-emerald-600`, logo bulat `w-16 h-16`, input `rounded-lg`, label `font-medium mb-1`, dan nomor versi `text-xs text-gray-400 text-center mt-3`), **tanpa** mengembalikan teks "Login pertama wajib online".
+- Pengujian: pengujian halaman login disesuaikan dengan bentuk card bawaan tanpa teks tersebut; seluruh **102 test** (`bun test`) lulus dan `bun run build` tetap berhasil.
+
+## Versi 2.6.0 - 30 Desember 2026
+- Perubahan: kalimat **"Login pertama wajib online. Setelah itu, sesi tetap aktif walau offline."** dihapus dari halaman Login.
+- Perbaikan: halaman **Login** (`src/views/LoginView.vue`) dirapikan menyeluruh — kartu dengan pinggiran dan hierarki yang konsisten, logo dan judul yang seimbang di layar handphone maupun desktop, label serta kolom email/password yang seragam (`rounded-xl`, `min-h-[46px]`, fokus hijau, placeholder abu-abu, nonaktif saat memuat), pesan error dengan `role="alert"` dan `aria-describedby`, tombol dengan `aria-busy`, serta nomor versi yang dipisah garis tipis di bagian bawah kartu.
+- Pengujian: seluruh pengujian otomatis diperbarui dan diperluas menjadi **102 test** (`bun test`); `bun run build` tetap berhasil.
+
+## Versi 2.5.0 - 30 Desember 2026
+- Perbaikan: animasi progress ring saat **berkas dipilih** sekarang naik **sekali sampai 100% lalu berhenti di 100%** (sekitar 0,9 detik), tidak lagi kembali ke angka awal dan mengulang terus-menerus. Status berubah dari `Menyiapkan berkas... %` menjadi `N berkas siap diunggah 100%` dengan ring penuh, dan tombol **Unggah Dokumen** baru aktif setelah mencapai 100%.
+- Perbaikan: alur **Edit Dokumen** mengikuti perilaku yang sama (`Menyiapkan berkas... %` → `... siap disimpan 100%`, tombol **Simpan Perubahan** aktif setelah 100%), tanpa animasi bolak-balik.
+- Perbaikan: setelah tombol unggah ditekan, progres unggah tetap naik sekali ke **100%**, ditampilkan sebagai **"Selesai 100% — unggah berhasil"** sebelum direset; tidak ada pengulangan progress saat berkas masih ditahan di memori.
+- Pengujian: seluruh pengujian otomatis diperbarui dan diperluas menjadi **101 test** (`bun test`); `bun run build` tetap berhasil.
+
+## Versi 2.4.0 - 30 Desember 2026
+- Perbaikan: progress unggah kini **benar-benar terlihat sampai 100%** sebelum panel direset. Setelah berkas tersimpan, progress ring berhenti di **100%** dengan status **"Selesai 100% — unggah berhasil"** beserta jumlah dokumen yang tersimpan dan tombol **"Selesai 100% ✓"** selama kurang lebih 1,8 detik, baru kembali ke kondisi awal agar petugas jelas mengetahui unggahnya selesai.
+- Perbaikan UX: tahapan unggah dibedakan dengan jelas — **siap di memori** (ring berputar, belum terkirim), **mengunggah** (persentase bertahap + nama berkas, tombol dinonaktifkan dan `aria-busy`), **selesai 100%** (ring penuh tanpa animasi berulang + `role="status"`), serta **gagal** (berkas tetap ditahan, pesan error dan tombol coba lagi). Progres minimum ditampilkan sekitar 0,7 detik agar unggah cepat tetap terlihat naik hingga 100%.
+- Perbaikan UX: alur **Edit Dokumen** mengikuti pola sama, termasuk progress **100%** dan pesan sukses di dalam modal sebelum modal tertutup otomatis, pesan kesalahan yang tampil di dalam modal (tidak lagi tersembunyi di balik overlay), serta tombol **Batal** yang dinonaktifkan saat proses berjalan.
+- Pengujian: seluruh pengujian otomatis diperbarui dan diperluas menjadi **100 test** (`bun test`); `bun run build` tetap berhasil.
+
+## Versi 2.3.0 - 30 Desember 2026
+- Perbaikan: unggah **Dokumen** tidak lagi berjalan otomatis saat berkas dipilih. Begitu petugas memilih satu atau beberapa berkas, **animasi progress ring fill** langsung tampil sebagai tanda berkas ditahan di memori (tanpa dikirim ke server), disertai jumlah dan nama berkas; pengiriman baru dimulai saat tombol **Unggah Dokumen** diklik, dengan progres menuju 100%.
+- Perbaikan: alur **Edit Dokumen** mengikuti pola yang sama — berkas pengganti ditahan di memori dengan animasi progress ring fill, lalu diunggah saat tombol **Simpan Perubahan** diklik. Timer animasi dibersihkan saat unggah dimulai maupun saat komponen ditutup.
+- Pengujian: seluruh pengujian otomatis diperbarui dan diperluas menjadi **99 test** (`bun test`); `bun run build` tetap berhasil.
+
+## Versi 2.2.0 - 30 Desember 2026
+- Fitur: di bawah form **Login** kini ditampilkan nomor versi aplikasi yang diambil otomatis dari `package.json` dengan format **major.minor** saja (misalnya `Versi 2.2`), tanpa nomor patch.
+- Perbaikan: unggah **Dokumen** kini dimulai segera setelah petugas memilih berkas pada input file; **progress ring fill** dengan persentase dan nama berkas muncul langsung di bawah kolom berkas, bukan baru saat tombol ditekan. Perbaikan ini sekaligus membetulkan pengambilan banyak berkas (`Array.from(event.target.files)`) yang sebelumnya membuat unggah tidak berjalan; tombol **Unggah Dokumen** tetap tersedia untuk mengulang bila unggah gagal, dan alur **Edit** berkas juga langsung memakai progress ring setelah berkas pengganti dipilih.
+- Perbaikan: **Riwayat Login Petugas** kini memakai filter bawaan **Semua Waktu**, sehingga catatan login hari kemarin dan hari-hari sebelumnya tetap tampil (filter **Hari Ini** dan **Jam Ini** tetap tersedia bila diperlukan).
+- Pengujian: seluruh pengujian otomatis diperbarui dan diperluas menjadi **98 test** (`bun test`); `bun run build` tetap berhasil.
+
+## Versi 2.1.0 - 30 Desember 2026
+- Perubahan: styling beralih memakai **Tailwind CSS lewat CDN** (`https://cdn.tailwindcss.com`) di `index.html` agar pengembangan lebih praktis; paket `tailwindcss`, `postcss`, `autoprefixer` serta `tailwind.config.js` dan `postcss.config.js` tidak lagi dipakai, dan direktif `@tailwind` dihapus dari `src/styles/style.css`.
+- Fitur: **animasi skeleton shimmer** (`@keyframes skeletonShimmer`) ditambahkan lewat komponen `src/components/SkeletonShimmer.vue` dan dipasang pada seluruh halaman yang memuat data (Dashboard, Siswa, Input Absensi, Rekap, Kegiatan, Export, Akun, Struktur, Dokumen) sehingga tampilan tidak kosong saat data masih dimuat.
+- Fitur: halaman **Dokumen** kini menampilkan **animasi progress ring fill** (`src/components/ProgressRing.vue` + `@keyframes progressRingFill`) dengan persentase dan nama berkas saat unggah maupun saat mengganti berkas, lalu selesai di 100% setelah tersimpan.
+- Fitur: halaman **Input Absensi** kini memakai **combobox siswa** yang bisa dicari berdasarkan nama atau kelas, mendukung navigasi papan ketik (ArrowUp/ArrowDown/Enter/Escape), dan menyediakan tautan langsung ke menu **Siswa** bila belum ada data siswa.
+- Perbaikan: **Input Absensi** sekarang ikut dalam menu utama/tab bar bawah bersama Dashboard, Siswa, Kegiatan, dan Export; seluruh sembilan halaman petugas dipastikan memiliki entri menu di header (dropdown **Lainnya** berisi Akun, Rekap, Struktur, Dokumen, dan Logout), serta tab bar disesuaikan agar lima menu utama tetap muat di layar handphone.
+- Pengujian: seluruh pengujian otomatis diperbarui dan diperluas menjadi **96 test** (`bun test`) untuk cakupan CDN, skeleton shimmer, progress ring, combobox, dan kelengkapan menu; `bun run build` tetap berhasil.
+
+## Versi 2.0.0 - 29 Desember 2026
+- Migrasi besar: aplikasi dipindahkan dari halaman HTML/JS murni ke **Bun + Vue 3 + Vue Router 4** dengan **Vite 6** sebagai bundler dan `server.js` (`Bun.serve`) untuk melayani build produksi beserta SPA fallback. Seluruh 10 halaman kini berupa komponen Vue di `src/views/`, header/tab bar terpusat di `src/components/AppHeader.vue`, dan state bersama (sesi, koneksi, antrean sinkron, Presence) di `src/composables/useAplikasi.js`.
+- Keamanan: URL dan anon key Supabase tidak lagi hardcode di kode sumber, melainkan dibaca dari `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`) dengan contoh di `.env.example`; `.env` dimasukkan ke `.gitignore`.
+- Structure: logika murni dipisah sebagai modul ESM di `src/scripts/` dan klien Supabase diinjeksi lewat `pasangKlien()` sehingga tidak ada lagi global `window.supabase` maupun `window.LaporanLogic`; Tailwind CSS 3 dipasang lokal lewat PostCSS tanpa CDN; aset logo dan favicon dipindah ke `public/img/`.
+- Pengujian: seluruh pengujian otomatis dimigrasi ke `bun test` dan mengacu ke modul serta komponen Vue baru tanpa mengurangi cakupan fitur lama.
+- Dokumentasi: `README.md` diperbarui untuk stack Bun + Vue, cara menjalankan, struktur folder, dan konfigurasi `.env`; seluruh fitur lama tetap dipertahankan (offline-first + antrean sinkron, Presence realtime dengan titik hijau/merah saat logout, backup otomatis Apps Script, export Excel, format tanggal Indonesia, dan tampilan desktop/mobile).
+
 ## Versi 1.32.0 - 25 Desember 2026
 - Perubahan: pada halaman **Akun**, titik **hijau** petugas yang sedang login kini **berubah menjadi merah** ("Sudah logout") secara realtime saat akun tersebut logout, bukan menghilang dari daftar. Panel **Status Login Petugas** serta **Daftar Akun Petugas** (tabel desktop dan kartu handphone) menampilkan titik hijau/merah dan keterangan statusnya; `assets/js/presensi-aktif.js` menyimpan riwayat kehadiran terakhir agar perubahan warna titik langsung tersinkron ke admin.
 
