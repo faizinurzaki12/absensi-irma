@@ -1,6 +1,6 @@
 {
   "name": "absensi-irma",
-  "version": "2.7.0",
+  "version": "2.10.0",
   "private": true,
   "type": "module",
   "description": "Aplikasi absensi dan kegiatan IRMA berbasis Bun, Vue 3, dan Supabase",

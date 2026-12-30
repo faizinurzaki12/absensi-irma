@@ -34,7 +34,7 @@ Berkas `.env` sengaja diabaikan git agar kunci Supabase tidak pernah ikut terung
 ## Fitur
 
 ### Autentikasi dan akses
-- Login memakai akun petugas melalui Supabase Auth; memakai bentuk kartu login bawaan tanpa catatan "login pertama wajib online", dan di bawah form ditampilkan nomor versi **major.minor** (misalnya `Versi 2.7`).
+- Login memakai akun petugas melalui Supabase Auth; kartu login bawaan tanpa catatan "login pertama wajib online", hanya **lebarnya** yang dibedakan (`max-w-sm` / 384 px di handphone, `max-w-lg` / 512 px di desktop) dan selalu di tengah, sementara tinggi serta jaraknya tetap seperti card bawaan; di bawah form ditampilkan nomor versi **major.minor** (misalnya `Versi 2.10`).
 - Sesi tetap aktif saat offline selama pengguna pernah login minimal sekali saat online.
 - Setiap halaman petugas memerlukan login lewat guard router; setelah login pengguna diarahkan ke dashboard.
 

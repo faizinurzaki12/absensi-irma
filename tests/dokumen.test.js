@@ -450,11 +450,14 @@ test("file dan folder terlarang diabaikan git", () => {
 
   ["Agent.md", "TASKS.md", "sql/", "doks/", "apps-script/", ".env"].forEach((nama) => {
     assert.equal(
-      terlacak.some((item) => item === nama || item.startsWith(nama)),
+      terlacak.some((item) =>
+        nama === ".env" ? item === ".env" : item === nama || item.startsWith(nama),
+      ),
       false,
       nama + " masih terlacak di git"
     );
   });
+  assert.equal(terlacak.includes(".env.example"), true);
 });
 
 test("modul navbar.js dimuat di seluruh halaman petugas", () => {
@@ -1334,7 +1337,8 @@ test("halaman login memakai kembali card bawaan tanpa teks login pertama wajib o
   assert.equal(vue.includes("Login pertama wajib online"), false);
   assert.equal(vue.includes("sesi tetap aktif walau offline"), false);
   assert.equal(vue.includes("Versi {{ versiAplikasi }}"), true);
-  assert.equal(vue.includes('class="w-full max-w-sm bg-white rounded-2xl shadow-xl border-t-4 border-emerald-600 p-5 sm:p-8"'), true);
+  assert.equal(vue.includes('class="kartu-login w-full max-w-sm md:max-w-lg mx-auto bg-white rounded-2xl shadow-xl border-t-4 border-emerald-600 p-5 sm:p-8"'), true);
+  assert.equal(bacaFile("src/styles/style.css").includes(".kartu-login {\n  width: 100%;\n  max-width: 384px;"), true);
   assert.equal(vue.includes('class="text-center mb-6"'), true);
   assert.equal(vue.includes('class="w-16 h-16 bg-white border border-emerald-100 rounded-full flex items-center justify-center mx-auto mb-3 shadow-sm overflow-hidden"'), true);
   assert.equal(vue.includes('class="w-12 h-12 object-contain"'), true);
@@ -1350,4 +1354,21 @@ test("halaman login memakai kembali card bawaan tanpa teks login pertama wajib o
   assert.equal(paragraf[0], "Ikatan Remaja Masjid");
   assert.equal(paragraf[1].includes("{{ pesanError }}"), true);
   assert.equal(paragraf[2], "Versi {{ versiAplikasi }}");
+});
+
+test("Layout 3 membedakan lebar (width) card login desktop dan mobile tanpa mengubah tinggi", () => {
+  const vue = bacaFile("src/views/LoginView.vue");
+  const css = bacaFile("src/styles/style.css");
+  const app = bacaFile("src/App.vue");
+
+  assert.equal(vue.includes("kartu-login w-full max-w-sm md:max-w-lg mx-auto"), true);
+  assert.equal(vue.includes("p-5 sm:p-8"), true);
+  assert.equal(css.includes(".kartu-login {\n  width: 100%;\n  max-width: 384px;"), true);
+  assert.equal(css.includes("@media (min-width: 768px) {\n  .kartu-login {\n    max-width: 512px;"), true);
+  assert.equal(app.includes("flex items-center justify-center px-4 py-6"), true);
+
+  ["md:p-10", "md:mb-8", "md:w-20", "md:h-20", "md:text-2xl", "md:space-y-5", "md:py-3", "md:mt-5", "md:px-8", "md:py-10"].forEach((bagian) => {
+    assert.equal(vue.includes(bagian), false, "Perubahan tinggi masih ada: " + bagian);
+    assert.equal(app.includes(bagian), false, "Perubahan jarak luar masih ada: " + bagian);
+  });
 });

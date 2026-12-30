@@ -2,6 +2,19 @@
 
 > Versi terbaru ditampilkan di atas; rilis awal 1.0.0 berada di bagian paling bawah.
 
+## Versi 2.10.0 - 30 Desember 2026
+- Perbaikan: yang dimaksud **lebar = width**, bukan tinggi/height. Semua perubahan tinggi dan jarak vertikal dari versi 2.9.0 pada halaman Login dikembalikan ke bentuk card bawaan (padding `p-5 sm:p-8`, jarak `mb-6`, `space-y-4`, logo `w-16 h-16`, judul `text-xl`, tombol `py-2.5`, versi `mt-3`, serta jarak luar `px-4 py-6`), dan **hanya lebar kartu** yang dibedakan: `max-w-sm` (384 px) di mobile serta `md:max-w-lg` (512 px) di desktop, tetap di tengah lewat `mx-auto` dan CSS `.kartu-login`.
+- Pengujian: pengujian ditegaskan agar tidak ada perubahan tinggi yang tersisa; seluruh **103 test** (`bun test`) lulus dan `bun run build` tetap berhasil.
+
+## Versi 2.9.0 - 30 Desember 2026
+- Perbaikan: ukuran **card Login** kini dibedakan antara mobile dan desktop. Di handphone tetap memakai lebar `max-w-sm` (384 px) dengan padding `p-5 sm:p-8`; pada desktop (`md`, ≥ 768 px) kartu diperlebar ke `max-w-lg` (512 px) dengan padding `md:p-10`, jarak antar elemen dan ukuran logo/judul/tombol yang lebih lega, serta tetap berada tepat di tengah lewat `mx-auto` dan `flex items-center justify-center` (jarak luar `md:px-8 md:py-10`).
+- Pengujian: pengujian halaman login disesuaikan dan diperluas menjadi **103 test** (`bun test`); `bun run build` tetap berhasil.
+
+## Versi 2.8.0 - 30 Desember 2026
+- Perbaikan: lebar kartu **Login** dikunci pada ukuran kemarin (`max-w-sm` / 384 px) lewat kelas `.kartu-login` di `src/styles/style.css` yang diterapkan pada `src/views/LoginView.vue`, agar lebarnya tetap konsisten dengan bentuk card bawaan walaupun CDN Tailwind belum termuat.
+- Perbaikan: pengujian git kini membedakan `.env` (dilarang terlacak) dari `.env.example` (contoh konfigurasi yang sengaja di-commit), sehingga `bun test` tetap lulus setelah perubahan di-commit.
+- Pengujian: seluruh **102 test** (`bun test`) lulus dan `bun run build` tetap berhasil.
+
 ## Versi 2.7.0 - 30 Desember 2026
 - Perbaikan: layout kartu **Login** dikembalikan ke bentuk card bawaan semula (`max-w-sm`, `rounded-2xl shadow-xl border-t-4 border-emerald-600`, logo bulat `w-16 h-16`, input `rounded-lg`, label `font-medium mb-1`, dan nomor versi `text-xs text-gray-400 text-center mt-3`), **tanpa** mengembalikan teks "Login pertama wajib online".
 - Pengujian: pengujian halaman login disesuaikan dengan bentuk card bawaan tanpa teks tersebut; seluruh **102 test** (`bun test`) lulus dan `bun run build` tetap berhasil.

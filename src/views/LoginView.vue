@@ -42,7 +42,7 @@ async function masuk() {
 </script>
 
 <template>
-  <div class="w-full max-w-sm bg-white rounded-2xl shadow-xl border-t-4 border-emerald-600 p-5 sm:p-8">
+  <div class="kartu-login w-full max-w-sm md:max-w-lg mx-auto bg-white rounded-2xl shadow-xl border-t-4 border-emerald-600 p-5 sm:p-8">
     <div class="text-center mb-6">
       <div class="w-16 h-16 bg-white border border-emerald-100 rounded-full flex items-center justify-center mx-auto mb-3 shadow-sm overflow-hidden">
         <img src="/img/logo.png" alt="Logo IRMA" class="w-12 h-12 object-contain" />

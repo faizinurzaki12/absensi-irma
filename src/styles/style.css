@@ -1987,6 +1987,19 @@ input[type="file"]:focus {
   overflow-y: auto;
 }
 
+.kartu-login {
+  width: 100%;
+  max-width: 384px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media (min-width: 768px) {
+  .kartu-login {
+    max-width: 512px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .skeleton-shimmer,
   .progress-ring-isian {
