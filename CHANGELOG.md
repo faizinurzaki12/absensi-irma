@@ -2,6 +2,10 @@
 
 > Versi terbaru ditampilkan di atas; rilis awal 1.0.0 berada di bagian paling bawah.
 
+## Versi 2.11.0 - 1 Januari 2027
+- Perbaikan: badge bawaan Netlify (**"Powered by Netlify"**) disembunyikan lewat aturan CSS global di bagian paling bawah `src/styles/style.css` (di-import dari `src/main.js`), menargetkan `iframe#nl-badge-frame` dan `iframe[src*="netlify"]` dengan `display: none !important;`, `visibility: hidden !important;`, dan `pointer-events: none !important;`. Struktur komponen, layout, dan konfigurasi Tailwind tidak diubah.
+- Pengujian: pengujian otomatis ditambah menjadi **104 test** (`bun test`); `bun run build` berhasil dan aturan tersebut ikut terkompilasi ke `dist/assets/*.css`.
+
 ## Versi 2.10.0 - 30 Desember 2026
 - Perbaikan: yang dimaksud **lebar = width**, bukan tinggi/height. Semua perubahan tinggi dan jarak vertikal dari versi 2.9.0 pada halaman Login dikembalikan ke bentuk card bawaan (padding `p-5 sm:p-8`, jarak `mb-6`, `space-y-4`, logo `w-16 h-16`, judul `text-xl`, tombol `py-2.5`, versi `mt-3`, serta jarak luar `px-4 py-6`), dan **hanya lebar kartu** yang dibedakan: `max-w-sm` (384 px) di mobile serta `md:max-w-lg` (512 px) di desktop, tetap di tengah lewat `mx-auto` dan CSS `.kartu-login`.
 - Pengujian: pengujian ditegaskan agar tidak ada perubahan tinggi yang tersisa; seluruh **103 test** (`bun test`) lulus dan `bun run build` tetap berhasil.

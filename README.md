@@ -166,4 +166,5 @@ Rekap dan statistik memakai jenjang **XI** dan **X**. Fungsi pencocokan kelas me
 - Konfigurasi URL dan kunci Supabase berada di `.env` (`VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY`); contoh ada di `.env.example`.
 - Tabel yang dipakai: `tabel_siswa`, `tabel_absensi`, `tabel_kegiatan`, dan `tabel_users`.
 - File `Agent.md`, `TASKS.md`, folder `sql/`, folder `doks/`, dan folder `apps-script/` sengaja tidak disertakan dalam repository dan sudah dicegah oleh `.gitignore`.
+- Badge bawaan Netlify ("Powered by Netlify") disembunyikan lewat aturan CSS global di `src/styles/style.css` tanpa mengubah layout.
 - Riwayat perubahan tercatat di [CHANGELOG.md](CHANGELOG.md).

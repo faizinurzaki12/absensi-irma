@@ -2021,3 +2021,11 @@ input[type="file"]:focus {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Sembunyikan badge bawaan Netlify ("Powered by Netlify") */
+iframe#nl-badge-frame,
+iframe[src*="netlify"] {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}

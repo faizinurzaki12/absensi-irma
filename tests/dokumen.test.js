@@ -1372,3 +1372,14 @@ test("Layout 3 membedakan lebar (width) card login desktop dan mobile tanpa meng
     assert.equal(app.includes(bagian), false, "Perubahan jarak luar masih ada: " + bagian);
   });
 });
+
+test("badge bawaan Netlify disembunyikan lewat CSS global utama", () => {
+  const main = bacaFile("src/main.js");
+  const css = bacaFile("src/styles/style.css");
+
+  assert.equal(main.includes('import "./styles/style.css"'), true);
+  const aturan = 'iframe#nl-badge-frame,\niframe[src*="netlify"] {\n  display: none !important;\n  visibility: hidden !important;\n  pointer-events: none !important;\n}';
+  assert.equal(css.includes(aturan), true);
+  assert.equal(css.trimEnd().endsWith(aturan), true);
+  assert.equal(fs.readdirSync(path.join(akarProject, "src")).some((nama) => nama.endsWith(".vue") && fs.readFileSync(path.join(akarProject, "src", nama), "utf8").includes("<style scoped")), false);
+});
